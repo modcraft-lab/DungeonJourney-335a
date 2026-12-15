@@ -1,0 +1,70 @@
+## Interface: 30300
+## Title: DungeonJourney |cffc0a868(3.3.5a)|r
+## Title-ruRU: DungeonJourney |cffc0a868(3.3.5a)|r
+## Notes: Classic, TBC & WotLK dungeons, raids, quests, attunements, plus full Reputations, PvP, Tier/Emblem Sets, Professions, Collections & World Events catalog for 3.3.5a
+## Notes-ruRU: Подземелья, рейды, квесты, доступы, а также каталог репутаций, PvP, сетов/эмблем, профессий, коллекций и событий для 3.3.5a
+## Author: DungeonJourney (3.3.5a WotLK adaptation)
+## Version: 2.9.6-335a
+## IconTexture: Interface\Icons\INV_Misc_Book_07
+## SavedVariables: DungeonJourneyDB
+## SavedVariablesPerCharacter: DungeonJourneyCharacterDB, DungeonJourneyDiscoveryDB
+
+Locales\Locale.lua
+Locales\ruRU.lua
+Locales\ruRU_World.lua
+Locales\ruRU_Quests.lua
+Locales\ruRU_Items.lua
+Locales\ruRU_Catalog.lua
+API\Compat335.lua
+Core.lua
+Features.lua
+API\Client.lua
+API\ClientDebug.lua
+API\Player.lua
+API\Quest.lua
+API\Encounter.lua
+Data\DataCore335.lua
+Data\Instances335.lua
+Data\ArtOverrides335.lua
+Data\QuestsClassic335.lua
+Data\QuestsTbc335.lua
+Data\QuestsWotlk335.lua
+Data\LootClassic335.lua
+Data\LootTbc335.lua
+Data\LootWotlk335.lua
+Data\CatalogRepPvp335.lua
+Data\CatalogSets335.lua
+Data\CatalogCraft335.lua
+Data\ItemMeta335.lua
+Data\ItemTooltips335.lua
+Locales\ruRU_ItemTips.lua
+Locales\enUS_ItemTips.lua
+Data\Finalize335.lua
+Data\Attunements335.lua
+API\Legacy.lua
+API\BossArt.lua
+API\ZoneMap.lua
+API\QuestLocationRecorder.lua
+API\MapPins.lua
+Lib\RaemasFooter.lua
+API\LootFilter.lua
+API\ClassFilter.lua
+QuestTracker.lua
+JourneyEngine.lua
+Completion.lua
+Attunement.lua
+Demo.lua
+Discovery.lua
+MinimapButton.lua
+UI\Widgets.lua
+UI\LootFilterWindow.lua
+UI\BossPortrait.lua
+UI\Settings.lua
+UI\Window.lua
+UI\Views\Overview.lua
+UI\Views\Preparation.lua
+UI\Views\Dungeons.lua
+UI\Views\Quests.lua
+UI\Views\Attunements.lua
+UI\Views\LootSearch.lua
+UI\Views\Catalog.lua
