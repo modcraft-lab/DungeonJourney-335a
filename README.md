@@ -26,7 +26,7 @@
 | **AtlasLoot Enhanced** *(v5.11.04)* | **Hegarol**, **Daviesh**, **Lag**, **Cellelach**, **Asurn**, **Pernicus** та спільнота AtlasLoot | [CurseForge](https://www.curseforge.com/wow/addons/atlasloot-enhanced) | Таблиці дропу босів, світових босів, репутацій, PvP, комплектів Т1–Т10, професій, колекцій, сезонних подій і принцип ручної кнопки запиту до сервера |
 | **Atlas** *(v1.17.0)* | **Dan Gilbert**, **Lothaer** та спільнота Atlas | [CurseForge](https://www.curseforge.com/wow/addons/atlas) | Карти поверхів підземель і рейдів (104 файли `.blp`, упаковані локально в `Media/Maps/`) |
 | **Questie / Questie-335** *(v9.5.1)* | **Questie Team** (Aero, Logon, Muehe, BreakBB, Drejjmit, Dyaxler, Schaka, Zoey та ін.) | [CurseForge](https://www.curseforge.com/wow/addons/questie) · [GitHub (3.3.5a)](https://github.com/Aldori15/Questie) | База квестів, преквестів, NPC, координат, виправлень (`wotlkQuestFixes`), списку видалених завдань і російських назв квестів для WotLK 3.3.5a |
-| **ClassLoot** та **Warmane Lordaeron BiS** | Спільнота 3.3.5a / Warmane | — | Орієнтири класового розподілу дропу та таблиця фінального Heroic BiS-екіпірування для всіх 32 спеків |
+| **ClassLoot** та **Warmane Lordaeron BiS** | Спільнота 3.3.5a / Warmane | [Таблиця BiS (Google Sheets)](https://docs.google.com/spreadsheets/d/1HZK0H8YdVcQEXj8Lbne3n6nGqKMvmcb4_3ogM4erQrI/edit?gid=1718093767#gid=1718093767) | Орієнтири класового розподілу дропу та рекомендована таблиця фінального Heroic BiS-екіпірування для всіх 32 спеків |
 
 Увесь код переписано під `Interface 30300` (Lua 5.1), а дані попередньо зібрано й перевірено проти `item_template` та `DBC`-файлів клієнта 3.3.5a (`Spell.dbc`, `GemProperties.dbc`, `SpellItemEnchantment.dbc`, `Faction.dbc`), тому жоден із перелічених аддонів не потрібно встановлювати окремо.
 
@@ -76,7 +76,7 @@
 
 #### BiS-ліст Warmane Lordaeron
 У вікні фільтра доступна галочка **«Только BiS-предметы (WotLK)» / «BiS items only (WotLK)»**, а в списках інстів, каталогу, пошуку (`+ Каталог`) і тултіпах предметів виводяться золоті мітки **`[BiS]`** із переліком класів і спеків:
-- Внесено **227 фінальних Heroic BiS-предметів** за рекомендованим BiS-лістом **Warmane Lordaeron** (підходить і для Icecrown) для всіх **32 спеків**:
+- Внесено **227 фінальних Heroic BiS-предметів** за рекомендованим [BiS-лістом Warmane Lordaeron (Google Sheets)](https://docs.google.com/spreadsheets/d/1HZK0H8YdVcQEXj8Lbne3n6nGqKMvmcb4_3ogM4erQrI/edit?gid=1718093767#gid=1718093767) (підходить і для Icecrown) для всіх **32 спеків**:
   - **ЦЛК 25 гер** (`277` / `284`, включно з коректними токенами `52028` / `52029` / `52030` по класах),
   - **Рубінове святилище 25 гер** (`284`),
   - **ІВК 25 гер** (`258`, повний сундук за 50/50 спроб із 10 плащами `272` ilvl, зброєю та регаліями),
@@ -276,6 +276,6 @@ DungeonJourney/
 - **[AtlasLoot Enhanced](https://www.curseforge.com/wow/addons/atlasloot-enhanced)** — **Hegarol**, **Daviesh**, **Lag**, **Cellelach**, **Asurn**, **Pernicus** та контриб’ютори AtlasLoot.
 - **[Atlas](https://www.curseforge.com/wow/addons/atlas)** — **Dan Gilbert**, **Lothaer** та контриб’ютори Atlas.
 - **[Questie](https://www.curseforge.com/wow/addons/questie)** та **[Questie-335](https://github.com/Aldori15/Questie)** — **Questie Team** (Aero, Logon, Muehe, BreakBB, Drejjmit, Dyaxler, Schaka, Zoey та спільнота 3.3.5a-порту).
-- **ClassLoot** та таблиця BiS **Warmane Lordaeron** — спільнота WotLK 3.3.5a.
+- **ClassLoot** та рекомендована [таблиця BiS Warmane Lordaeron](https://docs.google.com/spreadsheets/d/1HZK0H8YdVcQEXj8Lbne3n6nGqKMvmcb4_3ogM4erQrI/edit?gid=1718093767#gid=1718093767) — спільнота WotLK 3.3.5a / Warmane.
 
 Поширюється під ліцензією [MIT](LICENSE) (з дотриманням зазначення авторства оригінальних проєктів).
