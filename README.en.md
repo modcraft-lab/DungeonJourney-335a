@@ -42,7 +42,7 @@ Everything was ported to `Interface 30300` (Lua 5.1) and precompiled/verified ag
 | :---: | :---: |
 | ![All Quests](screenshots/quests.jpg) | ![Dungeon Keys](screenshots/keys.jpg) |
 
-| Global Loot Search by Spec & Equip Level | Catalog (Reputations, PvP, Sets, Emblems, Professions) |
+| Global Loot Search by Spec, Level & Warmane BiS | Catalog (Reputations, PvP, Sets, Emblems, Professions) |
 | :---: | :---: |
 | ![Loot Search](screenshots/loot-search.jpg) | ![Catalog](screenshots/catalog.jpg) |
 

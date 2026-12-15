@@ -42,7 +42,7 @@
 | :---: | :---: |
 | ![All Quests](screenshots/quests.jpg) | ![Dungeon Keys](screenshots/keys.jpg) |
 
-| Глобальний пошук луту за рівнями та спеками | Каталог (репутації, PvP, сети, емблеми, професії) |
+| Глобальний пошук луту по спеках, рівнях і BiS | Каталог (репутації, PvP, сети, емблеми, професії) |
 | :---: | :---: |
 | ![Loot Search](screenshots/loot-search.jpg) | ![Catalog](screenshots/catalog.jpg) |
 
