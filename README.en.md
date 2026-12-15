@@ -1,5 +1,6 @@
 # DungeonJourney (3.3.5a)
 
+[![Version](https://img.shields.io/badge/Version-3.0.0-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
 [![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
@@ -7,7 +8,7 @@
 [![BiS](https://img.shields.io/badge/BiS-Warmane_Lordaeron_3.3.5a-B83B2A.svg?style=for-the-badge)](#warmane-lordaeron-bis-list)
 [![License](https://img.shields.io/badge/License-MIT-555555.svg?style=for-the-badge)](LICENSE)
 
-> [Українська версія (README.md)](README.md)
+> [Українська версія (README.md)](README.md) · [Changelog (CHANGELOG.md)](CHANGELOG.md)
 
 Standalone dungeon, raid, loot, quest, attunement, and reward-catalog journal for **World of Warcraft: Wrath of the Lich King 3.3.5a (build 12340)**, tuned for **Warmane (Lordaeron / Icecrown)** with zero external dependencies (does not require `Atlas`, `AtlasLoot`, or `Questie-335`).
 
@@ -87,7 +88,8 @@ Toggle **`BiS items only (WotLK)`** in the Loot Filter window, or read gold **`[
 A dedicated **Catalog** tab brings non-dungeon `AtlasLoot` browsing into DungeonJourney with zero dependency on `AtlasLoot`:
 - **Reputations (42 Classic / TBC / WotLK entries)**: reads live character standing via `GetFactionInfoByID` and displays a color-coded badge (`Friendly` → `Exalted`) in the sidebar and header (including Ashen Verdict rings/patterns and Shattrath Flasks).
 - **PvP (41 entries)**: WotLK Arena Sets S5–S8, Wrathful Weapons, Lv 80 Non-Set Epics & Accessories, Wintergrasp, Venture Bay, TBC Arena S1–S4, Lv 70 accessories & Outland World PvP, Classic Rank Sets, and Battlegrounds (AB, WSG, AV).
-- **Sets & Emblems (58 entries)**: all Emblem/Badge vendors (Frost, Triumph, Conquest, Valor, Heroism, Badge of Justice) plus all **Tier 1–10** and **Dungeon 1–3** class sets with `iLvl`-labeled sections (Tier 10 `251 / 264 / 277`) and a quick **`My Class`** filter.
+- **Sets & Emblems (58 entries)**: all Emblem/Badge vendors (Frost, Triumph, Conquest, Valor, Heroism, Badge of Justice) plus all **Tier 1–10** and **Dungeon 1–3** class sets with `iLvl`-labeled sections (Tier 10 `251 / 264 / 277`).
+- **Quick Class Selector Bar** (in `Sets & Emblems` and `PvP`): **`Auto`** mode (follows active Loot Filter or your character's class, trimming the WotLK Sets sidebar from 36 rows down to 9), **`All`**, and **10 class crest buttons** with 1-click tier continuity (`Tier 10: Mage → Tier 10: Paladin`).
 - **Professions (17 entries)**: all 11 professions (Alchemy, Blacksmithing, Enchanting, Engineering, Jewelcrafting, Leatherworking, Tailoring, Inscription + Major/Minor Glyphs by class, Mining, Cooking, First Aid), Crafted Sets, Crafted Epic Weapons, Profession Dailies, plus **Raid Patterns, Enchants & Books** (Ulduar, ToC, BT, Sunwell, MC, AQ, ZG, Dire Maul). Pure spells and enchants (303 entries) open 100% locally via `spell:<id>` from `Spell.dbc` with zero server queries.
 - **Collections (7 entries)**: Mounts, Vanity Pets, Heirlooms, Legendary Items, Tabards, BoE World Epics, and TCG Card Game items.
 - **World Events & World Bosses (22 entries)**: **7 World Bosses** (Doom Lord Kazzak, Doomwalker, Azuregos, and the 4 Dragons of Nightmare), Argent Tournament, Darkmoon Faire, all seasonal holidays including **event bosses** (Coren Direbrew, Brew of the Month, Headless Horseman, Lord Ahune), Fishing Extravaganza, Gurubashi Arena, Skettis, Abyssal Council, Ethereum Prison, and Scourge/Elemental Invasions.

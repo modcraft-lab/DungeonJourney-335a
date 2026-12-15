@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "2.9.6-335a"
+DJ.version = "3.0.0"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -53,6 +53,9 @@ function DJ:Initialize()
         self.db.filters.instanceKind = "all"
     end
     self.db.favourites = type(self.db.favourites) == "table" and self.db.favourites or {}
+    if type(self.db.catalogClass) ~= "string" then
+        self.db.catalogClass = "AUTO"
+    end
     self.db.demo = type(self.db.demo) == "table" and self.db.demo or {}
     self.db.demo.quests = type(self.db.demo.quests) == "table" and self.db.demo.quests or {}
     self.db.demo.items = type(self.db.demo.items) == "table" and self.db.demo.items or {}
