@@ -103,15 +103,110 @@ local function defaultPageForEntry(entry)
     return 1
 end
 
+local CLASS_RGB = {
+    WARRIOR     = {0.78, 0.61, 0.43},
+    PALADIN     = {0.96, 0.55, 0.73},
+    HUNTER      = {0.67, 0.83, 0.45},
+    ROGUE       = {1.00, 0.96, 0.41},
+    PRIEST      = {1.00, 1.00, 1.00},
+    DEATHKNIGHT = {0.77, 0.12, 0.23},
+    SHAMAN      = {0.00, 0.44, 0.87},
+    MAGE        = {0.41, 0.80, 0.94},
+    WARLOCK     = {0.58, 0.51, 0.79},
+    DRUID       = {1.00, 0.49, 0.04},
+}
+
+local function getCatalogClassSetting()
+    if DJ.db and type(DJ.db.catalogClass) == "string" and DJ.db.catalogClass ~= "" then
+        return DJ.db.catalogClass
+    end
+    return UI.catalogClass or "AUTO"
+end
+
+local function setCatalogClassSetting(val)
+    val = val or "AUTO"
+    UI.catalogClass = val
+    if DJ.db then DJ.db.catalogClass = val end
+end
+
+local function resolveCatalogClass(setting, lfDb)
+    if setting == "ALL" then return nil end
+    if setting == "AUTO" then
+        if lfDb and lfDb.enabled and LF then
+            local rc = LF:ResolvedClass(lfDb)
+            if rc then return rc end
+        end
+        return playerClassKey()
+    end
+    if LF and LF.CLASS_BY_KEY and LF.CLASS_BY_KEY[setting] then
+        return setting
+    end
+    return playerClassKey()
+end
+
+local function findEntryInCat(catKey, entryId)
+    local cat = DJ.Catalog and DJ.Catalog.byKey and DJ.Catalog.byKey[catKey]
+    if not cat or not entryId then return nil end
+    for _, e in ipairs(cat.entries or {}) do
+        if e.id == entryId then return e end
+    end
+    return nil
+end
+
+local updateSidebarVirtual
+
+local function switchCatalogClass(page, targetSetting)
+    setCatalogClassSetting(targetSetting)
+    local catKey = UI.catalogCat or "sets"
+    local lfDb = LF and LF:Settings() or nil
+    local targetCls = resolveCatalogClass(targetSetting, lfDb)
+
+    -- Preserve current tier/season group when switching between classes (e.g. t10_mage -> t10_paladin)
+    UI.catalogSelected = UI.catalogSelected or {}
+    local curId = UI.catalogSelected[catKey]
+    if curId and targetCls then
+        local prefix = curId:match("^([a-z0-9]+_)")
+        if prefix then
+            local candidateId = prefix .. targetCls:lower()
+            if findEntryInCat(catKey, candidateId) then
+                UI.catalogSelected[catKey] = candidateId
+            end
+        end
+    end
+
+    UI:Refresh()
+    local ui = page and page.catUI
+    if ui and ui.sideScroll then
+        local sBar = _G["DungeonJourneyCatalogSidebarScrollScrollBar"]
+        if sBar and sBar.SetValue then sBar:SetValue(0) end
+        ui.sideScroll:SetVerticalScroll(0)
+        if updateSidebarVirtual then updateSidebarVirtual(page, true) end
+    end
+    if page and page.scroll then
+        local sName = page.scroll.GetName and page.scroll:GetName()
+        local rBar = sName and _G[sName .. "ScrollBar"]
+        if rBar and rBar.SetValue then rBar:SetValue(0) end
+        page.scroll:SetVerticalScroll(0)
+        if page.onVirtualScroll then page:onVirtualScroll(true) end
+    end
+end
+
 -- Helper: jump straight to a specific Catalog category/entry/page (e.g. from Loot Search!)
 function UI:OpenCatalogEntry(catKey, entryId, pageIdx)
     self.catalogCat = catKey or self.catalogCat or "reputations"
     self.catalogExp = "all"
-    self.catalogOnlyMyClass = false
     self.catalogQuery = ""
     self.catalogSelected = self.catalogSelected or {}
     self.catalogPageIdx = self.catalogPageIdx or {}
     if entryId then
+        local targetEntry = findEntryInCat(self.catalogCat, entryId)
+        if targetEntry and targetEntry.cls and targetEntry.cls ~= "" then
+            local curSetting = getCatalogClassSetting()
+            local curResolved = resolveCatalogClass(curSetting, LF and LF:Settings() or nil)
+            if curSetting ~= "ALL" and curResolved ~= targetEntry.cls then
+                setCatalogClassSetting(targetEntry.cls)
+            end
+        end
         self.catalogSelected[self.catalogCat] = entryId
         if pageIdx then
             self.catalogPageIdx[entryId] = pageIdx
@@ -240,7 +335,7 @@ local function createItemRow(parent)
     return b
 end
 
-local function updateSidebarVirtual(page, force)
+updateSidebarVirtual = function(page, force)
     local ui = page.catUI
     if not ui then return end
     local list = ui.filteredEntries or {}
@@ -441,7 +536,7 @@ local function ensureCatalogLayout(page)
     local ui = {}
     page.catUI = ui
 
-    -- Top toolbar (2 crisp rows: 6 categories + filters/search)
+    -- Top toolbar (Row 1: 6 categories + Query Server; Row 2: Expansion + Search + Loot Filter; Row 3: optional Class Bar for Sets & PvP)
     local tb = CreateFrame("Frame", nil, page.frame)
     tb:SetPoint("TOPLEFT", 0, 0)
     tb:SetPoint("TOPRIGHT", 0, 0)
@@ -496,7 +591,7 @@ local function ensureCatalogLayout(page)
     end
 
     local searchWrap = CreateFrame("Frame", nil, tb)
-    searchWrap:SetSize(256, 22)
+    searchWrap:SetSize(372, 22)
     searchWrap:SetPoint("TOPLEFT", ex + 8, -34)
     searchWrap:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8X8",
@@ -553,16 +648,85 @@ local function ensureCatalogLayout(page)
         UI:Refresh()
     end)
 
-    ui.myClassBtn = UI:JournalButton(tb, 118, 22)
-    ui.myClassBtn:SetPoint("TOPRIGHT", -158, -34)
-    ui.myClassBtn:SetScript("OnClick", function()
-        UI.catalogOnlyMyClass = not UI.catalogOnlyMyClass
-        UI:Refresh()
-    end)
-
     ui.filterBtn = UI:JournalButton(tb, 148, 22)
     ui.filterBtn:SetPoint("TOPRIGHT", -4, -34)
     ui.filterBtn:SetScript("OnClick", function() UI:ToggleLootFilter() end)
+
+    -- Row 3: Compact Class Icon Strip (shown only in Sets & Emblems and PvP)
+    local classBar = CreateFrame("Frame", nil, tb)
+    classBar:SetPoint("TOPLEFT", 4, -61)
+    classBar:SetPoint("TOPRIGHT", -4, -61)
+    classBar:SetHeight(26)
+    classBar:Hide()
+    ui.classBar = classBar
+
+    ui.classBarLabel = classBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    ui.classBarLabel:SetPoint("LEFT", 2, 0)
+    ui.classBarLabel:SetTextColor(0.92, 0.82, 0.50)
+
+    ui.classAutoBtn = UI:JournalButton(classBar, 60, 22)
+    ui.classAutoBtn:SetPoint("LEFT", 50, 0)
+    ui.classAutoBtn:SetScript("OnClick", function() switchCatalogClass(page, "AUTO") end)
+
+    ui.classAllBtn = UI:JournalButton(classBar, 48, 22)
+    ui.classAllBtn:SetPoint("LEFT", 114, 0)
+    ui.classAllBtn:SetScript("OnClick", function() switchCatalogClass(page, "ALL") end)
+
+    ui.classIconBtns = {}
+    local cix = 170
+    for i, cDef in ipairs((LF and LF.CLASSES) or {}) do
+        local cb = CreateFrame("Button", nil, classBar)
+        cb:SetSize(24, 24)
+        cb:SetPoint("LEFT", cix, 0)
+        cb.classKey = cDef.key
+        cb.classDef = cDef
+
+        cb.border = cb:CreateTexture(nil, "BACKGROUND")
+        cb.border:SetTexture("Interface\\Buttons\\WHITE8X8")
+        cb.border:SetAllPoints()
+
+        cb.bg = cb:CreateTexture(nil, "BORDER")
+        cb.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+        cb.bg:SetPoint("TOPLEFT", 1, -1)
+        cb.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+        cb.bg:SetVertexColor(0.05, 0.04, 0.03, 0.95)
+
+        cb.icon = cb:CreateTexture(nil, "ARTWORK")
+        cb.icon:SetPoint("TOPLEFT", 2, -2)
+        cb.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+        cb.icon:SetTexture(cDef.icon)
+        if cDef.texCoord then
+            cb.icon:SetTexCoord(cDef.texCoord[1], cDef.texCoord[2], cDef.texCoord[3], cDef.texCoord[4])
+        end
+
+        cb:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+        local cKey = cDef.key
+        cb:SetScript("OnClick", function() switchCatalogClass(page, cKey) end)
+        cb:SetScript("OnEnter", function(self)
+            self.icon:SetAlpha(1)
+            local cd = self.classDef
+            local myC = playerClassKey()
+            local title = (cd.color or "|cffffffff") .. L[cd.label] .. "|r"
+            if myC == cd.key then
+                title = title .. " |cff88cc88(" .. L["My Class"] .. ")|r"
+            end
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:SetText(title)
+            GameTooltip:AddLine(L["Click to view sets for this class."], 0.85, 0.82, 0.74, true)
+            GameTooltip:Show()
+        end)
+        cb:SetScript("OnLeave", function(self)
+            self.icon:SetAlpha(self._djActive and 1.0 or 0.60)
+            GameTooltip:Hide()
+        end)
+
+        ui.classIconBtns[i] = cb
+        cix = cix + 28
+    end
+
+    ui.classActiveText = classBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    ui.classActiveText:SetPoint("LEFT", cix + 8, 0)
+    ui.classActiveText:SetJustifyH("LEFT")
 
     -- Left Sidebar Container (virtualized entry list)
     local sideBox = CreateFrame("Frame", nil, page.frame)
@@ -761,21 +925,64 @@ function UI:RenderCatalog(page)
     Compat.SetShown(ui.searchPlaceholder, rawQ == "" and not ui.searchBox._focus)
     ui.clearBtn:SetText(L["Clear"])
 
-    -- My Class toggle (only shown in categories that have class-specific entries: PvP & Sets)
+    -- Class Selector Bar (shown in categories that have class-specific sets: PvP & Sets)
     local hasClassEntries = (catKey == "pvp" or catKey == "sets")
-    Compat.SetShown(ui.myClassBtn, hasClassEntries)
+    local classSetting = getCatalogClassSetting()
+    local activeCls = hasClassEntries and resolveCatalogClass(classSetting, lfDb) or nil
+    local topOffset = hasClassEntries and -92 or -68
+    ui.tb:SetHeight(hasClassEntries and 88 or 64)
+    Compat.SetShown(ui.classBar, hasClassEntries)
+    if ui._lastTopOffset ~= topOffset then
+        ui._lastTopOffset = topOffset
+        ui.sideBox:ClearAllPoints()
+        ui.sideBox:SetPoint("TOPLEFT", 4, topOffset)
+        ui.sideBox:SetPoint("BOTTOMLEFT", 4, 2)
+        ui.hdrBox:ClearAllPoints()
+        ui.hdrBox:SetPoint("TOPLEFT", ui.sideBox, "TOPRIGHT", 8, 0)
+        ui.hdrBox:SetPoint("TOPRIGHT", -4, topOffset)
+    end
+
     if hasClassEntries then
-        ui.myClassBtn:SetText(L["My Class"])
-        if self.catalogOnlyMyClass then ui.myClassBtn:LockHighlight() else ui.myClassBtn:UnlockHighlight() end
+        ui.classBarLabel:SetText(L["Class"] .. ":")
+        ui.classAutoBtn:SetText(L["Auto"])
+        if classSetting == "AUTO" then ui.classAutoBtn:LockHighlight() else ui.classAutoBtn:UnlockHighlight() end
+        UI:Tooltip(ui.classAutoBtn, L["Auto (Filter / My Class)"], L["Automatically follows your active Loot Filter class, or defaults to your character's class."])
+
+        ui.classAllBtn:SetText(L["All"])
+        if classSetting == "ALL" then ui.classAllBtn:LockHighlight() else ui.classAllBtn:UnlockHighlight() end
+        UI:Tooltip(ui.classAllBtn, L["All Classes"], L["Show sets and PvP gear for all 10 classes in the sidebar."])
+
+        for _, cb in ipairs(ui.classIconBtns) do
+            local isSel = (activeCls ~= nil and cb.classKey == activeCls)
+            cb._djActive = isSel
+            local rgb = CLASS_RGB[cb.classKey] or {0.85, 0.72, 0.35}
+            if isSel then
+                cb.border:SetVertexColor(rgb[1], rgb[2], rgb[3], 1.0)
+                cb.icon:SetAlpha(1.0)
+            else
+                cb.border:SetVertexColor(0.32, 0.26, 0.16, 0.85)
+                cb.icon:SetAlpha(0.60)
+            end
+        end
+
+        if classSetting == "ALL" then
+            ui.classActiveText:SetText("|cffc8bda6" .. L["All Classes"] .. "|r")
+        elseif activeCls and LF and LF.CLASS_BY_KEY and LF.CLASS_BY_KEY[activeCls] then
+            local cd = LF.CLASS_BY_KEY[activeCls]
+            local suffix = (classSetting == "AUTO") and (" |cff9a8e78(" .. L["Auto"] .. ")|r") or ""
+            ui.classActiveText:SetText((cd.color or "|cffffffff") .. L[cd.label] .. "|r" .. suffix)
+        else
+            ui.classActiveText:SetText("")
+        end
     end
 
     -- Build filtered sidebar entry list & cache faction standings once per render (not per scroll tick!)
-    ui.myCls = myCls
+    ui.myCls = activeCls or myCls
     local standingCache = {}
     local filteredEntries = {}
     for _, e in ipairs(cat.entries or {}) do
         local expOk = (expFilter == "all") or (e.exp == "all") or (e.exp == expFilter)
-        local clsOk = (not hasClassEntries) or (not self.catalogOnlyMyClass) or (not e.cls) or (e.cls == "") or (myCls and e.cls == myCls)
+        local clsOk = (not hasClassEntries) or (not activeCls) or (not e.cls) or (e.cls == "") or (e.cls == activeCls)
         if expOk and clsOk and entryMatchesQuery(e, q) then
             filteredEntries[#filteredEntries + 1] = e
             if e.fid and e.fid > 0 and not standingCache[e.fid] then
@@ -902,7 +1109,12 @@ function UI:RenderCatalog(page)
     ui.hdrBox:SetHeight(subTabRows > 0 and (52 + subTabRows * 24) or 52)
 
     -- Build display rows for active page (respecting search query + active Loot Filter!)
-    local lfActive = lfDb.enabled == true
+    -- If the user explicitly browses another class's locked tier/PvP set, bypass Loot Filter hiding so the set isn't blank!
+    local lfResolvedCls = (lfDb.enabled and LF) and LF:ResolvedClass(lfDb) or nil
+    local crossClassSet = (lfDb.enabled == true)
+        and selectedEntry.cls and selectedEntry.cls ~= ""
+        and lfResolvedCls and lfResolvedCls ~= selectedEntry.cls
+    local lfActive = (lfDb.enabled == true) and not crossClassSet
     local lfHide = lfActive and (lfDb.mode ~= "dim")
     local entryNameMatched = (q ~= "") and (
         DJ:Lower(selectedEntry.n):find(q, 1, true)
@@ -989,6 +1201,8 @@ function UI:RenderCatalog(page)
 
     if lfActive then
         ui.hdrCount:SetText(DJ:F("{1} / {2} items", shownItemCount, totalItemCount))
+    elseif crossClassSet then
+        ui.hdrCount:SetText(DJ:F("{1} items", totalItemCount) .. "  |cff9a8e78(" .. L["All"] .. ")|r")
     else
         ui.hdrCount:SetText(DJ:F("{1} items", totalItemCount))
     end
