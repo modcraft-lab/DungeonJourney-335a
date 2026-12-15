@@ -1,6 +1,6 @@
 # DungeonJourney (3.3.5a)
 
-[![Version](https://img.shields.io/badge/Version-3.0.1-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.0.2-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
 [![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
@@ -106,7 +106,7 @@ On Warmane, calling `GameTooltip:SetHyperlink` automatically on uncached items t
   - `Shift+Left-click`: link cached item or enchant spell in chat (if uncached, safely queries it instead of sending a malformed link); `Ctrl+Left-click`: preview cached items in Dressing Room.
 
 ### 5. Quests, Pre-Quests, Keys & Raid Attunements
-- **1,240 active 3.3.5a dungeon and raid quests** sourced from `Questie-335` (cleaned of removed Classic Naxxramas 60 and blacklisted quests; includes Shadowmourne Infusions, Val'anyr, and ICC weeklies) with prerequisite chains, quest log/history status evaluation, next-step hints, NPC coordinates, and optional world map `!`/`?` pins (auto-disabled by default when `Questie-335` is detected).
+- **1,240 active 3.3.5a dungeon and raid quests** sourced from `Questie-335` (cleaned of removed Classic Naxxramas 60 and blacklisted quests; includes Shadowmourne Infusions, Val'anyr, and ICC weeklies) with prerequisite chains, quest log/history status evaluation, next-step hints, NPC coordinates, and high-contrast purple `!`/`?` world map pins (enabled by default, grouped by NPC, click to open dungeon; can be toggled off in Settings).
 - **19 dungeon keys & 7 raid attunements** across Classic, TBC, and WotLK with bag/bank key detection (including separate Alliance/Horde keys and reputations for Hellfire Citadel Heroic), full Frozen Halls unlock chains, Algalon 10/25, and Karazhan.
 
 ### 6. Localization

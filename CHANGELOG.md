@@ -13,6 +13,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [3.0.2] - 2026-12-15
+
+### Changed
+- **Restored high-contrast purple & gold `24×24` World Map dungeon quest pins** (so dungeon quests immediately stand out from yellow open-world Questie pins), while keeping NPC grouping, dungeon names in tooltips, and left-click to open the dungeon in DungeonJourney.
+- **Enabled World Map dungeon quest pins by default** out of the box (including alongside `Questie-335`); toggling them off in Settings is remembered across sessions.
+
+---
+
 ## [3.0.1] - 2026-12-15
 
 ### Changed
@@ -64,6 +72,7 @@ Baseline standalone WotLK 3.3.5a build before SemVer transition.
 - **Quests, Keys & Attunements**: 1,240 active 3.3.5a quests with prerequisite chains and NPC coordinates (from `Questie-335`, purged of removed Classic Naxx60/blacklisted entries), 19 dungeon keys, 7 raid attunements, and optional world map pins.
 - **Live EN / RU localization**: instant in-header switching without `/reload`, `Auto` client detection, and zero-overhead `ruRU` file skipping on English clients (14.5 MB RAM on `enUS`, 18.5 MB on `ruRU`).
 
-[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.1...HEAD
+[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.2...HEAD
+[3.0.2]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/modcraft-lab/DungeonJourney-335a/releases/tag/v3.0.0
