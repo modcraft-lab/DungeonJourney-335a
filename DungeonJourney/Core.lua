@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.0.0"
+DJ.version = "3.0.1"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -8,6 +8,17 @@ function DJ:Print(text)
     if DEFAULT_CHAT_FRAME then
         DEFAULT_CHAT_FRAME:AddMessage("|cffffd100DungeonJourney:|r " .. tostring(text))
     end
+end
+
+local function isQuestieEnabled()
+    if _G.Questie ~= nil then return true end
+    if type(GetAddOnInfo) == "function" then
+        for _, name in ipairs({"Questie-335", "Questie"}) do
+            local _, _, _, enabled = GetAddOnInfo(name)
+            if enabled then return true end
+        end
+    end
+    return false
 end
 
 function DJ:Initialize()
@@ -20,9 +31,10 @@ function DJ:Initialize()
     DungeonJourneyDB.filters.showBossPortraits = DungeonJourneyDB.filters.showBossPortraits == true
     if DungeonJourneyDB.filters.showBossSlain == nil then DungeonJourneyDB.filters.showBossSlain = true end
     DungeonJourneyDB.filters.showBossSlain = DungeonJourneyDB.filters.showBossSlain == true
-    -- Default off when Questie is already present to avoid overlapping world-map markers
-    if DungeonJourneyDB.filters.showQuestMarkers == nil then
-        DungeonJourneyDB.filters.showQuestMarkers = (_G.Questie == nil)
+    -- Default off when Questie-335 is enabled (check via GetAddOnInfo since 'D' loads before 'Q')
+    local questieOn = isQuestieEnabled()
+    if DungeonJourneyDB.filters.showQuestMarkers == nil or (not DungeonJourneyDB.filters.showQuestMarkersUserSet and questieOn) then
+        DungeonJourneyDB.filters.showQuestMarkers = not questieOn
     end
     DungeonJourneyDB.filters.showQuestMarkers = DungeonJourneyDB.filters.showQuestMarkers == true
     DungeonJourneyDB.filters.autoQueryServer = DungeonJourneyDB.filters.autoQueryServer == true

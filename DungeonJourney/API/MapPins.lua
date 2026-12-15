@@ -1,14 +1,51 @@
 local _, DJ = ...
--- WotLK 3.3.5a World Map Quest Pins (parented to WorldMapDetailFrame).
--- Disabled by default in Settings when Questie-335 is already present, can be enabled anytime.
+-- WotLK 3.3.5a World Map Dungeon Quest Pins (parented to WorldMapDetailFrame).
+-- Disabled by default when Questie-335 is installed, can be toggled anytime in Settings.
+-- Uses bundled circular gold-obsidian medallions (Media/BossLevelBadge.tga), groups stacked NPCs,
+-- displays dungeon names in the tooltip, and opens the dungeon in DungeonJourney on click.
 
 DJ.MapPins = {pins = {}}
 local M = DJ.MapPins
 
-local PURPLE = {0.64, 0.21, 0.93}
-local VIOLET = {0.58, 0.30, 0.80}
-local GOLD   = {0.79, 0.64, 0.29}
-local SIZE   = 24
+local MEDIA = "Interface\\AddOns\\DungeonJourney\\Media\\"
+local SIZE  = 18
+
+local function onPinEnter(self)
+    local group = self.group
+    if not group or #group.items == 0 then return end
+    local L = DJ.L
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    for idx, item in ipairs(group.items) do
+        local prefix = item.finish and "|cff58f078?|r " or "|cffffd100!|r "
+        if idx == 1 then
+            GameTooltip:SetText(prefix .. item.questName, 1, 0.88, 0.42)
+        else
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(prefix .. item.questName, 1, 0.88, 0.42)
+        end
+        if item.dungeonName and item.dungeonName ~= "" then
+            GameTooltip:AddLine(item.dungeonName, 0.68, 0.82, 1.0)
+        end
+        GameTooltip:AddLine(item.npcName, 0.94, 0.92, 0.86)
+    end
+    GameTooltip:AddLine(string.format("%.1f, %.1f", group.x, group.y), 0.65, 0.65, 0.65)
+    if group.items[1] and group.items[1].dungeonKey then
+        GameTooltip:AddLine(L["Click: Open dungeon in DungeonJourney"], 0.62, 0.92, 0.66)
+    end
+    GameTooltip:Show()
+end
+
+local function onPinLeave()
+    GameTooltip:Hide()
+end
+
+local function onPinClick(self)
+    local group = self.group
+    local first = group and group.items and group.items[1]
+    if first and first.dungeonKey and DJ.UI and DJ.UI.Prepare then
+        DJ.UI:Prepare(first.dungeonKey)
+    end
+end
 
 local function CreatePin(canvas)
     local f = CreateFrame("Button", nil, canvas)
@@ -16,33 +53,19 @@ local function CreatePin(canvas)
     f:SetFrameStrata("HIGH")
     f:SetFrameLevel((canvas:GetFrameLevel() or 0) + 20)
 
-    f.border = f:CreateTexture(nil, "BACKGROUND")
-    f.border:SetTexture("Interface\\Buttons\\WHITE8X8")
-    f.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
-    f.border:SetSize(SIZE, SIZE)
-    f.border:SetPoint("CENTER")
-    if f.border.SetRotation then pcall(f.border.SetRotation, f.border, math.pi / 4) end
-
-    f.fill = f:CreateTexture(nil, "ARTWORK")
-    f.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
-    f.fill:SetSize(SIZE - 4, SIZE - 4)
-    f.fill:SetPoint("CENTER")
-    if f.fill.SetRotation then pcall(f.fill.SetRotation, f.fill, math.pi / 4) end
+    -- Circular dark-obsidian & gold medallion (100% 3.3.5a native, crisp without SetRotation)
+    f.badge = f:CreateTexture(nil, "ARTWORK")
+    f.badge:SetTexture(MEDIA .. "BossLevelBadge")
+    f.badge:SetAllPoints()
 
     f.glyph = f:CreateFontString(nil, "OVERLAY")
-    f.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), math.floor(SIZE * 0.65), "OUTLINE")
+    f.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), 12, "OUTLINE")
     f.glyph:SetPoint("CENTER", 0, 0)
-    f.glyph:SetTextColor(1, 0.82, 0)
 
-    f:SetScript("OnEnter", function(self)
-        if not self.entry then return end
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(self.entry.questName, 1, 0.86, 0.45)
-        GameTooltip:AddLine(self.entry.npcName, 1, 1, 1)
-        GameTooltip:AddLine(string.format("%.1f, %.1f", self.entry.x, self.entry.y), 0.7, 0.7, 0.7)
-        GameTooltip:Show()
-    end)
-    f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    f:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+    f:SetScript("OnEnter", onPinEnter)
+    f:SetScript("OnLeave", onPinLeave)
+    f:SetScript("OnClick", onPinClick)
     return f
 end
 
@@ -63,6 +86,7 @@ end
 function M:ReleaseAll()
     for _, pin in ipairs(self.pins) do
         pin.inUse = false
+        pin.group = nil
         pin:Hide()
         pin:ClearAllPoints()
     end
@@ -87,10 +111,13 @@ function M:Entries(mapFile)
                     local coords = isFinish and q.finishCoords or q.startCoords
                     local loc = coords or (DJ.QuestLocations and DJ.QuestLocations:Get(name, zone))
                     if loc and DJ.ZoneMap:MapIDForZone(zone) == mapFile then
+                        local dObj = q.dungeon and DJ.Data:GetDungeon(q.dungeon) or nil
                         out[#out + 1] = {
                             questID = id,
                             questName = DJ.Tracker:Title(id),
                             npcName = DJ:Tr(name),
+                            dungeonKey = q.dungeon,
+                            dungeonName = dObj and DJ:Tr(dObj.name) or "",
                             x = loc.x,
                             y = loc.y,
                             finish = isFinish,
@@ -102,6 +129,28 @@ function M:Entries(mapFile)
     end
     table.sort(out, function(a, b) return a.questID < b.questID end)
     return out
+end
+
+-- Merge pins sitting on top of the same NPC/spot so icons never stack into a mess
+local function groupEntries(entries)
+    local groups = {}
+    for _, e in ipairs(entries) do
+        local target = nil
+        for _, g in ipairs(groups) do
+            if math.abs(g.x - e.x) <= 0.45 and math.abs(g.y - e.y) <= 0.45 then
+                target = g
+                break
+            end
+        end
+        if not target then
+            target = { x = e.x, y = e.y, anyFinish = e.finish, items = {e} }
+            groups[#groups + 1] = target
+        else
+            if e.finish then target.anyFinish = true end
+            target.items[#target.items + 1] = e
+        end
+    end
+    return groups
 end
 
 function M:Refresh()
@@ -120,16 +169,23 @@ function M:Refresh()
     local w, h = canvas:GetWidth(), canvas:GetHeight()
     if not w or w == 0 or not h or h == 0 then return end
 
-    for i, entry in ipairs(self:Entries(mapFile)) do
+    local groups = groupEntries(self:Entries(mapFile))
+    for i, group in ipairs(groups) do
         local pin = self:AcquirePin(canvas)
-        pin.entry = entry
+        pin.group = group
         pin:SetParent(canvas)
         pin:SetFrameLevel((canvas:GetFrameLevel() or 0) + 20 + i)
-        local color = entry.finish and VIOLET or PURPLE
-        pin.fill:SetVertexColor(color[1], color[2], color[3], 1)
-        pin.glyph:SetText(entry.finish and "?" or "!")
+        if group.anyFinish then
+            pin.badge:SetVertexColor(0.68, 1.00, 0.78, 1)
+            pin.glyph:SetText("?")
+            pin.glyph:SetTextColor(0.45, 1.00, 0.58)
+        else
+            pin.badge:SetVertexColor(0.92, 0.72, 1.00, 1)
+            pin.glyph:SetText("!")
+            pin.glyph:SetTextColor(1.00, 0.86, 0.25)
+        end
         pin:ClearAllPoints()
-        pin:SetPoint("CENTER", canvas, "TOPLEFT", (entry.x / 100) * w, -(entry.y / 100) * h)
+        pin:SetPoint("CENTER", canvas, "TOPLEFT", (group.x / 100) * w, -(group.y / 100) * h)
         pin:Show()
     end
 end
