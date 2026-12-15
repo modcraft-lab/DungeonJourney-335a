@@ -600,6 +600,7 @@ DJ:AddStrings("ruRU", {
     ["Show sets and PvP gear for all 10 classes in the sidebar."] = "Показать комплекты и PvP-экипировку для всех 10 классов в списке слева.",
     ["Click to view sets for this class."] = "Нажмите, чтобы показать комплекты для этого класса.",
     ["Viewing another class's set (Loot Filter bypassed)"] = "Просмотр комплекта другого класса (фильтр добычи временно снят)",
+    ["Click: Open dungeon in DungeonJourney"] = "ЛКМ: Открыть подземелье в DungeonJourney",
     ["Filter: ON"] = "Фильтр: ВКЛ",
     ["Source: {1}"] = "Источник: {1}",
     ["Shift-click: Link in chat"] = "Shift+ЛКМ: Ссылка в чат",

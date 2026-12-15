@@ -41,6 +41,9 @@ function S:Apply(opt, checked)
     end
     local bucket = opt.perChar and DJ.db.filters or DJ.global.filters
     bucket[opt.key] = value
+    if opt.key == "showQuestMarkers" then
+        DJ.global.filters.showQuestMarkersUserSet = true
+    end
     if opt.key == "classFilter" and DJ.LootFilter then
         DJ.LootFilter:Settings().enabled = value
         if UI.RefreshLootFilterWindow then UI:RefreshLootFilterWindow() end

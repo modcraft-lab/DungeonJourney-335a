@@ -13,6 +13,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [3.0.1] - 2026-12-15
+
+### Changed
+- **Redesigned World Map dungeon quest pins (`API/MapPins.lua`)**:
+  - Replaced unrotated `24×24` purple squares (3.3.5a lacks `Texture:SetRotation`) with crisp `18×18` circular gold-obsidian medallions (`Media/BossLevelBadge.tga`) tinted violet-gold (`!`) and emerald-gold (`?`).
+  - Stacked quests at the same NPC/location now merge cleanly into a single pin listing every quest in its tooltip.
+  - Pin tooltips now show the target **dungeon/raid name**, and **left-clicking a pin** opens that instance directly in DungeonJourney.
+
+### Fixed
+- **Fixed 48 faction-locked quests wrongly tagged `Neutral`** across Classic, TBC, and WotLK (e.g., *Idols of the Feralfen*, *Gathering the Reagents*, *The Will of the Warchief*, *Slaying the Beast*, *The Fate of the Kingdom*, *A Most Puzzling Circumstance*, *Arugal Must Die*, *Deathstalkers in Shadowfang*) by cross-checking start/turn-in NPC factions against Questie-335.
+- **Unblocked 8 neutral class/profession quests** (*Master of Potions*, *The Infernal Orb*, *Rage of Blood*, *Courser Antlers*, *Sealed Azure Bag*, *Magic Dust*, *Of Coursers We Know*, *Warrior Kinship*) that previously required a single-faction optional breadcrumb, and fixed `8423`'s zone (`Swamp of Sorrows`).
+- **Fixed `Questie-335` auto-detection on startup**: `Core.lua` now checks `GetAddOnInfo("Questie-335")` / `GetAddOnInfo("Questie")` (since `DungeonJourney` loads alphabetically before `Questie-335`), disabling world map pins by default when Questie is enabled while always respecting manual user toggles in Settings.
+
+---
+
 ## [3.0.0] - 2026-12-15
 
 First versioned public SemVer release (superseding `2.9.x-335a` development builds).
@@ -49,5 +64,6 @@ Baseline standalone WotLK 3.3.5a build before SemVer transition.
 - **Quests, Keys & Attunements**: 1,240 active 3.3.5a quests with prerequisite chains and NPC coordinates (from `Questie-335`, purged of removed Classic Naxx60/blacklisted entries), 19 dungeon keys, 7 raid attunements, and optional world map pins.
 - **Live EN / RU localization**: instant in-header switching without `/reload`, `Auto` client detection, and zero-overhead `ruRU` file skipping on English clients (14.5 MB RAM on `enUS`, 18.5 MB on `ruRU`).
 
-[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.1...HEAD
+[3.0.1]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/modcraft-lab/DungeonJourney-335a/releases/tag/v3.0.0
