@@ -1,14 +1,16 @@
 local _, DJ = ...
 -- WotLK 3.3.5a World Map Dungeon Quest Pins (parented to WorldMapDetailFrame).
--- Disabled by default when Questie-335 is installed, can be toggled anytime in Settings.
--- Uses bundled circular gold-obsidian medallions (Media/BossLevelBadge.tga), groups stacked NPCs,
--- displays dungeon names in the tooltip, and opens the dungeon in DungeonJourney on click.
+-- Enabled by default so dungeon quests & pre-quests stand out in vivid purple/gold on the World Map;
+-- can be toggled off anytime in Settings. Groups stacked NPCs, shows dungeon names in tooltips,
+-- and opens the dungeon directly in DungeonJourney on click.
 
 DJ.MapPins = {pins = {}}
 local M = DJ.MapPins
 
-local MEDIA = "Interface\\AddOns\\DungeonJourney\\Media\\"
-local SIZE  = 18
+local PURPLE = {0.64, 0.21, 0.93}
+local VIOLET = {0.58, 0.30, 0.80}
+local GOLD   = {0.79, 0.64, 0.29}
+local SIZE   = 24
 
 local function onPinEnter(self)
     local group = self.group
@@ -53,16 +55,23 @@ local function CreatePin(canvas)
     f:SetFrameStrata("HIGH")
     f:SetFrameLevel((canvas:GetFrameLevel() or 0) + 20)
 
-    -- Circular dark-obsidian & gold medallion (100% 3.3.5a native, crisp without SetRotation)
-    f.badge = f:CreateTexture(nil, "ARTWORK")
-    f.badge:SetTexture(MEDIA .. "BossLevelBadge")
-    f.badge:SetAllPoints()
+    f.border = f:CreateTexture(nil, "BACKGROUND")
+    f.border:SetTexture("Interface\\Buttons\\WHITE8X8")
+    f.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
+    f.border:SetSize(SIZE, SIZE)
+    f.border:SetPoint("CENTER")
+
+    f.fill = f:CreateTexture(nil, "ARTWORK")
+    f.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+    f.fill:SetSize(SIZE - 4, SIZE - 4)
+    f.fill:SetPoint("CENTER")
 
     f.glyph = f:CreateFontString(nil, "OVERLAY")
-    f.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), 12, "OUTLINE")
+    f.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), math.floor(SIZE * 0.65), "OUTLINE")
     f.glyph:SetPoint("CENTER", 0, 0)
+    f.glyph:SetTextColor(1, 0.82, 0)
 
-    f:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight", "ADD")
+    f:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     f:SetScript("OnEnter", onPinEnter)
     f:SetScript("OnLeave", onPinLeave)
     f:SetScript("OnClick", onPinClick)
@@ -175,15 +184,9 @@ function M:Refresh()
         pin.group = group
         pin:SetParent(canvas)
         pin:SetFrameLevel((canvas:GetFrameLevel() or 0) + 20 + i)
-        if group.anyFinish then
-            pin.badge:SetVertexColor(0.68, 1.00, 0.78, 1)
-            pin.glyph:SetText("?")
-            pin.glyph:SetTextColor(0.45, 1.00, 0.58)
-        else
-            pin.badge:SetVertexColor(0.92, 0.72, 1.00, 1)
-            pin.glyph:SetText("!")
-            pin.glyph:SetTextColor(1.00, 0.86, 0.25)
-        end
+        local color = group.anyFinish and VIOLET or PURPLE
+        pin.fill:SetVertexColor(color[1], color[2], color[3], 1)
+        pin.glyph:SetText(group.anyFinish and "?" or "!")
         pin:ClearAllPoints()
         pin:SetPoint("CENTER", canvas, "TOPLEFT", (group.x / 100) * w, -(group.y / 100) * h)
         pin:Show()
