@@ -26,7 +26,7 @@ I was strongly inspired by two addons from **WoW Forever** (level 60 client) —
 | **AtlasLoot Enhanced** *(v5.11.04)* | **Hegarol**, **Daviesh**, **Lag**, **Cellelach**, **Asurn**, **Pernicus** & AtlasLoot contributors | [CurseForge](https://www.curseforge.com/wow/addons/atlasloot-enhanced) | Boss loot table structure, World Bosses, Reputations, PvP, Tier 1–10 sets, Professions, Collections, Holiday events, and the manual server-query button concept |
 | **Atlas** *(v1.17.0)* | **Dan Gilbert**, **Lothaer** & Atlas contributors | [CurseForge](https://www.curseforge.com/wow/addons/atlas) | Instance floor maps (104 `.blp` maps bundled locally under `Media/Maps/`) |
 | **Questie / Questie-335** *(v9.5.1)* | **Questie Team** (Aero, Logon, Muehe, BreakBB, Drejjmit, Dyaxler, Schaka, Zoey & contributors) | [CurseForge](https://www.curseforge.com/wow/addons/questie) · [GitHub (3.3.5a)](https://github.com/Aldori15/Questie) | WotLK 3.3.5a quest database, prerequisite chains, NPCs, coordinates, `wotlkQuestFixes`, removed-quest blacklist, and Russian quest localization |
-| **ClassLoot** & **Warmane Lordaeron BiS** | 3.3.5a / Warmane community | — | Class loot curation references and the endgame Heroic BiS spreadsheet across all 32 specs |
+| **ClassLoot** & **Warmane Lordaeron BiS** | 3.3.5a / Warmane community | [BiS Spreadsheet (Google Sheets)](https://docs.google.com/spreadsheets/d/1HZK0H8YdVcQEXj8Lbne3n6nGqKMvmcb4_3ogM4erQrI/edit?gid=1718093767#gid=1718093767) | Class loot curation references and the recommended endgame Heroic BiS spreadsheet across all 32 specs |
 
 Everything was ported to `Interface 30300` (Lua 5.1) and precompiled/verified against 3.3.5a `item_template` and client `DBC` tables (`Spell.dbc`, `GemProperties.dbc`, `SpellItemEnchantment.dbc`, `Faction.dbc`), so none of the reference addons are required at runtime.
 
@@ -76,7 +76,7 @@ Everything was ported to `Interface 30300` (Lua 5.1) and precompiled/verified ag
 
 #### Warmane Lordaeron BiS List
 Toggle **`BiS items only (WotLK)`** in the Loot Filter window, or read gold **`[BiS]`** spec tags directly in dungeon drops, the Catalog, global Loot Search (`+ Catalog`), and tooltips:
-- Includes **227 endgame Heroic BiS items** from the recommended **Warmane Lordaeron** BiS list (applicable to Icecrown as well) across all **32 specs**:
+- Includes **227 endgame Heroic BiS items** from the recommended [Warmane Lordaeron BiS spreadsheet (Google Sheets)](https://docs.google.com/spreadsheets/d/1HZK0H8YdVcQEXj8Lbne3n6nGqKMvmcb4_3ogM4erQrI/edit?gid=1718093767#gid=1718093767) (applicable to Icecrown as well) across all **32 specs**:
   - **ICC 25 Heroic** (`277` / `284`, with accurate class-matched `52028` / `52029` / `52030` Heroic T10 tokens),
   - **Ruby Sanctum 25 Heroic** (`284`),
   - **ToGC 25 Heroic** (`258`, full Tribute 50/50 chest with all 10 `272` cloaks, `258` weapons, and T9.5 Regalia tokens),
@@ -161,6 +161,6 @@ Huge thanks to the original addon authors whose ideas and years of work made thi
 - **[AtlasLoot Enhanced](https://www.curseforge.com/wow/addons/atlasloot-enhanced)** — **Hegarol**, **Daviesh**, **Lag**, **Cellelach**, **Asurn**, **Pernicus** & AtlasLoot contributors.
 - **[Atlas](https://www.curseforge.com/wow/addons/atlas)** — **Dan Gilbert**, **Lothaer** & Atlas contributors.
 - **[Questie](https://www.curseforge.com/wow/addons/questie)** & **[Questie-335](https://github.com/Aldori15/Questie)** — **Questie Team** (Aero, Logon, Muehe, BreakBB, Drejjmit, Dyaxler, Schaka, Zoey & 3.3.5a backport contributors).
-- **ClassLoot** & the **Warmane Lordaeron BiS list** — WotLK 3.3.5a community.
+- **ClassLoot** & the recommended [Warmane Lordaeron BiS spreadsheet](https://docs.google.com/spreadsheets/d/1HZK0H8YdVcQEXj8Lbne3n6nGqKMvmcb4_3ogM4erQrI/edit?gid=1718093767#gid=1718093767) — WotLK 3.3.5a / Warmane community.
 
 Released under the [MIT License](LICENSE) with full attribution to all original projects.
