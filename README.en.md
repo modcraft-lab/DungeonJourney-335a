@@ -2,7 +2,7 @@
 
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
-[![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#localization)
+[![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
 [![Dependencies](https://img.shields.io/badge/Dependencies-None_(Standalone)-6F42C1.svg?style=for-the-badge)](#architecture--performance)
 [![BiS](https://img.shields.io/badge/BiS-Warmane_Lordaeron_3.3.5a-B83B2A.svg?style=for-the-badge)](#warmane-lordaeron-bis-list)
 [![License](https://img.shields.io/badge/License-MIT-555555.svg?style=for-the-badge)](LICENSE)
@@ -117,10 +117,10 @@ On Warmane, calling `GameTooltip:SetHyperlink` automatically on uncached items t
 ## Architecture & Performance
 
 - **Zero external dependencies**: no `Dependencies` or `OptionalDeps` in `DungeonJourney.toc`.
-- **Lean 32-bit Lua 5.1 memory footprint**: **14.5 MB** on `enUS`/`enGB` clients (all `ruRU*.lua` files skip immediately at load time) and **18.5 MB** on `ruRU` clients thanks to string-packed `ItemTooltips335.lua` (~0.15s load time across 59 Lua files).
-- **Zero idle `OnUpdate` frames and zero raid overhead**: the internal timer frame hides itself when empty; bag/quest events only mark a `dirty` flag while the window is closed; `COMBAT_LOG_EVENT_UNFILTERED` exits on line 1 unless `subEvent == "UNIT_DIED"`; no `CRITERIA_UPDATE` handler.
-- **Zero-churn virtualized scrolling**: `LootSearch` and the dual-pane `Catalog` view reuse fixed pools of lightweight flat-texture frames with static script handlers (`0` `SetScript` calls while scrolling), debounced search boxes, and viewport culling on instance/boss views.
-- **Lightweight SavedVariables**: ~70 KB on disk; `.blp`/`.tga` maps and banners in `Media/` are loaded on demand by the WoW texture manager only when opened.
+- **Low 32-bit Lua 5.1 memory footprint**: **14.5 MB** on `enUS`/`enGB` clients (all `ruRU*.lua` files skip immediately at load time) and **18.5 MB** on `ruRU` clients thanks to string-packed `ItemTooltips335.lua` (~0.15s load time across 59 Lua files).
+- **No idle `OnUpdate` frames and minimal raid overhead**: the internal timer frame hides itself when empty; bag/quest events only mark a `dirty` flag while the window is closed; `COMBAT_LOG_EVENT_UNFILTERED` exits on line 1 unless `subEvent == "UNIT_DIED"`; no `CRITERIA_UPDATE` handler.
+- **Virtualized scrolling**: `LootSearch` and the dual-pane `Catalog` view reuse fixed pools of flat-texture frames with static script handlers (`0` `SetScript` calls while scrolling), debounced search boxes, and viewport culling on instance/boss views.
+- **Small SavedVariables**: a few KB on disk (up to ~70 KB with cached item stats); `.blp`/`.tga` maps and banners in `Media/` are loaded on demand by the WoW texture manager only when opened.
 
 ---
 
