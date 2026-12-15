@@ -90,6 +90,52 @@ local function onLootGoClick(self)
     end
 end
 
+local function onFarmBtnClick(self)
+    local dKey = self._djKey
+    if not dKey then return end
+    if DJ.db and self._djMode then
+        DJ.db.lootMode = DJ.db.lootMode or {}
+        DJ.db.lootMode[dKey] = self._djMode
+    end
+    UI:Prepare(dKey)
+end
+
+local function fitFarmButtonLabel(measureFS, name, suffix, maxTextW)
+    local full = name .. suffix
+    if not measureFS or not measureFS.GetStringWidth or not maxTextW or maxTextW <= 0 then
+        return full
+    end
+    measureFS:SetText(full)
+    if (measureFS:GetStringWidth() or 0) <= maxTextW then
+        return full
+    end
+    -- Collect UTF-8 character end byte positions so Cyrillic glyphs are never split mid-character
+    local ends = {}
+    local pos, len = 1, #name
+    while pos <= len do
+        local b = name:byte(pos)
+        local step = (b >= 240 and 4) or (b >= 224 and 3) or (b >= 192 and 2) or 1
+        pos = math.min(len + 1, pos + step)
+        ends[#ends + 1] = pos - 1
+    end
+    local lo, hi, best = 1, #ends, 0
+    while lo <= hi do
+        local mid = math.floor((lo + hi) / 2)
+        local cand = name:sub(1, ends[mid]):gsub("%s+$", "") .. "..." .. suffix
+        measureFS:SetText(cand)
+        if (measureFS:GetStringWidth() or 0) <= maxTextW then
+            best = mid
+            lo = mid + 1
+        else
+            hi = mid - 1
+        end
+    end
+    if best > 0 then
+        return name:sub(1, ends[best]):gsub("%s+$", "") .. "..." .. suffix
+    end
+    return "..." .. suffix
+end
+
 local function createVirtualLootRow(parent)
     local f = CreateFrame("Frame", nil, parent)
     f.edge = f:CreateTexture(nil, "BACKGROUND")
@@ -279,10 +325,15 @@ local function ensureLootSearchLayout(page)
     tb.farmLabel:SetPoint("TOPLEFT", 8, -116)
     tb.farmLabel:SetTextColor(0.65, 0.94, 0.70)
 
+    tb.farmMeasure = tb:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    if tb.farmMeasure.SetWordWrap then tb.farmMeasure:SetWordWrap(false) end
+    tb.farmMeasure:Hide()
+
     tb.farmBtns = {}
     for i = 1, 5 do
         local fb = UI:JournalButton(tb, 166, 22)
         fb:SetPoint("TOPLEFT", 86 + (i - 1) * 170, -112)
+        fb:SetScript("OnClick", onFarmBtnClick)
         fb:Hide()
         tb.farmBtns[i] = fb
     end
@@ -436,35 +487,100 @@ function UI:RenderLootSearch(page)
     page._lastLootFirstIdx = nil
     page.onVirtualScroll = updateVirtualRows
 
-    -- Refresh Top-5 "Best Instances to Farm" strip
+    -- Refresh Top-5 "Best Instances to Farm" strip with dynamic button widths
     tb.farmLabel:SetText(L["Best to farm:"])
     if topDungeons and #topDungeons > 0 then
         tb.farmLabel:Show()
+        local n = math.min(5, #topDungeons)
+        local labelW = (tb.farmLabel.GetStringWidth and tb.farmLabel:GetStringWidth()) or 70
+        local startX = math.max(76, math.ceil(labelW) + 18)
+        local totalW = (tb.GetWidth and tb:GetWidth()) or 0
+        if totalW < 400 then totalW = (page.width or 964) - 28 end
+        local gap = 4
+        local budget = math.max(300, totalW - startX - 4 - (n - 1) * gap)
+
+        local names, suffixes, widths = {}, {}, {}
+        local sumW = 0
+        for i = 1, n do
+            local entry = topDungeons[i]
+            local dName = Tr(entry.name)
+            local suf = " |cff58f078(" .. entry.count .. ")|r"
+            names[i], suffixes[i] = dName, suf
+            local nw = 150
+            if tb.farmMeasure and tb.farmMeasure.GetStringWidth then
+                tb.farmMeasure:SetText(dName .. suf)
+                nw = math.max(72, math.ceil(tb.farmMeasure:GetStringWidth() or 120) + 18)
+            end
+            widths[i] = nw
+            sumW = sumW + nw
+        end
+
+        -- Only trim the widest buttons if the combined row actually exceeds available width
+        if sumW > budget then
+            local excess = sumW - budget
+            local minW = 76
+            local guard = 0
+            while excess > 0 and guard < 40 do
+                guard = guard + 1
+                local maxW = 0
+                local secondW = minW
+                local maxCount = 0
+                for i = 1, n do
+                    if widths[i] > maxW then
+                        secondW = math.max(minW, maxW)
+                        maxW = widths[i]
+                        maxCount = 1
+                    elseif widths[i] == maxW then
+                        maxCount = maxCount + 1
+                    elseif widths[i] > secondW then
+                        secondW = widths[i]
+                    end
+                end
+                if maxW <= minW then break end
+                local step = math.min(maxW - secondW, math.ceil(excess / maxCount))
+                if step <= 0 then break end
+                for i = 1, n do
+                    if widths[i] == maxW and excess > 0 then
+                        local cut = math.min(step, excess, widths[i] - minW)
+                        widths[i] = widths[i] - cut
+                        excess = excess - cut
+                    end
+                end
+            end
+        end
+
+        local cx = startX
         for i = 1, 5 do
             local fb = tb.farmBtns[i]
-            local entry = topDungeons[i]
+            local entry = (i <= n) and topDungeons[i] or nil
             if entry then
+                local w = widths[i]
                 local dObj = DJ.Data:GetDungeon(entry.key)
-                fb:SetText(Tr(entry.name) .. " |cff58f078(" .. entry.count .. ")|r")
-                local dKey, dMode = entry.key, entry.mode
-                fb:SetScript("OnClick", function()
-                    if DJ.db and dMode then
-                        DJ.db.lootMode = DJ.db.lootMode or {}
-                        DJ.db.lootMode[dKey] = dMode
-                    end
-                    UI:Prepare(dKey)
-                end)
+                fb:ClearAllPoints()
+                fb:SetPoint("TOPLEFT", cx, -112)
+                fb:SetWidth(w)
+                fb:SetText(fitFarmButtonLabel(tb.farmMeasure, names[i], suffixes[i], w - 14))
+                fb._djKey = entry.key
+                fb._djMode = entry.mode
                 if dObj then
-                    UI:Tooltip(fb, Tr(entry.name), UI:FormatLevelLine(dObj) .. "\n" .. DJ:F("Matching drops: {1}", entry.count))
+                    UI:Tooltip(fb, names[i], UI:FormatLevelLine(dObj) .. "\n" .. DJ:F("Matching drops: {1}", entry.count))
                 end
                 fb:Show()
+                cx = cx + w + gap
             else
+                fb._djKey = nil
+                fb._djMode = nil
                 fb:Hide()
             end
         end
     else
         tb.farmLabel:Hide()
-        for i = 1, 5 do tb.farmBtns[i]:Hide() end
+        for i = 1, 5 do
+            local fb = tb.farmBtns[i]
+            fb._djKey = nil
+            fb._djMode = nil
+            fb:Hide()
+        end
     end
 
     if #results == 0 then
