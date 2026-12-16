@@ -122,5 +122,16 @@ function M:Initialize()
     if Minimap.HookScript then
         Minimap:HookScript("OnSizeChanged", function() M:Position() end)
     end
-    self:Position()
+    self:ApplyVisibility()
+end
+
+function M:ApplyVisibility()
+    if not self.button then return end
+    local hidden = DJ.global and DJ.global.minimap and DJ.global.minimap.hide == true
+    if hidden then
+        self.button:Hide()
+    else
+        self:Position()
+        self.button:Show()
+    end
 end

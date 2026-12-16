@@ -13,6 +13,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [3.2.0] - 2026-12-16
+
+### Added
+- **Shadowmourne & Val'anyr BiS build variants + `BiS without Shadowmourne & Val'anyr` filter (`API/LootFilter.lua`, `UI/LootFilterWindow.lua`, `UI/Widgets.lua`, `UI/Views/LootSearch.lua`, `UI/Views/Catalog.lua`, `API/DungeonMapPins.lua`, `Data/ItemMeta335.lua`)**:
+  - Keeps the clean **32 WoW specializations** without duplicating spec entries, while clearly distinguishing Legendary vs. Non-Legendary BiS picks with official 3.3.5a inline weapon icons (`inv_axe_113` for Shadowmourne, `INV_Mace_99` for Val'anyr) across `[BiS]` badges and item tooltips (`with SM` / `no SM`, `with Val'anyr` / `no Val'anyr`).
+  - Added a **`BiS without Shadowmourne & Val'anyr`** checkbox in the Loot Filter window (persisted per-character in `DungeonJourneyCharacterDB.lootFilter.noLegendaries`) that excludes Shadowmourne, Val'anyr, and legendary-only off-pieces (such as *Apocalypse's Advance* and *Umbrage Armbands* for Fury Warrior) while keeping non-legendary BiS builds intact.
+  - Added missing non-Shadowmourne BiS 2H weapons so every 2H DPS spec has a complete non-legendary BiS list: *Glorenzelg, High-Blade of the Silver Hand* (`50730`) for **Arms Warrior** and **Unholy DK**, and *Cryptmaker* (`50603`) for **Blood DPS DK** (matching the Warmane Lordaeron spreadsheet note).
+- **Proportional corner resizer across all standalone windows (`UI/Window.lua`, `UI/LootFilterWindow.lua`, `Core.lua`, `Locales/ruRU.lua`)**:
+  - Added a shared `UI:AttachCornerResizer` bottom-right corner grip (`UI-ChatIM-SizeGrabber-Up`, WIM-style) to the **Main Journal** (`65%–125%`), **Loot Filter** (`65%–125%`), and **Dungeon Map** (`65%–135%`) windows — pinned to the top-left corner while dragging, clamped to screen bounds, with a live `%` indicator and zero layout reflow glitches.
+  - Each window saves its own independent scale and position per character (`scale`/`position`, `lootFilterScale`/`lootFilterPos`, `mapScale`/`mapPos`); companion windows automatically inherit the main journal scale until resized individually. Right-click any corner grip (or run `/dj position` to reset all windows) with zero idle `OnUpdate` overhead.
+- **Minimap button visibility toggle (`UI/Settings.lua`, `MinimapButton.lua`, `Core.lua`)**:
+  - Added a **Show minimap button** checkbox in Interface Options (`DungeonJourney`) and a `/dj minimap` slash command to hide or restore the minimap icon anytime (persisted in `DungeonJourneyDB.minimap.hide`).
+- **Explicit macro slash commands (`Core.lua`)**:
+  - Added `/dj toggle`, `/dj show`, `/dj hide`, and `/dj options` (aliases: `settings`, `config`) for cleaner macro and keybind support alongside `/dj`.
+- **Architecture & Maintainer Handoff Guide (`ARCHITECTURE.md`)**:
+  - Documented the project's engineering rules, WoW 3.3.5a (`Interface 30300`) & Lua 5.1 engine constraints, Warmane anti-disconnect guarantees, SavedVariables schema, localization contract, BiS variant model, and release verification checklist.
+
+### Fixed
+- **Completed Russian (`ruRU`) quest localization across WotLK, TBC, and Classic (`Locales/ruRU_Quests.lua`, `Locales/ruRU_World.lua`, `Locales/ruRU.lua`)**:
+  - Added **117** missing/English official Blizzard 3.3.5a Russian quest objective descriptions (**63** Patch 3.1–3.3 WotLK dungeon & raid quests — Ulduar Algalon/Val'anyr, Trial of the Champion/Crusader, Frozen Halls, Icecrown Citadel Shadowmourne & Weekly Raids, Ruby Sanctum, Onyxia — plus **24** Quel'Delar/TBC, **24** Classic quests such as *Into the Scarlet Monastery* and *Dungeon Set 2*, and **6** chain/attunement entries) and fixed **4** untranslated quest titles (*The Power to Destroy...*, *Foror's Compendium*, *The Forging of Quel'Serrar*).
+  - Translated the fallback objective string for **147** instant turn-in / ring-selection quests (ICC Ashen Verdict rings, *Shadow's Edge*, Violet Eye rings), all **50** quest-starting items (*Battered Hilt*, *Sealed Chest*, *Archivum Data Disc*, *Head of Onyxia*, *Reply-Code Alpha*, *Shattered Fragments of Val'anyr*, etc.), `Alcaz Island`, and the dungeon map `Level` tooltip label — bringing `ruRU` coverage to **100%** across all **1,240** dungeon & raid quests.
+- **Fixed Settings panel footer overflowing past the right border (`Lib/RaemasFooter.lua`, `UI/Settings.lua`)**:
+  - Split the attribution footer into two compact lines (copyright on line 1, copyable links on line 2 with proper EditBox width padding so `projects` is never clipped) and tightened checkbox row spacing (`26px`) so all 9 options, the Language dropdown, and the footer fit cleanly inside WoW 3.3.5a's Interface Options frame.
+
+---
+
 ## [3.1.0] - 2026-12-16
 
 ### Added
@@ -94,7 +120,8 @@ Baseline standalone WotLK 3.3.5a build before SemVer transition.
 - **Quests, Keys & Attunements**: 1,240 active 3.3.5a quests with prerequisite chains and NPC coordinates (from `Questie-335`, purged of removed Classic Naxx60/blacklisted entries), 19 dungeon keys, 7 raid attunements, and optional world map pins.
 - **Live EN / RU localization**: instant in-header switching without `/reload`, `Auto` client detection, and zero-overhead `ruRU` file skipping on English clients (14.5 MB RAM on `enUS`, 18.5 MB on `ruRU`).
 
-[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.2...v3.1.0
 [3.0.2]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.0...v3.0.1

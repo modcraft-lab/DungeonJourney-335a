@@ -1,6 +1,6 @@
 # DungeonJourney (3.3.5a)
 
-[![Version](https://img.shields.io/badge/Version-3.1.0-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.2.0-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
 [![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
@@ -8,7 +8,7 @@
 [![BiS](https://img.shields.io/badge/BiS-Warmane_Lordaeron_3.3.5a-B83B2A.svg?style=for-the-badge)](#warmane-lordaeron-bis-list)
 [![License](https://img.shields.io/badge/License-MIT-555555.svg?style=for-the-badge)](LICENSE)
 
-> [Українська версія (README.md)](README.md) · [Changelog (CHANGELOG.md)](CHANGELOG.md)
+> [Українська версія (README.md)](README.md) · [Changelog (CHANGELOG.md)](CHANGELOG.md) · [Architecture & Maintainer Guide (ARCHITECTURE.md)](ARCHITECTURE.md)
 
 Standalone dungeon, raid, loot, quest, attunement, and reward-catalog journal for **World of Warcraft: Wrath of the Lich King 3.3.5a (build 12340)**, tuned for **Warmane (Lordaeron / Icecrown)** with zero external dependencies (does not require `Atlas`, `AtlasLoot`, or `Questie-335`).
 
@@ -29,7 +29,7 @@ I was strongly inspired by two addons from **WoW Forever** (level 60 client) —
 | **Questie / Questie-335** *(v9.5.1)* | **Questie Team** (Aero, Logon, Muehe, BreakBB, Drejjmit, Dyaxler, Schaka, Zoey & contributors) | [CurseForge](https://www.curseforge.com/wow/addons/questie) · [GitHub (3.3.5a)](https://github.com/Aldori15/Questie) | WotLK 3.3.5a quest database, prerequisite chains, NPCs, coordinates, `wotlkQuestFixes`, removed-quest blacklist, and Russian quest localization |
 | **ClassLoot** & **Warmane Lordaeron BiS** | 3.3.5a / Warmane community | [BiS Spreadsheet (Google Sheets)](https://docs.google.com/spreadsheets/d/1HZK0H8YdVcQEXj8Lbne3n6nGqKMvmcb4_3ogM4erQrI/edit?gid=1718093767#gid=1718093767) | Class loot curation references and the recommended endgame Heroic BiS spreadsheet across all 32 specs |
 
-Everything was ported to `Interface 30300` (Lua 5.1) and precompiled/verified against 3.3.5a `item_template` and client `DBC` tables (`Spell.dbc`, `GemProperties.dbc`, `SpellItemEnchantment.dbc`, `Faction.dbc`), so none of the reference addons are required at runtime.
+Everything was ported to `Interface 30300` (Lua 5.1) and precompiled/verified against 3.3.5a `item_template`, `quest_template_locale` (AzerothCore), and client `DBC` tables (`Spell.dbc`, `GemProperties.dbc`, `SpellItemEnchantment.dbc`, `Faction.dbc`), so none of the reference addons are required at runtime.
 
 ---
 
@@ -65,9 +65,10 @@ Everything was ported to `Interface 30300` (Lua 5.1) and precompiled/verified ag
 | **Total** | **58** | **23** | **81 instances, 572 bosses** |
 
 - **Illustrated cards & boss portraits** with filters by expansion, type (`All Types / 5-Player Dungeons / Raids`), level range, favourites, hide completed, and **`With Loot`** (show only instances dropping items matching your active Loot Filter).
+- **Corner window resizer** (WIM-style bottom-right grip) on the **Main Journal** (`65%–125%`), **Loot Filter** (`65%–125%`), and **Dungeon Map** (`65%–135%`) windows — smooth proportional scaling with zero layout glitches; each window remembers its own scale and position (right-click any corner grip to reset, `/dj position` resets all windows).
 - **Automatic clear tracking** via 3.3.5a achievements/boss-kill statistics (`GetAchievementCriteriaInfo`, `GetStatistic`) and live `UNIT_DIED` detection.
 - **104 bundled `.blp` instance maps with Boss & Quest Legend** (`Media/Maps/`): works on **any** stock 3.3.5a client with zero external dependencies (no `Atlas`, `Mapster`, or HD client needed) — click **Map** inside any dungeon or raid to browse multi-floor maps alongside a clickable bilingual (`enUS`/`ruRU`) boss/point legend with inline `[•]`/`[?]`/`[!]` quest badges, filtered `[BiS]` loot tooltips, and an **Active Quests** summary showing bosses, mobs, and `[Item]` ground quest objects inside the instance.
-- **Interactive Boss, Quest & Ground-Item Pins on World Map (`M`)**: works natively with **no map addons required** — on both the stock fullscreen Blizzard World Map and `Mapster` / `ElvUI`. On a stock 3.3.5a client, all **24 WotLK instances & raids** are supported out of the box; if `WDM` is present, all **50 Classic + TBC** maps are auto-detected seamlessly (482 boss pins, `!`/`?` quest NPCs, `•` kill objectives, and dedicated chest icons for ground quest objects/items). Both boss and quest layers can be toggled in Settings.
+- **Interactive Boss, Quest & Ground-Item Pins on World Map (`M`)**: works natively with **no map addons required** — on both the stock fullscreen Blizzard World Map and `Mapster` / `ElvUI`. On a stock 3.3.5a client, all **24 WotLK instances & raids** are supported out of the box; if `WDM` is present, all **50 Classic + TBC** maps are auto-detected (482 boss pins, `!`/`?` quest NPCs, `•` kill objectives, and dedicated chest icons for ground quest objects/items). Both boss and quest layers can be toggled in Settings.
 
 ### 2. Spec Loot Filter, Leveling Gear Finder & Warmane Lordaeron BiS List
 - **All 10 WotLK classes & 32 specs**: filters usable armor, weapons, and role-relevant stats automatically, or combine Armor, Slot, Weapon, **18 stats** (`ANY` / `ALL`), and minimum `iLvl` manually.
@@ -83,6 +84,7 @@ Toggle **`BiS items only (WotLK)`** in the Loot Filter window, or read gold **`[
   - **ToGC 25 Heroic** (`258`, full Tribute 50/50 chest with all 10 `272` cloaks, `258` weapons, and T9.5 Regalia tokens),
   - **Non-boss BiS slots** (in the Catalog tab and in Loot Search when `+ Catalog` is enabled): per-spec **Sanctified Tier 10 (`277`)** (including Shadow T10 offpieces for Discipline Priest), **Ashen Verdict Exalted rings** (`277`), **Emblem of Frost** relics/cloaks/trinkets (`264`), and **Crafted ICC BoEs** (`264`).
 - Handles **off-tier BiS** properly (e.g., Leather pieces for Fury Warrior / Ret Paladin / DK, or Cloth pieces for Balance Druid / Elemental / Resto Shaman pass the spec BiS check even with strict armor enabled).
+- **Shadowmourne & Val'anyr build variants without spec bloat**: keeps the clean **32 WoW specs** while annotating diverging items directly in `[BiS]` badges and tooltips with inline legendary weapon icons (`with SM` / `no SM` for Fury/Arms Warrior, Ret Paladin, Unholy/Blood DPS DK; `with Val'anyr` / `no Val'anyr` for Holy Priest and Resto Druid). A dedicated **`BiS without Shadowmourne & Val'anyr`** toggle in the Loot Filter hides legendaries and legendary-only off-pieces (e.g., Fury SM boots/wrists) while keeping non-legendary BiS picks (*Glorenzelg*, *Cryptmaker*, *Oathbinder*, *Returning Footfalls*, *Royal Scepter*).
 
 ### 3. Standalone Catalog (Reputations, PvP, Sets & Emblems, Professions, Collections, World Events)
 A dedicated **Catalog** tab brings non-dungeon `AtlasLoot` browsing into DungeonJourney with zero dependency on `AtlasLoot`:
@@ -142,10 +144,12 @@ On Warmane, calling `GameTooltip:SetHyperlink` automatically on uncached items t
 
 | Command | Description |
 | :--- | :--- |
-| `/dj` (`/dungeonjourney`, `/djourney`) | Toggle main journal window |
+| `/dj` (or `/dj toggle`, `/dj show`, `/dj hide`) | Toggle, show, or hide main journal window (macro-friendly) |
+| `/dj minimap` | Show or hide the minimap button |
+| `/dj options` (or `/dj settings`) | Open addon settings panel |
 | `/dj filter` or `/dj loot` | Toggle Loot Filter window |
 | `/dj lang [auto \| enUS \| ruRU]` | Show or switch interface language live |
-| `/dj position` | Reset window position and scale |
+| `/dj position` | Reset position and scale of all windows |
 | `/dj legacy [copy]` | Print or copy clear status across all 81 instances |
 | `/dj legacy set <key> cleared\|open\|auto` | Manually override instance clear status |
 | `/dj status <questID>` | Inspect quest status resolution |

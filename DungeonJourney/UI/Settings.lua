@@ -22,9 +22,12 @@ S.options = {
         tooltip = "Shows clickable boss portrait pins with spec-filtered loot tooltips on the World Map (M) inside dungeons and raids."},
     {key = "showDungeonMapQuests", label = "Show quests inside dungeon maps",
         tooltip = "Shows interior dungeon quest givers (!/?) and active quest objective pins on the World Map (M)."},
+    {key = "showMinimapButton", minimap = true, label = "Show minimap button",
+        tooltip = "Shows or hides the DungeonJourney button on the minimap. You can always open the journal with /dj."},
 }
 
 function S:ValueFor(opt)
+    if opt.minimap then return not (DJ.global and DJ.global.minimap and DJ.global.minimap.hide == true) end
     if opt.global then return DJ.global[opt.key] == true end
     local bucket = opt.perChar and (DJ.db and DJ.db.filters) or (DJ.global and DJ.global.filters)
     local stored = bucket and bucket[opt.key]
@@ -37,6 +40,12 @@ end
 function S:Apply(opt, checked)
     local value = checked
     if opt.invert then value = not checked end
+    if opt.minimap then
+        DJ.global.minimap = DJ.global.minimap or {}
+        DJ.global.minimap.hide = not checked
+        if DJ.Minimap and DJ.Minimap.ApplyVisibility then DJ.Minimap:ApplyVisibility() end
+        return
+    end
     if opt.global then
         DJ.global[opt.key] = value
         DJ:Refresh()
@@ -73,7 +82,7 @@ function S:Build()
     self.subtitle = subtitle
     self.checks = {}
     self.checkLabels = {}
-    local y = -56
+    local y = -54
     for i, opt in ipairs(self.options) do
         local check = CreateFrame("CheckButton", "DungeonJourneySettingsCheck" .. i, panel, "UICheckButtonTemplate")
         check:SetPoint("TOPLEFT", 14, y)
@@ -84,9 +93,9 @@ function S:Build()
         UI:Tooltip(check, L[opt.label], L[opt.tooltip])
         self.checks[i] = check
         self.checkLabels[i] = label
-        y = y - 30
+        y = y - 26
     end
-    self:BuildLanguageDropdown(panel, y - 14)
+    self:BuildLanguageDropdown(panel, y - 8)
     panel:SetScript("OnShow", function() S:Refresh() end)
     if RaemasFooter_Attach then RaemasFooter_Attach(panel) end
     return panel
