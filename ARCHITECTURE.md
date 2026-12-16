@@ -108,7 +108,7 @@ Never mix account-wide preferences with per-character gameplay state:
 - **`DungeonJourneyDB` (`DJ.global`, `schema = 3`, Account-wide)**:
   - `language`: `"auto" | "enUS" | "ruRU"`
   - `minimap`: `{ angle = 225, hide = false }`
-  - `filters`: global display toggles (`showBossPortraits`, `showBossSlain`, `showQuestMarkers`, `showQuestMarkersUserSet`, `showDungeonMapBosses`, `showDungeonMapQuests`, `autoQueryServer`)
+  - `filters`: global display toggles (`showBossPortraits`, `showBossSlain`, `showQuestMarkers`, `showQuestMarkersUserSet`, `showDungeonMapBosses`, `showDungeonMapQuests`, `autoSelectInstance`, `autoQueryServer`)
   - `locationOverrides`: recorded NPC coordinates (`/dj setloc`)
   - `learnedStats`: cached live `GetItemStats` masks
   - `characters[characterKey][dataset]`: per-character completion ledger (`dungeonCompletion`, `observedTurnIns`, `legacyCleared`, `legacyOverride`)

@@ -22,6 +22,8 @@ S.options = {
         tooltip = "Shows clickable boss portrait pins with spec-filtered loot tooltips on the World Map (M) inside dungeons and raids."},
     {key = "showDungeonMapQuests", label = "Show quests inside dungeon maps",
         tooltip = "Shows interior dungeon quest givers (!/?) and active quest objective pins on the World Map (M)."},
+    {key = "autoSelectInstance", default = true, label = "Auto-select current dungeon or raid",
+        tooltip = "When opening DungeonJourney inside a dungeon or raid, automatically opens that instance and its active difficulty."},
     {key = "showMinimapButton", minimap = true, label = "Show minimap button",
         tooltip = "Shows or hides the DungeonJourney button on the minimap. You can always open the journal with /dj."},
 }

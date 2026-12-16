@@ -1,6 +1,6 @@
 # DungeonJourney (3.3.5a)
 
-[![Version](https://img.shields.io/badge/Version-3.2.0-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.3.0-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
 [![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
@@ -66,6 +66,7 @@ Everything was ported to `Interface 30300` (Lua 5.1) and precompiled/verified ag
 
 - **Illustrated cards & boss portraits** with filters by expansion, type (`All Types / 5-Player Dungeons / Raids`), level range, favourites, hide completed, and **`With Loot`** (show only instances dropping items matching your active Loot Filter).
 - **Corner window resizer** (WIM-style bottom-right grip) on the **Main Journal** (`65%–125%`), **Loot Filter** (`65%–125%`), and **Dungeon Map** (`65%–135%`) windows — smooth proportional scaling with zero layout glitches; each window remembers its own scale and position (right-click any corner grip to reset, `/dj position` resets all windows).
+- **Auto-select current dungeon or raid** (Atlas-style, toggleable in Settings): opening DungeonJourney inside an instance jumps directly to that dungeon or raid and selects its active difficulty (`Normal`/`Heroic`/`10N`/`10H`/`25N`/`25H`), including multi-wing subzone detection (Scarlet Monastery, Dire Maul, Blackrock Spire, Stratholme).
 - **Automatic clear tracking** via 3.3.5a achievements/boss-kill statistics (`GetAchievementCriteriaInfo`, `GetStatistic`) and live `UNIT_DIED` detection.
 - **104 bundled `.blp` instance maps with Boss & Quest Legend** (`Media/Maps/`): works on **any** stock 3.3.5a client with zero external dependencies (no `Atlas`, `Mapster`, or HD client needed) — click **Map** inside any dungeon or raid to browse multi-floor maps alongside a clickable bilingual (`enUS`/`ruRU`) boss/point legend with inline `[•]`/`[?]`/`[!]` quest badges, filtered `[BiS]` loot tooltips, and an **Active Quests** summary showing bosses, mobs, and `[Item]` ground quest objects inside the instance.
 - **Interactive Boss, Quest & Ground-Item Pins on World Map (`M`)**: works natively with **no map addons required** — on both the stock fullscreen Blizzard World Map and `Mapster` / `ElvUI`. On a stock 3.3.5a client, all **24 WotLK instances & raids** are supported out of the box; if `WDM` is present, all **50 Classic + TBC** maps are auto-detected (482 boss pins, `!`/`?` quest NPCs, `•` kill objectives, and dedicated chest icons for ground quest objects/items). Both boss and quest layers can be toggled in Settings.

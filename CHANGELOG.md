@@ -13,6 +13,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [3.3.0] - 2026-12-16
+
+### Added
+- **Auto-select current dungeon or raid (`API/ZoneMap.lua`, `UI/Window.lua`, `UI/Settings.lua`, `Core.lua`)**:
+  - Added an **Auto-select current dungeon or raid** option in Settings (enabled by default, stored in `DungeonJourneyDB.filters.autoSelectInstance`). When opening DungeonJourney while inside any of the 81 dungeons or raids, it jumps directly to that instance and automatically selects its live difficulty (`Normal`, `Heroic`, `10N`, `10H`, `25N`, `25H`) via 3.3.5a `GetInstanceInfo()`.
+  - Covers all official 3.3.5a `Map.dbc` English and Russian instance names, distinguishes `Trial of the Champion` vs `Trial of the Crusader`, resolves all 4 multi-wing Classic dungeons (`Scarlet Monastery`, `Dire Maul`, `Blackrock Spire`, `Stratholme`) by subzone (`GetSubZoneText()`), and never overrides explicit navigation (`<- Back`, tab clicks, WorldMap pins, or `/dj filter`).
+
+---
+
 ## [3.2.0] - 2026-12-16
 
 ### Added
@@ -35,7 +44,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - Added **117** missing/English official Blizzard 3.3.5a Russian quest objective descriptions (**63** Patch 3.1–3.3 WotLK dungeon & raid quests — Ulduar Algalon/Val'anyr, Trial of the Champion/Crusader, Frozen Halls, Icecrown Citadel Shadowmourne & Weekly Raids, Ruby Sanctum, Onyxia — plus **24** Quel'Delar/TBC, **24** Classic quests such as *Into the Scarlet Monastery* and *Dungeon Set 2*, and **6** chain/attunement entries) and fixed **4** untranslated quest titles (*The Power to Destroy...*, *Foror's Compendium*, *The Forging of Quel'Serrar*).
   - Translated the fallback objective string for **147** instant turn-in / ring-selection quests (ICC Ashen Verdict rings, *Shadow's Edge*, Violet Eye rings), all **50** quest-starting items (*Battered Hilt*, *Sealed Chest*, *Archivum Data Disc*, *Head of Onyxia*, *Reply-Code Alpha*, *Shattered Fragments of Val'anyr*, etc.), `Alcaz Island`, and the dungeon map `Level` tooltip label — bringing `ruRU` coverage to **100%** across all **1,240** dungeon & raid quests.
 - **Fixed Settings panel footer overflowing past the right border (`Lib/RaemasFooter.lua`, `UI/Settings.lua`)**:
-  - Split the attribution footer into two compact lines (copyright on line 1, copyable links on line 2 with proper EditBox width padding so `projects` is never clipped) and tightened checkbox row spacing (`26px`) so all 9 options, the Language dropdown, and the footer fit cleanly inside WoW 3.3.5a's Interface Options frame.
+  - Split the attribution footer into two compact lines (copyright on line 1, copyable links on line 2 with proper EditBox width padding so `projects` is never clipped) and tightened checkbox row spacing (`26px`) so all options, the Language dropdown, and the footer fit cleanly inside WoW 3.3.5a's Interface Options frame.
 
 ---
 
@@ -120,7 +129,8 @@ Baseline standalone WotLK 3.3.5a build before SemVer transition.
 - **Quests, Keys & Attunements**: 1,240 active 3.3.5a quests with prerequisite chains and NPC coordinates (from `Questie-335`, purged of removed Classic Naxx60/blacklisted entries), 19 dungeon keys, 7 raid attunements, and optional world map pins.
 - **Live EN / RU localization**: instant in-header switching without `/reload`, `Auto` client detection, and zero-overhead `ruRU` file skipping on English clients (14.5 MB RAM on `enUS`, 18.5 MB on `ruRU`).
 
-[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.2...v3.1.0
 [3.0.2]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.1...v3.0.2

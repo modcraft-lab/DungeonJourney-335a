@@ -679,6 +679,21 @@ end
 function UI:Show(key, skipHistory)
     self:Create()
     if DJ.Tracker and DJ.Tracker.EnsureFresh then DJ.Tracker:EnsureFresh() end
+    local wasHidden = not self.frame:IsShown()
+    if not key and wasHidden and DJ.global and DJ.global.filters and DJ.global.filters.autoSelectInstance then
+        local detKey, detMode = DJ.ZoneMap and DJ.ZoneMap.DetectCurrentInstance and DJ.ZoneMap:DetectCurrentInstance()
+        if detKey and DJ.Data and DJ.Data:GetDungeon(detKey) then
+            self.selectedDungeon = detKey
+            self.preparationTarget = nil
+            self.selectedQuest = nil
+            if detMode and DJ.db then
+                DJ.db.lootMode = DJ.db.lootMode or {}
+                DJ.db.lootMode[detKey] = detMode
+            end
+            key = "Preparation"
+            skipHistory = true
+        end
+    end
     if not skipHistory and self.frame:IsShown() and self.active and key and key ~= self.active then
         self:PushHistory()
     end
