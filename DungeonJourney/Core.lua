@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.3.0"
+DJ.version = "3.3.1"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 

@@ -79,7 +79,7 @@ Warmane kicks clients immediately if an addon floods uncached `GameTooltip:SetHy
    - `LF:Reset()`,
    - `LF:FilterSignature()` (invalidates Loot Search cache), and
    - `LF:ItemCoreSignature()` (invalidates Dungeon Match Counts cache).
-7. **Interface Options panel bounds**: 3.3.5a's Interface Options viewport is ~`585×520 px`. Keep checkbox rows compact (`26px`), footer two-line (`Lib/RaemasFooter.lua`, `VERSION = 2` with `+14px` EditBox width padding), and guard `InterfaceOptionsFrame_OpenToCategory` with `InCombatLockdown()`.
+7. **Interface Options panel bounds**: Skinned 3.3.5a Interface Options panels (e.g. ElvUI) can be as narrow as ~`390×485 px`. Keep checkbox rows compact (`26px`), stack footer links on separate rows (`Lib/RaemasFooter.lua`, `VERSION = 3`, anchored `TOPLEFT`+`TOPRIGHT` inside the footer), and guard `InterfaceOptionsFrame_OpenToCategory` with `InCombatLockdown()`.
 
 ---
 
