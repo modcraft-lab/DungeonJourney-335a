@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.1.0"
+DJ.version = "3.2.0"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -33,6 +33,7 @@ function DJ:Initialize()
 
     DungeonJourneyDB.minimap = type(DungeonJourneyDB.minimap) == "table" and DungeonJourneyDB.minimap or {}
     DungeonJourneyDB.minimap.angle = tonumber(DungeonJourneyDB.minimap.angle) or 225
+    DungeonJourneyDB.minimap.hide = DungeonJourneyDB.minimap.hide == true
     DungeonJourneyDB.locationOverrides = type(DungeonJourneyDB.locationOverrides) == "table" and DungeonJourneyDB.locationOverrides or {}
     self.global = DungeonJourneyDB
 
@@ -66,6 +67,14 @@ function DJ:Initialize()
     self.db.observedTurnIns = type(self.db.observedTurnIns) == "table" and self.db.observedTurnIns or {}
     self.db.scale = tonumber(self.db.scale) or 1
     self.db.scale = math.max(0.65, math.min(1.25, self.db.scale))
+    if self.db.lootFilterScale ~= nil then
+        local s = tonumber(self.db.lootFilterScale)
+        self.db.lootFilterScale = s and math.max(0.65, math.min(1.25, s)) or nil
+    end
+    if self.db.mapScale ~= nil then
+        local s = tonumber(self.db.mapScale)
+        self.db.mapScale = s and math.max(0.65, math.min(1.35, s)) or nil
+    end
     self.db.lootMode = type(self.db.lootMode) == "table" and self.db.lootMode or {}
     if self.LootFilter then self.LootFilter:Settings() end
 
@@ -130,7 +139,10 @@ end
 function DJ:Command(message)
     local cmd, rest = (message or ""):match("^%s*(%S*)%s*(.-)%s*$")
     cmd = (cmd or ""):lower()
-    if cmd == "" then self.UI:Toggle(); return end
+    if cmd == "" or cmd == "toggle" then self.UI:Toggle(); return end
+    if cmd == "show" then self.UI:Show(); return end
+    if cmd == "hide" then if self.UI.frame then self.UI.frame:Hide() end; return end
+    if cmd == "options" or cmd == "settings" or cmd == "config" then self.SettingsPanel:Open(); return end
     if cmd == "demo" then
         if rest ~= "on" and rest ~= "off" then self:Print("/dj demo on|off"); return end
         self.Demo:Enable(rest == "on")
@@ -195,6 +207,18 @@ function DJ:Command(message)
         local lines = self.Legacy:Lines()
         if rest == "copy" then self.UI:Report("Clear status", lines)
         else for _, line in ipairs(lines) do self:Print(line) end end
+    elseif cmd == "minimap" then
+        self.global.minimap.hide = not (self.global.minimap.hide == true)
+        if self.Minimap and self.Minimap.ApplyVisibility then self.Minimap:ApplyVisibility() end
+        if self.SettingsPanel and self.SettingsPanel.panel and self.SettingsPanel.panel:IsShown() then
+            self.SettingsPanel:Refresh()
+        end
+        if self.global.minimap.hide then
+            self:Print(self.L["Minimap button hidden. Type /dj minimap to show it again."])
+        else
+            self:Print(self.L["Minimap button shown."])
+        end
+        return
     elseif cmd == "filter" or cmd == "loot" then
         if self.UI and self.UI.ToggleLootFilter then self.UI:ToggleLootFilter() end
         return
@@ -206,6 +230,10 @@ function DJ:Command(message)
     elseif cmd == "position" then
         self.db.position = nil
         self.db.scale = 1
+        self.db.lootFilterPos = nil
+        self.db.lootFilterScale = nil
+        self.db.mapPos = nil
+        self.db.mapScale = nil
         self.UI:ResetPosition()
     elseif cmd == "mapprobe" then
         local lines = self.ZoneMap:ProbeLines()
@@ -217,7 +245,7 @@ function DJ:Command(message)
         self:Print(text)
         if ok then self.MapPins:Refresh() end
     else
-        self:Print("/dj | lang [auto|enUS|ruRU] | filter | compat | legacy [copy] | position | debug")
+        self:Print("/dj [toggle|show|hide] | minimap | options | lang [auto|enUS|ruRU] | filter | compat | legacy [copy] | position | debug")
     end
     self:Refresh()
 end

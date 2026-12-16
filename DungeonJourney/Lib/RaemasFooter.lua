@@ -1,5 +1,5 @@
 -- RaemasFooter: shared copyright footer for all Raemas addons (3.3.5a compatible).
-local VERSION = 1
+local VERSION = 2
 if RaemasFooter_Version and RaemasFooter_Version >= VERSION then return end
 RaemasFooter_Version = VERSION
 
@@ -20,7 +20,7 @@ local function LinkBox(parent, url)
     box:SetCursorPosition(0)
     local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     fs:SetText(url)
-    box:SetWidth((fs:GetStringWidth() or 180) + 6)
+    box:SetWidth((fs:GetStringWidth() or 180) + 14)
     fs:Hide()
     box:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
     box:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
@@ -38,28 +38,34 @@ end
 function RaemasFooter_Attach(panel)
     if not panel or panel.raemasFooter then return end
     local f = CreateFrame("Frame", nil, panel)
-    f:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 16, 12)
-    f:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -16, 12)
-    f:SetHeight(16)
+    f:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 16, 10)
+    f:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -16, 10)
+    f:SetHeight(32)
 
     local line = f:CreateTexture(nil, "ARTWORK")
     line:SetTexture(1, 1, 1, 0.15)
     line:SetHeight(1)
-    line:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, 4)
-    line:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, 4)
+    line:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, 5)
+    line:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, 5)
 
     local copy = f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    copy:SetPoint("LEFT", f, "LEFT", 0, 0)
+    copy:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
     copy:SetText("\194\169 " .. YEAR .. " " .. AUTHOR)
 
-    local prev = copy
+    local prev = nil
     for i, url in ipairs(LINKS) do
-        local sep = f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-        sep:SetPoint("LEFT", prev, "RIGHT", i > 1 and 2 or 6, 0)
-        sep:SetText(i > 1 and "|" or "-")
-        prev = sep
+        if i > 1 then
+            local sep = f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+            sep:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+            sep:SetText("|")
+            prev = sep
+        end
         local box = LinkBox(f, url)
-        box:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+        if not prev then
+            box:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0)
+        else
+            box:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+        end
         prev = box
     end
     panel.raemasFooter = f

@@ -76,8 +76,13 @@ function UI:CreateLootFilterWindow()
     self.lootFilterWin = w
     self:Backdrop(w)
     w:SetBackdropBorderColor(0.85, 0.70, 0.35, 1)
-    w:SetSize(510, 646)
-    w:SetPoint("CENTER", 140, 0)
+    w:SetSize(510, 670)
+    local lp = DJ.db and DJ.db.lootFilterPos
+    if lp and type(lp.x) == "number" and type(lp.y) == "number" then
+        w:SetPoint(lp.point or "CENTER", UIParent, lp.relativePoint or "CENTER", lp.x, lp.y)
+    else
+        w:SetPoint("CENTER", 140, 0)
+    end
     w:SetFrameStrata("FULLSCREEN_DIALOG")
     w:SetToplevel(true)
     w:EnableMouse(true)
@@ -88,7 +93,15 @@ function UI:CreateLootFilterWindow()
         UI:HideLootFilterMenus()
         f:StartMoving()
     end)
-    w:SetScript("OnDragStop", function(f) f:StopMovingOrSizing() end)
+    w:SetScript("OnDragStop", function(f)
+        f:StopMovingOrSizing()
+        if DJ.db then
+            local point, _, relativePoint, x, y = f:GetPoint(1)
+            if point and type(x) == "number" and type(y) == "number" then
+                DJ.db.lootFilterPos = {point = point, relativePoint = relativePoint, x = x, y = y}
+            end
+        end
+    end)
     w:SetScript("OnHide", function() UI:HideLootFilterMenus() end)
     table.insert(UISpecialFrames, "DungeonJourneyLootFilterWindow")
 
@@ -326,7 +339,24 @@ function UI:CreateLootFilterWindow()
         notifyFilterChanged()
     end)
 
-    w.onlyMatchingDungeonsChk = makeCheckRow(w, 14, -158, 482, function()
+    w.noLegendariesChk = makeCheckRow(w, 14, -158, 482, function()
+        local db = LF:Settings()
+        db.noLegendaries = not db.noLegendaries
+        if db.noLegendaries then db.enabled = true end
+        notifyFilterChanged()
+    end)
+    w.noLegendariesChk:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(DJ:F("BiS without {1} Shadowmourne & {2} Val'anyr", LF.LEGENDARY_ICONS.sm, LF.LEGENDARY_ICONS.val), 1, 0.85, 0.30)
+        GameTooltip:AddLine(DJ.L["Excludes Shadowmourne, Val'anyr, and legendary-only off-pieces (e.g. Fury Warrior SM boots/wrists) from BiS highlights and BiS-only results, keeping non-legendary BiS picks (Glorenzelg, Cryptmaker, Oathbinder, Returning Footfalls, Royal Scepter)."], 0.90, 0.88, 0.82, true)
+        GameTooltip:Show()
+    end)
+    w.noLegendariesChk:SetScript("OnLeave", function()
+        if GameTooltip then GameTooltip:Hide() end
+    end)
+
+    w.onlyMatchingDungeonsChk = makeCheckRow(w, 14, -182, 482, function()
         local db = LF:Settings()
         db.onlyMatchingDungeons = not db.onlyMatchingDungeons
         if db.onlyMatchingDungeons then db.enabled = true end
@@ -358,7 +388,7 @@ function UI:CreateLootFilterWindow()
     end
 
     w.reqLvlLabel = w:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    w.reqLvlLabel:SetPoint("TOPLEFT", 16, -190)
+    w.reqLvlLabel:SetPoint("TOPLEFT", 16, -214)
     w.reqLvlLabel:SetTextColor(0.92, 0.82, 0.50)
 
     local function applyTypedReqRange()
@@ -369,7 +399,7 @@ function UI:CreateLootFilterWindow()
     end
 
     w.reqMinMinus = UI:JournalButton(w, 20, 20)
-    w.reqMinMinus:SetPoint("TOPLEFT", 148, -186)
+    w.reqMinMinus:SetPoint("TOPLEFT", 148, -210)
     w.reqMinMinus:SetText("-")
     w.reqMinMinus:SetScript("OnClick", function()
         local db = LF:Settings()
@@ -441,7 +471,7 @@ function UI:CreateLootFilterWindow()
     end)
 
     w.reqAllBtn = UI:JournalButton(w, 56, 20)
-    w.reqAllBtn:SetPoint("TOPRIGHT", -14, -186)
+    w.reqAllBtn:SetPoint("TOPRIGHT", -14, -210)
     w.reqAllBtn:SetScript("OnClick", function()
         LF:SetReqLevelRange(0, 0)
         notifyFilterChanged()
@@ -463,7 +493,7 @@ function UI:CreateLootFilterWindow()
     for i, br in ipairs(lvlBrackets) do
         local bw = (br.lo == br.hi) and 42 or 52
         local bb = UI:JournalButton(w, bw, 20)
-        bb:SetPoint("TOPLEFT", bx, -211)
+        bb:SetPoint("TOPLEFT", bx, -235)
         bb:SetText(br.label)
         bb.lo, bb.hi = br.lo, br.hi
         bb:SetScript("OnClick", function()
@@ -481,11 +511,11 @@ function UI:CreateLootFilterWindow()
 
     -- Row 6: Min iLvl Quick Selector
     w.ilvlLabel = w:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    w.ilvlLabel:SetPoint("TOPLEFT", 16, -242)
+    w.ilvlLabel:SetPoint("TOPLEFT", 16, -266)
     w.ilvlLabel:SetTextColor(0.92, 0.82, 0.50)
 
     w.ilvlMinus = UI:JournalButton(w, 24, 20)
-    w.ilvlMinus:SetPoint("TOPLEFT", 156, -238)
+    w.ilvlMinus:SetPoint("TOPLEFT", 156, -262)
     w.ilvlMinus:SetText("-")
     w.ilvlMinus:SetScript("OnClick", function()
         local db = LF:Settings()
@@ -513,7 +543,7 @@ function UI:CreateLootFilterWindow()
     local px = 262
     for i, val in ipairs(presets) do
         local pb = UI:JournalButton(w, 38, 20)
-        pb:SetPoint("TOPLEFT", px, -238)
+        pb:SetPoint("TOPLEFT", px, -262)
         pb:SetText(val == 0 and L["All"] or tostring(val))
         pb.val = val
         pb:SetScript("OnClick", function()
@@ -531,16 +561,16 @@ function UI:CreateLootFilterWindow()
     midRule:SetTexture("Interface\\Buttons\\WHITE8X8")
     midRule:SetVertexColor(0.6, 0.48, 0.22, 0.7)
     midRule:SetHeight(1)
-    midRule:SetPoint("TOPLEFT", 14, -266)
-    midRule:SetPoint("TOPRIGHT", -14, -266)
+    midRule:SetPoint("TOPLEFT", 14, -290)
+    midRule:SetPoint("TOPRIGHT", -14, -290)
 
     -- Stats Header + AND/OR Switch + Copy-from-Spec Button
     w.statsTitle = w:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    w.statsTitle:SetPoint("TOPLEFT", 16, -275)
+    w.statsTitle:SetPoint("TOPLEFT", 16, -299)
     w.statsTitle:SetTextColor(unpack(GOLD))
 
     w.matchModeBtn = UI:JournalButton(w, 156, 20)
-    w.matchModeBtn:SetPoint("TOPRIGHT", -14, -272)
+    w.matchModeBtn:SetPoint("TOPRIGHT", -14, -296)
     w.matchModeBtn:SetScript("OnClick", function()
         local db = LF:Settings()
         db.matchAllStats = not db.matchAllStats
@@ -560,7 +590,7 @@ function UI:CreateLootFilterWindow()
         local key = st.key
         local col = (i - 1) % 2
         local row = math.floor((i - 1) / 2)
-        local chk = makeCheckRow(w, 16 + col * 244, -299 - row * 24, 232, function()
+        local chk = makeCheckRow(w, 16 + col * 244, -323 - row * 24, 232, function()
             local db = LF:Settings()
             db.stats[key] = not db.stats[key] or nil
             db.enabled = true
@@ -575,17 +605,17 @@ function UI:CreateLootFilterWindow()
     botRule:SetTexture("Interface\\Buttons\\WHITE8X8")
     botRule:SetVertexColor(0.75, 0.60, 0.28, 0.85)
     botRule:SetHeight(1)
-    botRule:SetPoint("TOPLEFT", 14, -523)
-    botRule:SetPoint("TOPRIGHT", -14, -523)
+    botRule:SetPoint("TOPLEFT", 14, -547)
+    botRule:SetPoint("TOPRIGHT", -14, -547)
 
     w.specHint = w:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    w.specHint:SetPoint("TOPLEFT", 16, -531)
-    w.specHint:SetPoint("TOPRIGHT", -16, -531)
+    w.specHint:SetPoint("TOPLEFT", 16, -555)
+    w.specHint:SetPoint("TOPRIGHT", -16, -555)
     w.specHint:SetJustifyH("LEFT")
     w.specHint:SetTextColor(0.82, 0.80, 0.72)
 
     w.fillSpecBtn = UI:JournalButton(w, 236, 24)
-    w.fillSpecBtn:SetPoint("TOPLEFT", 14, -570)
+    w.fillSpecBtn:SetPoint("TOPLEFT", 14, -594)
     w.fillSpecBtn:SetScript("OnClick", function()
         local db = LF:Settings()
         if db.specKey then
@@ -596,7 +626,7 @@ function UI:CreateLootFilterWindow()
     end)
 
     w.warmBtn = UI:JournalButton(w, 236, 24)
-    w.warmBtn:SetPoint("TOPRIGHT", -14, -570)
+    w.warmBtn:SetPoint("TOPRIGHT", -14, -594)
     w.warmBtn:SetScript("OnClick", function()
         if LF.warmer.running then
             LF:StopWarmer()
@@ -617,8 +647,8 @@ function UI:CreateLootFilterWindow()
         UI:RefreshLootFilterWindow()
     end)
 
-    w.browseBtn = UI:JournalButton(w, 482, 28)
-    w.browseBtn:SetPoint("BOTTOM", 0, 14)
+    w.browseBtn = UI:JournalButton(w, 464, 28)
+    w.browseBtn:SetPoint("BOTTOMLEFT", 14, 14)
     w.browseBtn:SetScript("OnClick", function()
         local db = LF:Settings()
         db.enabled = true
@@ -626,6 +656,32 @@ function UI:CreateLootFilterWindow()
         UI:Show("LootSearch")
         UI:RefreshLootFilterWindow()
     end)
+
+    if UI.AttachCornerResizer then
+        w.resizeGrip = UI:AttachCornerResizer(w, {
+            name = "DungeonJourneyLootFilterResizeGrip",
+            baseW = 510,
+            baseH = 670,
+            minScale = 0.65,
+            maxScale = 1.25,
+            onBeforeDrag = function() UI:HideLootFilterMenus() end,
+            getResetScale = function()
+                return (UI.frame and UI.frame:GetScale()) or 1.0
+            end,
+            onFinish = function(s, pos)
+                if DJ.db then
+                    DJ.db.lootFilterScale = s
+                    if pos then DJ.db.lootFilterPos = pos end
+                end
+            end,
+            onReset = function(_, pos)
+                if DJ.db then
+                    DJ.db.lootFilterScale = nil
+                    if pos then DJ.db.lootFilterPos = pos end
+                end
+            end,
+        })
+    end
 
     w:Hide()
     return w
@@ -746,7 +802,8 @@ function UI:RefreshLootFilterWindow()
     local L = DJ.L
     local db = LF:Settings()
 
-    w:SetScale(self.frame and self.frame:GetScale() or 1)
+    local desiredScale = (DJ.db and DJ.db.lootFilterScale) or (self.frame and self.frame:GetScale()) or 1
+    w:SetScale(UI.ClampWindowScale and UI:ClampWindowScale(desiredScale, 510, 670, 1.25) or desiredScale)
     w.title:SetText(L["Loot Filter"])
     w.masterBtn:SetText(db.enabled and ("|cff40ff40" .. L["Filter: ON"] .. "|r") or ("|cffaaaaaa" .. L["Filter: OFF"] .. "|r"))
     if db.enabled then w.masterBtn:LockHighlight() else w.masterBtn:UnlockHighlight() end
@@ -829,6 +886,9 @@ function UI:RefreshLootFilterWindow()
 
     w.hideRecipesChk.label:SetText(L["Hide recipes & patterns"])
     Compat.SetShown(w.hideRecipesChk.check, db.hideRecipes == true)
+
+    w.noLegendariesChk.label:SetText(DJ:F("BiS without {1} Shadowmourne & {2} Val'anyr", LF.LEGENDARY_ICONS.sm, LF.LEGENDARY_ICONS.val))
+    Compat.SetShown(w.noLegendariesChk.check, db.noLegendaries == true)
 
     w.onlyMatchingDungeonsChk.label:SetText(L["Hide instances without matching loot on Overview"])
     Compat.SetShown(w.onlyMatchingDungeonsChk.check, db.onlyMatchingDungeons == true)

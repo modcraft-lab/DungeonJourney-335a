@@ -122,8 +122,9 @@ local function onBossEnter(self)
                 shown = shown + 1
                 local qHex = QUALITY_HEX[item.quality or 3] or "ffffff"
                 local bisTag = ""
-                if DJ.LootFilter and DJ.LootFilter.IsItemBiSForActiveFilter and DJ.LootFilter:IsItemBiSForActiveFilter(item.itemID) then
-                    bisTag = "|cffffd100[BiS]|r "
+                if DJ.LootFilter and DJ.LootFilter.BiSBadgeText then
+                    local b = DJ.LootFilter:BiSBadgeText(item.itemID, true)
+                    if b then bisTag = b .. " " end
                 end
                 local iName = DJ:Tr(item.name or ("Item #" .. tostring(item.itemID or 0)))
                 local rate = item.dropRate and (" |cff8c887e(" .. item.dropRate .. ")|r") or ""
@@ -690,8 +691,9 @@ function DM:PopulateLegendTooltip(owner, dungeonKey, bossIdx, titleText, quests)
                     shown = shown + 1
                     local qHex = QUALITY_HEX[item.quality or 3] or "ffffff"
                     local bisTag = ""
-                    if DJ.LootFilter and DJ.LootFilter.IsItemBiSForActiveFilter and DJ.LootFilter:IsItemBiSForActiveFilter(item.itemID) then
-                        bisTag = "|cffffd100[BiS]|r "
+                    if DJ.LootFilter and DJ.LootFilter.BiSBadgeText then
+                        local b = DJ.LootFilter:BiSBadgeText(item.itemID, true)
+                        if b then bisTag = b .. " " end
                     end
                     previewLines[#previewLines + 1] = bisTag .. "|cff" .. qHex .. DJ:Tr(item.name or ("Item #" .. tostring(item.itemID or 0))) .. "|r"
                 end

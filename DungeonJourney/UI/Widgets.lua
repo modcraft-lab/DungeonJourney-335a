@@ -306,13 +306,17 @@ function UI:LootIcons(page, list)
                 local id = item.itemID
                 local q = item.quality or 3
                 local qb = QUALITY_BORDER[q] or QUALITY_BORDER[3]
-                local isBiS = DJ.LootFilter and DJ.LootFilter:IsItemBiSForActiveFilter(id) or false
+                local bisBadge, hasBisVar
+                if DJ.LootFilter and DJ.LootFilter.BiSBadgeText then
+                    bisBadge, hasBisVar = DJ.LootFilter:BiSBadgeText(id, false)
+                end
+                local isBiS = (bisBadge ~= nil)
 
                 if isBiS then
                     btn.fill:SetVertexColor(0.16, 0.12, 0.05, 0.96)
                     btn.edge:SetVertexColor(0.95, 0.76, 0.22, 0.95)
                     btn.iconBorder:SetVertexColor(1.0, 0.82, 0.15, 1)
-                    btn.bisTag:SetText("|cffffd100BiS|r")
+                    btn.bisTag:SetText(bisBadge)
                     btn.bisTag:Show()
                 else
                     btn.fill:SetVertexColor(0.092, 0.074, 0.052, 0.94)
@@ -327,7 +331,7 @@ function UI:LootIcons(page, list)
                 local dispName = DJ:ItemName(id, item.name)
                 local dimmed = (lf and lf.enabled and lf.mode == "dim" and not matched)
                 local qHex = dimmed and "|cff777777" or (QUALITY_HEX[q] or "|cffffffff")
-                btn.nameText:SetWidth(rowW - (isBiS and 86 or 54))
+                btn.nameText:SetWidth(rowW - (hasBisVar and 146 or (isBiS and 86 or 54)))
                 btn.nameText:SetText(qHex .. dispName .. "|r")
 
                 local metaParts = {}

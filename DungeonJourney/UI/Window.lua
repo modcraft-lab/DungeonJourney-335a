@@ -10,6 +10,152 @@ local RAIL_SLOT = 62
 local GOLD = {0.84, 0.68, 0.30}
 local MORPHEUS = "Fonts\\MORPHEUS.TTF"
 
+-- Reusable WIM-style proportional bottom-right corner resizer (zero idle OnUpdate,
+-- pins TOPLEFT during drag, clamps to screen bounds, Right-click resets scale).
+function UI:AttachCornerResizer(f, opts)
+    opts = opts or {}
+    local minScale = opts.minScale or 0.65
+    local maxScale = opts.maxScale or 1.25
+    local resizer = CreateFrame("Button", opts.name, f)
+    resizer:SetSize(16, 16)
+    resizer:SetPoint("BOTTOMRIGHT", -4, 4)
+    resizer:SetFrameLevel(f:GetFrameLevel() + 40)
+    resizer.tex = resizer:CreateTexture(nil, "ARTWORK")
+    resizer.tex:SetAllPoints()
+    resizer.tex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    resizer.tex:SetVertexColor(0.92, 0.78, 0.42, 0.75)
+    resizer:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight", "ADD")
+    resizer:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+    resizer.pct = resizer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    resizer.pct:SetPoint("RIGHT", resizer, "LEFT", -6, 1)
+    resizer.pct:SetJustifyH("RIGHT")
+    resizer.pct:Hide()
+
+    local function dims()
+        local w = (f.GetWidth and f:GetWidth()) or 0
+        local h = (f.GetHeight and f:GetHeight()) or 0
+        if w < 100 then w = opts.baseW or 1040 end
+        if h < 100 then h = opts.baseH or 656 end
+        return w, h
+    end
+
+    local function applyPinnedScale(newScale, leftUIP, topUIP)
+        local bw, bh = dims()
+        local uiW = (UIParent and UIParent:GetWidth()) or 1280
+        local uiH = (UIParent and UIParent:GetHeight()) or 720
+        local maxFit = math.min(maxScale, (uiW - 24) / bw, (uiH - 24) / bh)
+        local effMin = math.min(minScale, maxFit)
+        local s = math.max(effMin, math.min(maxFit, newScale))
+        s = math.floor(s * 100 + 0.5) / 100
+        local clampedLeft = math.max(4, math.min(leftUIP, uiW - bw * s - 4))
+        local clampedTop = math.min(uiH - 4, math.max(topUIP, bh * s + 4))
+        f:SetScale(s)
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", clampedLeft / s, clampedTop / s)
+        if opts.onScaleChanged then opts.onScaleChanged(s) end
+        return s
+    end
+
+    local dragState = nil
+    local function stopCornerResize()
+        resizer:SetScript("OnUpdate", nil)
+        resizer.pct:Hide()
+        if resizer.tex then resizer.tex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up") end
+        if not dragState then return end
+        local finalScale = dragState.lastScale or f:GetScale()
+        dragState = nil
+        local point, _, relativePoint, x, y = f:GetPoint(1)
+        local pos = (point and type(x) == "number" and type(y) == "number")
+            and {point = point, relativePoint = relativePoint, x = x, y = y} or nil
+        if opts.onFinish then opts.onFinish(finalScale, pos) end
+    end
+
+    resizer:SetScript("OnMouseDown", function(btn, button)
+        if button ~= "LeftButton" then return end
+        if GameTooltip then GameTooltip:Hide() end
+        if opts.onBeforeDrag then opts.onBeforeDrag() end
+        local bw, bh = dims()
+        local uiScale = (UIParent and UIParent:GetEffectiveScale()) or 1
+        local curEff = f:GetEffectiveScale() or uiScale
+        local curScale = f:GetScale() or 1
+        local leftUIP = (f:GetLeft() or 0) * curEff / uiScale
+        local topUIP = (f:GetTop() or 0) * curEff / uiScale
+        local cx, cy = GetCursorPosition()
+        cx, cy = cx / uiScale, cy / uiScale
+        dragState = {
+            bw = bw,
+            bh = bh,
+            leftUIP = leftUIP,
+            topUIP = topUIP,
+            offX = (leftUIP + bw * curScale) - cx,
+            offY = cy - (topUIP - bh * curScale),
+            lastScale = curScale,
+        }
+        resizer.pct:SetText("|cffffd100" .. math.floor(curScale * 100 + 0.5) .. "%|r")
+        resizer.pct:Show()
+        if resizer.tex then resizer.tex:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down") end
+        btn:SetScript("OnUpdate", function()
+            if not dragState or not f:IsShown() or (IsMouseButtonDown and not IsMouseButtonDown("LeftButton")) then
+                stopCornerResize()
+                return
+            end
+            local u = (UIParent and UIParent:GetEffectiveScale()) or 1
+            local mx, my = GetCursorPosition()
+            mx, my = mx / u, my / u
+            local wantW = (mx + dragState.offX) - dragState.leftUIP
+            local wantH = dragState.topUIP - (my - dragState.offY)
+            local targetScale = ((wantW / dragState.bw) + (wantH / dragState.bh)) * 0.5
+            local s = applyPinnedScale(targetScale, dragState.leftUIP, dragState.topUIP)
+            dragState.lastScale = s
+            resizer.pct:SetText("|cffffd100" .. math.floor(s * 100 + 0.5) .. "%|r")
+        end)
+    end)
+
+    resizer:SetScript("OnMouseUp", function(_, button)
+        if button == "LeftButton" then
+            stopCornerResize()
+        elseif button == "RightButton" then
+            local uiScale = (UIParent and UIParent:GetEffectiveScale()) or 1
+            local curEff = f:GetEffectiveScale() or uiScale
+            local leftUIP = (f:GetLeft() or 0) * curEff / uiScale
+            local topUIP = (f:GetTop() or 0) * curEff / uiScale
+            local resetTarget = (opts.getResetScale and opts.getResetScale()) or 1.0
+            local s = applyPinnedScale(resetTarget, leftUIP, topUIP)
+            local point, _, relativePoint, x, y = f:GetPoint(1)
+            local pos = (point and type(x) == "number" and type(y) == "number")
+                and {point = point, relativePoint = relativePoint, x = x, y = y} or nil
+            if opts.onReset then
+                opts.onReset(s, pos)
+            elseif opts.onFinish then
+                opts.onFinish(s, pos)
+            end
+        end
+    end)
+
+    resizer:SetScript("OnEnter", function(btn)
+        if dragState or not GameTooltip then return end
+        local curPct = math.floor((f:GetScale() or 1) * 100 + 0.5)
+        GameTooltip:SetOwner(btn, "ANCHOR_TOPLEFT")
+        GameTooltip:SetText(DJ.L["Resize Window"], 1, 0.86, 0.34)
+        GameTooltip:AddLine(DJ:F("Current scale: {1}%", curPct), 0.75, 0.92, 0.75)
+        GameTooltip:AddLine(DJ:F("Drag to scale window ({1}%–{2}%).\nRight-click to reset scale.", math.floor(minScale * 100), math.floor(maxScale * 100)), 0.90, 0.88, 0.82, true)
+        GameTooltip:Show()
+    end)
+    resizer:SetScript("OnLeave", function()
+        if GameTooltip then GameTooltip:Hide() end
+    end)
+    f:HookScript("OnHide", stopCornerResize)
+    return resizer
+end
+
+function UI:ClampWindowScale(desiredScale, baseW, baseH, maxScale)
+    local uiW = (UIParent and UIParent:GetWidth()) or 1280
+    local uiH = (UIParent and UIParent:GetHeight()) or 720
+    local maxFit = math.min(maxScale or 1.25, (uiW - 24) / (baseW or 1040), (uiH - 24) / (baseH or 656))
+    return math.max(0.4, math.min(maxFit, desiredScale or 1))
+end
+
 function UI:Create()
     if self.frame then return end
     local f = CreateFrame("Frame", "DungeonJourneyWindow", UIParent)
@@ -229,9 +375,32 @@ function UI:Create()
     table.insert(UISpecialFrames, "DungeonJourneyWindow")
 
     self.detailBack = self:JournalButton(f, 132, 26)
-    self.detailBack:SetPoint("BOTTOMRIGHT", -18, 16)
+    self.detailBack:SetPoint("BOTTOMRIGHT", -24, 16)
     self.detailBack:SetText("<- " .. DJ.L["Back"])
     self.detailBack:SetScript("OnClick", function() UI:Back() end)
+
+    self.resizeGrip = self:AttachCornerResizer(f, {
+        name = "DungeonJourneyResizeGrip",
+        baseW = 1040,
+        baseH = 656,
+        minScale = 0.65,
+        maxScale = 1.25,
+        onScaleChanged = function(s)
+            if UI.lootFilterWin and not (DJ.db and DJ.db.lootFilterScale) then
+                UI.lootFilterWin:SetScale(UI:ClampWindowScale(s, 510, 670, 1.25))
+            end
+            if UI.mapWindow and not (DJ.db and DJ.db.mapScale) then
+                UI.mapWindow:SetScale(UI:ClampWindowScale(s, UI.mapWindow:GetWidth() or 828, 578, 1.35))
+            end
+            if UI.report then
+                UI.report:SetScale(UI:ClampWindowScale(s, 560, 400, 1.25))
+            end
+        end,
+        onFinish = function(s, pos)
+            DJ.db.scale = s
+            if pos then DJ.db.position = pos end
+        end,
+    })
 
     local pane = CreateFrame("Frame", nil, f)
     self:Backdrop(pane, true)
@@ -362,14 +531,39 @@ end
 
 function UI:ResetPosition()
     if not self.frame then return end
-    local scale = math.min(DJ.db.scale, (UIParent:GetWidth() - 24) / 1040, (UIParent:GetHeight() - 24) / 700)
-    self.frame:SetScale(math.max(0.4, scale))
+    local scale = self:ClampWindowScale(DJ.db.scale, 1040, 680, 1.25)
+    self.frame:SetScale(scale)
     self.frame:ClearAllPoints()
     local p = DJ.db.position
     if p and type(p.x) == "number" and type(p.y) == "number" then
         self.frame:SetPoint(p.point or "CENTER", UIParent, p.relativePoint or "CENTER", p.x, p.y)
     else
         self.frame:SetPoint("CENTER")
+    end
+    if self.lootFilterWin then
+        local lfScale = self:ClampWindowScale(DJ.db.lootFilterScale or scale, 510, 670, 1.25)
+        self.lootFilterWin:SetScale(lfScale)
+        self.lootFilterWin:ClearAllPoints()
+        local lp = DJ.db.lootFilterPos
+        if lp and type(lp.x) == "number" and type(lp.y) == "number" then
+            self.lootFilterWin:SetPoint(lp.point or "CENTER", UIParent, lp.relativePoint or "CENTER", lp.x, lp.y)
+        else
+            self.lootFilterWin:SetPoint("CENTER", 140, 0)
+        end
+    end
+    if self.mapWindow then
+        local mScale = self:ClampWindowScale(DJ.db.mapScale or scale, self.mapWindow:GetWidth() or 828, 578, 1.35)
+        self.mapWindow:SetScale(mScale)
+        self.mapWindow:ClearAllPoints()
+        local mp = DJ.db.mapPos
+        if mp and type(mp.x) == "number" and type(mp.y) == "number" then
+            self.mapWindow:SetPoint(mp.point or "CENTER", UIParent, mp.relativePoint or "CENTER", mp.x, mp.y)
+        else
+            self.mapWindow:SetPoint("CENTER")
+        end
+    end
+    if self.report then
+        self.report:SetScale(self:ClampWindowScale(scale, 560, 400, 1.25))
     end
 end
 
@@ -688,7 +882,13 @@ function UI:ShowMap(key, pageIdx)
         mf:SetClampedToScreen(true)
         mf:RegisterForDrag("LeftButton")
         mf:SetScript("OnDragStart", mf.StartMoving)
-        mf:SetScript("OnDragStop", mf.StopMovingOrSizing)
+        mf:SetScript("OnDragStop", function(frame)
+            frame:StopMovingOrSizing()
+            local point, _, relativePoint, x, y = frame:GetPoint(1)
+            if point and type(x) == "number" and type(y) == "number" then
+                DJ.db.mapPos = {point = point, relativePoint = relativePoint, x = x, y = y}
+            end
+        end)
         local close = CreateFrame("Button", "DungeonJourneyMapCloseBtn", mf, "UIPanelCloseButton")
         close:SetPoint("TOPRIGHT", -3, -3)
         mf.title = mf:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
@@ -735,12 +935,35 @@ function UI:ShowMap(key, pageIdx)
         mf.pageText = mf:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         mf.pageText:SetPoint("BOTTOMLEFT", 232, 15)
 
-        mf.worldMapBtn = self:JournalButton(mf, 240, 22)
-        mf.worldMapBtn:SetPoint("BOTTOMRIGHT", -16, 10)
+        mf.worldMapBtn = self:JournalButton(mf, 230, 22)
+        mf.worldMapBtn:SetPoint("BOTTOMRIGHT", -26, 10)
+        mf.resizeGrip = self:AttachCornerResizer(mf, {
+            name = "DungeonJourneyMapResizeGrip",
+            baseW = 828,
+            baseH = 578,
+            minScale = 0.65,
+            maxScale = 1.35,
+            getResetScale = function()
+                return (UI.frame and UI.frame:GetScale()) or 1.0
+            end,
+            onFinish = function(s, pos)
+                DJ.db.mapScale = s
+                if pos then DJ.db.mapPos = pos end
+            end,
+            onReset = function(_, pos)
+                DJ.db.mapScale = nil
+                if pos then DJ.db.mapPos = pos end
+            end,
+        })
         table.insert(UISpecialFrames, "DungeonJourneyMapWindow")
+        if DJ.db and DJ.db.mapPos and type(DJ.db.mapPos.x) == "number" and type(DJ.db.mapPos.y) == "number" then
+            mf:ClearAllPoints()
+            mf:SetPoint(DJ.db.mapPos.point or "CENTER", UIParent, DJ.db.mapPos.relativePoint or "CENTER", DJ.db.mapPos.x, DJ.db.mapPos.y)
+        end
     end
     local mf = self.mapWindow
-    mf:SetScale(self.frame and self.frame:GetScale() or 1)
+    local desiredMapScale = (DJ.db and DJ.db.mapScale) or (self.frame and self.frame:GetScale()) or 1
+    mf:SetScale(self:ClampWindowScale(desiredMapScale, mf:GetWidth() or 828, 578, 1.35))
     local mapKey = maps[pageIdx]
     local texPath = "Interface\\AddOns\\DungeonJourney\\Media\\Maps\\" .. mapKey
     local ok, loaded = pcall(mf.tex.SetTexture, mf.tex, texPath)

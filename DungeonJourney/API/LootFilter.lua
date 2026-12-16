@@ -346,6 +346,114 @@ for _, sp in ipairs(RAW_SPECS) do
     table.insert(LF.SPECS_BY_CLASS[sp.class], sp)
 end
 
+-- Official 3.3.5a legendary weapon icons (verified in ItemDisplayInfo.dbc & MPQ)
+LF.LEGENDARY_ICONS = {
+    sm  = "|TInterface\\Icons\\inv_axe_113:13:13:0:-1|t",
+    val = "|TInterface\\Icons\\INV_Mace_99:13:13:0:-1|t",
+}
+
+-- Per-(itemID, specKey) BiS variants where Warmane 3.3.5a endgame BiS diverges
+-- between Legendary ("sm"/"val") and Non-Legendary ("no_sm"/"no_val") builds.
+-- Unlisted items/specs are shared BiS in both builds.
+LF.BIS_VARIANTS = {
+    -- Shadowmourne (49623) itself
+    [49623] = {
+        WARRIOR_ARMS = "sm", WARRIOR_FURY = "sm", PALADIN_RET = "sm",
+        DK_UNHOLY = "sm", DK_BLOOD_DPS = "sm",
+    },
+    -- Fury Warrior: SM vs No-SM off-pieces (Warmane Lordaeron sheet)
+    [54578] = {WARRIOR_FURY = "sm"},    -- Apocalypse's Advance (SM build; Arms/Ret/DK use in both)
+    [54580] = {WARRIOR_FURY = "sm"},    -- Umbrage Armbands (SM build; other specs use in both)
+    [54577] = {WARRIOR_FURY = "no_sm"}, -- Returning Footfalls (No-SM boots paired with Cryptmaker)
+    -- Non-SM 2H BiS weapons
+    [50603] = {WARRIOR_FURY = "no_sm", DK_BLOOD_DPS = "no_sm"}, -- Cryptmaker
+    [50730] = {WARRIOR_ARMS = "no_sm", DK_UNHOLY = "no_sm"},    -- Glorenzelg (Fury uses in both!)
+    [50735] = {PALADIN_RET  = "no_sm"},                         -- Oathbinder
+
+    -- Val'anyr, Hammer of Ancient Kings (46017) itself
+    [46017] = {PRIEST_HOLY = "val", DRUID_RESTO = "val"},
+    -- Non-Val'anyr healer alternatives (Holy Priest, Resto Druid)
+    [50734] = {PRIEST_HOLY = "no_val", DRUID_RESTO = "no_val"}, -- Royal Scepter of Terenas II
+    [50685] = {DRUID_RESTO = "no_val"},                         -- Trauma
+    [50699] = {DRUID_RESTO = "no_val"},                         -- Plague Scientist's Boots (with Trauma)
+}
+
+function LF:GetBiSVariant(itemID, specKey)
+    local vMap = itemID and LF.BIS_VARIANTS[itemID]
+    return vMap and specKey and vMap[specKey] or nil
+end
+
+function LF:IsBiSVariantAllowed(itemID, specKey, noLegendaries)
+    if not noLegendaries then return true end
+    local v = self:GetBiSVariant(itemID, specKey)
+    return v ~= "sm" and v ~= "val"
+end
+
+function LF:IsBisForSpec(itemID, bisMask, specDef, noLegendaries)
+    if not bisMask or bisMask <= 0 or not specDef then return false end
+    if not hasBit(bisMask, specDef.bit) then return false end
+    return self:IsBiSVariantAllowed(itemID, specDef.key, noLegendaries)
+end
+
+function LF:HasAnyAllowedBiS(itemID, bisMask, noLegendaries)
+    if not bisMask or bisMask <= 0 then return false end
+    if not noLegendaries then return true end
+    if not LF.BIS_VARIANTS[itemID] then return true end
+    for i = 1, #LF.SPECS do
+        if self:IsBisForSpec(itemID, bisMask, LF.SPECS[i], true) then
+            return true
+        end
+    end
+    return false
+end
+
+function LF:FormatBiSVariantTooltip(itemID, variant)
+    if not variant then return "" end
+    -- Avoid repeating "(with SM)" on Shadowmourne itself or "(with Val'anyr)" on Val'anyr itself
+    if itemID == 49623 or itemID == 46017 then return "" end
+    if variant == "sm" then
+        return " — |cffff8000" .. DJ:F("with {1} SM", LF.LEGENDARY_ICONS.sm) .. "|r"
+    elseif variant == "no_sm" then
+        return " — |cffb8c4d0" .. DJ:F("no {1} SM", LF.LEGENDARY_ICONS.sm) .. "|r"
+    elseif variant == "val" then
+        return " — |cffff8000" .. DJ:F("with {1} Val'anyr", LF.LEGENDARY_ICONS.val) .. "|r"
+    elseif variant == "no_val" then
+        return " — |cffb8c4d0" .. DJ:F("no {1} Val'anyr", LF.LEGENDARY_ICONS.val) .. "|r"
+    end
+    return ""
+end
+
+-- Compact inline badge for item rows, search results, catalog rows & map tooltips.
+-- Returns badge string (or nil if not BiS) and a boolean indicating whether a variant suffix is attached.
+function LF:BiSBadgeText(itemID, bracketed)
+    if not self:IsItemBiSForActiveFilter(itemID) then return nil, false end
+    local db = self:Settings()
+    local variant = (db.specKey and itemID ~= 49623 and itemID ~= 46017) and self:GetBiSVariant(itemID, db.specKey) or nil
+    local L = DJ.L
+    if variant == "sm" then
+        if bracketed then
+            return "|cffffd100[BiS|r " .. LF.LEGENDARY_ICONS.sm .. " |cffff8000" .. L["SM"] .. "|r|cffffd100]|r", true
+        end
+        return LF.LEGENDARY_ICONS.sm .. " |cffffd100BiS|r |cffff8000(" .. L["SM"] .. ")|r", true
+    elseif variant == "no_sm" then
+        if bracketed then
+            return "|cffffd100[BiS|r |cffb8c4d0" .. L["no SM"] .. "|r|cffffd100]|r", true
+        end
+        return "|cffffd100BiS|r |cffb8c4d0(" .. L["no SM"] .. ")|r", true
+    elseif variant == "val" then
+        if bracketed then
+            return "|cffffd100[BiS|r " .. LF.LEGENDARY_ICONS.val .. " |cffff8000" .. L["Val."] .. "|r|cffffd100]|r", true
+        end
+        return LF.LEGENDARY_ICONS.val .. " |cffffd100BiS|r |cffff8000(" .. L["Val."] .. ")|r", true
+    elseif variant == "no_val" then
+        if bracketed then
+            return "|cffffd100[BiS|r |cffb8c4d0" .. L["no Val."] .. "|r|cffffd100]|r", true
+        end
+        return "|cffffd100BiS|r |cffb8c4d0(" .. L["no Val."] .. ")|r", true
+    end
+    return bracketed and "|cffffd100[BiS]|r" or "|cffffd100BiS|r", false
+end
+
 -- ---------------------------------------------------------------------------
 -- 3. Saved Settings & Live GetItemStats Cache
 -- ---------------------------------------------------------------------------
@@ -368,6 +476,7 @@ function LF:Settings()
     if db.specKey ~= nil and not LF.SPEC_BY_KEY[db.specKey] then db.specKey = nil end
     if db.strictArmor == nil then db.strictArmor = true end
     if db.bisOnly == nil then db.bisOnly = false end
+    if db.noLegendaries == nil then db.noLegendaries = false end
     if db.hideRecipes == nil then db.hideRecipes = false end
     if db.matchAllStats == nil then db.matchAllStats = false end
     db.minIlvl = tonumber(db.minIlvl) or 0
@@ -397,6 +506,7 @@ function LF:Reset()
     db.specKey = nil
     db.strictArmor = true
     db.bisOnly = false
+    db.noLegendaries = false
     db.hideRecipes = false
     db.matchAllStats = false
     db.minIlvl = 0
@@ -722,14 +832,15 @@ function LF:BuildMatchContext(db, forceEnabled, out)
     return ctx
 end
 
-function LF:IsBisForContext(bisMask, ctx)
+function LF:IsBisForContext(bisMask, ctx, itemID)
     if not bisMask or bisMask <= 0 then return false end
+    local noLeg = ctx and ctx.db and ctx.db.noLegendaries == true
     if ctx.specDef then
-        return hasBit(bisMask, ctx.specDef.bit)
+        return self:IsBisForSpec(itemID, bisMask, ctx.specDef, noLeg)
     end
     if ctx.classSpecs then
         for i = 1, #ctx.classSpecs do
-            if hasBit(bisMask, ctx.classSpecs[i].bit) then return true end
+            if self:IsBisForSpec(itemID, bisMask, ctx.classSpecs[i], noLeg) then return true end
         end
     end
     return false
@@ -778,15 +889,16 @@ function LF:MatchesWithCtx(itemID, itemEntry, ctx, outInfo)
         end
     end
 
-    -- 4. BiS-only toggle (Warmane 3.3.5a Endgame Heroic BiS)
-    local isSpecBiS = specDef and info.bisMask > 0 and hasBit(info.bisMask, specDef.bit) or false
+    -- 4. BiS-only toggle (Warmane 3.3.5a Endgame Heroic BiS, with optional No-Legendaries mode)
+    local noLeg = (db.noLegendaries == true)
+    local isSpecBiS = specDef and self:IsBisForSpec(itemID, info.bisMask, specDef, noLeg) or false
     local isClassBiS = false
     if classKey and info.bisMask > 0 then
         if isSpecBiS then
             isClassBiS = true
         elseif ctx.classSpecs then
             for i = 1, #ctx.classSpecs do
-                if hasBit(info.bisMask, ctx.classSpecs[i].bit) then isClassBiS = true; break end
+                if self:IsBisForSpec(itemID, info.bisMask, ctx.classSpecs[i], noLeg) then isClassBiS = true; break end
             end
         end
     end
@@ -796,7 +908,7 @@ function LF:MatchesWithCtx(itemID, itemEntry, ctx, outInfo)
         elseif classKey then
             if not isClassBiS then return false, info end
         else
-            if (info.bisMask or 0) == 0 then return false, info end
+            if not self:HasAnyAllowedBiS(itemID, info.bisMask, noLeg) then return false, info end
         end
     end
 
@@ -918,13 +1030,14 @@ function LF:IsItemBiSForActiveFilter(itemID)
     local bisMask = tuple and tuple[9] or 0
     if bisMask <= 0 then return false end
     local db = self:Settings()
+    local noLeg = (db.noLegendaries == true)
     if db.specKey and LF.SPEC_BY_KEY[db.specKey] then
-        return hasBit(bisMask, LF.SPEC_BY_KEY[db.specKey].bit)
+        return self:IsBisForSpec(itemID, bisMask, LF.SPEC_BY_KEY[db.specKey], noLeg)
     end
     local classKey = self:ResolvedClass(db)
     if classKey then
         for _, sp in ipairs(LF.SPECS_BY_CLASS[classKey] or {}) do
-            if hasBit(bisMask, sp.bit) then return true end
+            if self:IsBisForSpec(itemID, bisMask, sp, noLeg) then return true end
         end
     end
     return false
@@ -960,13 +1073,15 @@ function LF:TooltipExtras(itemID)
     local bisMask = tuple[9] or 0
     if bisMask > 0 then
         local db = self:Settings()
+        local noLeg = (db.noLegendaries == true)
         local focusClass = self:ResolvedClass(db)
         local specs = {}
         for _, sp in ipairs(LF.SPECS) do
-            if hasBit(bisMask, sp.bit) then
+            if self:IsBisForSpec(itemID, bisMask, sp, noLeg) then
                 if not focusClass or sp.class == focusClass then
                     local cDef = LF.CLASS_BY_KEY[sp.class]
-                    specs[#specs + 1] = (cDef and cDef.color or "") .. L[cDef and cDef.label or sp.class] .. "|r (" .. L[sp.label] .. ")"
+                    local varTag = self:FormatBiSVariantTooltip(itemID, self:GetBiSVariant(itemID, sp.key))
+                    specs[#specs + 1] = (cDef and cDef.color or "") .. L[cDef and cDef.label or sp.class] .. "|r (" .. L[sp.label] .. varTag .. ")"
                 end
             end
         end
@@ -1012,6 +1127,7 @@ function LF:ButtonSummary()
     for _ in pairs(db.weaponTypes) do extra = extra + 1 end
     for _ in pairs(db.stats) do extra = extra + 1 end
     if db.bisOnly then extra = extra + 1 end
+    if db.noLegendaries then extra = extra + 1 end
     if db.minIlvl > 0 then extra = extra + 1 end
     if db.onlyMatchingDungeons then extra = extra + 1 end
     if extra > 0 then parts[#parts + 1] = "+" .. extra end
@@ -1117,6 +1233,7 @@ function LF:FilterSignature(searchText, maxResults)
         tostring(db.specKey or ""),
         tostring(db.strictArmor),
         tostring(db.bisOnly),
+        tostring(db.noLegendaries),
         tostring(db.hideRecipes),
         tostring(db.minIlvl or 0),
         tostring(db.minReqLevel or 0),
@@ -1153,6 +1270,7 @@ function LF:ItemCoreSignature()
         tostring(db.specKey or ""),
         tostring(db.strictArmor),
         tostring(db.bisOnly),
+        tostring(db.noLegendaries),
         tostring(db.hideRecipes),
         tostring(db.minIlvl or 0),
         tostring(db.minReqLevel or 0),
@@ -1280,7 +1398,7 @@ function LF:CollectMatchingLoot(searchText, maxResults)
                                                     dungeonName = d.name,
                                                     bossName = boss.name,
                                                     mode = mode,
-                                                    isBiS = self:IsBisForContext(info.bisMask, ctx),
+                                                    isBiS = self:IsBisForContext(info.bisMask, ctx, id),
                                                 }
                                                 if #results >= maxResults then
                                                     local topList = {}
@@ -1369,7 +1487,7 @@ function LF:CollectMatchingLoot(searchText, maxResults)
                                                     pageIdx = pi,
                                                     pageLabel = page.l,
                                                     note = row[4] or "",
-                                                    isBiS = self:IsBisForContext(info.bisMask, ctx),
+                                                    isBiS = self:IsBisForContext(info.bisMask, ctx, id),
                                                 }
                                                 if #results >= maxResults then
                                                     capped = true

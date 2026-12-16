@@ -398,7 +398,11 @@ local function updateVirtualRows(page, force)
             Compat.BindItemButton(row.itemBtn, r.item)
 
             local qHex = QUALITY_HEX[r.quality] or "|cffffffff"
-            local bisBadge = r.isBiS and "  |cffffd100[BiS]|r" or ""
+            local bisBadge = ""
+            if r.isBiS then
+                local b = DJ.LootFilter and DJ.LootFilter.BiSBadgeText and DJ.LootFilter:BiSBadgeText(r.itemID, true)
+                bisBadge = "  " .. (b or "|cffffd100[BiS]|r")
+            end
             local ilvlTag
             if r.req and r.req > 0 and r.ilvl and r.ilvl > 0 then
                 ilvlTag = "  |cffc0a868(" .. DJ:F("Lv {1}", r.req) .. " • iLvl " .. r.ilvl .. ")|r"
