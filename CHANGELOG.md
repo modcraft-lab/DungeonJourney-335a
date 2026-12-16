@@ -13,6 +13,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [3.1.0] - 2026-12-16
+
+### Added
+- **Interactive Dungeon & Raid World Map Pins (`API/DungeonMapPins.lua`, `Data/DungeonMaps335.lua`, `Locales/ruRU_Maps.lua`)**:
+  - Draws **482 boss portrait pins** across **74 instance maps** directly on the WoW World Map (`M`) — works natively on all **24 WotLK dungeons & raids** on any stock 3.3.5a client (no map addon required), and automatically detects and enables all **50 Classic & TBC** maps when `WDM` is present.
+  - Hovering any boss pin displays the boss name, level, linked active/available dungeon quests, and **spec-filtered loot preview** with **`[BiS]`** tags; left-clicking jumps straight to that boss in DungeonJourney (`UI:PrepareBoss`).
+  - Draws **interior dungeon quest markers** per floor: available quest givers (`!`), ready/in-progress turn-ins (`?`), mob kill objectives (`•`), and **260+ ground quest objects/items** (books, herbs, chests, relics, tablets, crates — rendered with a dedicated golden chest icon `INV_Box_01`), plus quest badges directly on targeted bosses.
+  - Handles WoW 3.3.5a's `GetCurrentMapAreaID() + 1` offset (cross-checked against `GetMapInfo()` to prevent adjacent ID collisions), multi-floor switching (`SetDungeonMapLevel`), `DungeonUsesTerrainMap` hybrid outdoor+indoor maps (Ulduar, Black Temple, Culling of Stratholme, Sunwell Plateau), and adds two Settings toggles (**Show bosses on dungeon maps** / **Show quests inside dungeon maps**).
+- **Scrollable Boss & Active Quest Legend in Built-in Map Viewer (`UI/Window.lua`)**:
+  - Upgraded the in-addon **Dungeon Map** window (`828×578`) across all **104 bundled `.blp` floor maps** with a clickable bilingual (`enUS`/`ruRU`) **Map Legend & Bosses** panel (zero dependency on `Atlas` or `WDM`).
+  - Highlights numbered bosses and interior quest NPCs inline with `[?]` / `[•]` / `[!]` badges, shows quest + filtered `[BiS]` loot tooltips on hover, and displays a top **Active Quests** summary listing bosses, mobs, and `[Item]` ground quest objects for the current dungeon.
+  - Adds an **Open Interactive Map (M)** button that auto-detects whether the client has that World Map (always available for WotLK; auto-hidden on vanilla clients without WDM for Classic/TBC).
+
+### Fixed
+- **Stock fullscreen Blizzard World Map support (`API/MapPins.lua`, `API/DungeonMapPins.lua`)**: outdoor dungeon quest pins and interior dungeon pins inherit `WorldMapDetailFrame`'s frame strata (`FULLSCREEN` on stock Blizzard World Map, `HIGH` on `Mapster`) and automatically close a fullscreen World Map when clicking a pin so DungeonJourney opens in front.
+- **Zero-overhead English client loading (`Locales/ruRU_Maps.lua`)**: skips Russian map/object translations immediately on `enUS`/`enGB` clients and registers all 359 Russian interior mob & object labels cleanly in `DJ.locales.ruRU.strings`.
+
+### Removed
+- **Removed the 3D Boss Model Preview popup (`API/BossArt.lua`, `UI/Widgets.lua`, `/dj boss`)**: WoW 3.3.5a lacks `SetDisplayInfo` and cannot render uncached NPCs or humanoid armor textures (`Character\*.m2`) reliably via `SetCreature`. Boss cards and map pins stay clean and consistent with their MPQ-verified portraits and icons.
+
+---
+
 ## [3.0.2] - 2026-12-15
 
 ### Changed
@@ -72,7 +94,8 @@ Baseline standalone WotLK 3.3.5a build before SemVer transition.
 - **Quests, Keys & Attunements**: 1,240 active 3.3.5a quests with prerequisite chains and NPC coordinates (from `Questie-335`, purged of removed Classic Naxx60/blacklisted entries), 19 dungeon keys, 7 raid attunements, and optional world map pins.
 - **Live EN / RU localization**: instant in-header switching without `/reload`, `Auto` client detection, and zero-overhead `ruRU` file skipping on English clients (14.5 MB RAM on `enUS`, 18.5 MB on `ruRU`).
 
-[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.2...HEAD
+[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.2...v3.1.0
 [3.0.2]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/modcraft-lab/DungeonJourney-335a/releases/tag/v3.0.0

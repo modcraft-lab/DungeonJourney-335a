@@ -1,6 +1,6 @@
 # DungeonJourney (3.3.5a)
 
-[![Version](https://img.shields.io/badge/Version-3.0.2-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.1.0-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
 [![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
@@ -25,7 +25,7 @@ I was strongly inspired by two addons from **WoW Forever** (level 60 client) —
 | **DungeonJourney** *(Forever: Dungeon Quest Journey)* | **Raemas** (`theraemasway.eu`) | [CurseForge](https://www.curseforge.com/wow/addons/dungeonjourney) | Instance preparation workflow: quest & pre-quest chains, character quest log/history tracking, dedicated Dungeon Keys and Raid Attunements tabs, optional world map pins |
 | **ForeverDungeonJournal** *(DungeonJournal)* | **Exehn / ExehnTV** | [CurseForge](https://www.curseforge.com/wow/addons/dungeonjournal) | Encounter-Journal presentation: illustrated dungeon cards, boss portraits, header search, favourites, in-header language picker, and class/spec/stat loot filtering |
 | **AtlasLoot Enhanced** *(v5.11.04)* | **Hegarol**, **Daviesh**, **Lag**, **Cellelach**, **Asurn**, **Pernicus** & AtlasLoot contributors | [CurseForge](https://www.curseforge.com/wow/addons/atlasloot-enhanced) | Boss loot table structure, World Bosses, Reputations, PvP, Tier 1–10 sets, Professions, Collections, Holiday events, and the manual server-query button concept |
-| **Atlas** *(v1.17.0)* | **Dan Gilbert**, **Lothaer** & Atlas contributors | [CurseForge](https://www.curseforge.com/wow/addons/atlas) | Instance floor maps (104 `.blp` maps bundled locally under `Media/Maps/`) |
+| **Atlas** *(v1.17.0)* | **Dan Gilbert**, **Lothaer** & Atlas contributors | [CurseForge](https://www.curseforge.com/wow/addons/atlas) | Instance floor maps (104 `.blp` maps bundled locally under `Media/Maps/`) and bilingual (`enUS`/`ruRU`) boss/point map legends |
 | **Questie / Questie-335** *(v9.5.1)* | **Questie Team** (Aero, Logon, Muehe, BreakBB, Drejjmit, Dyaxler, Schaka, Zoey & contributors) | [CurseForge](https://www.curseforge.com/wow/addons/questie) · [GitHub (3.3.5a)](https://github.com/Aldori15/Questie) | WotLK 3.3.5a quest database, prerequisite chains, NPCs, coordinates, `wotlkQuestFixes`, removed-quest blacklist, and Russian quest localization |
 | **ClassLoot** & **Warmane Lordaeron BiS** | 3.3.5a / Warmane community | [BiS Spreadsheet (Google Sheets)](https://docs.google.com/spreadsheets/d/1HZK0H8YdVcQEXj8Lbne3n6nGqKMvmcb4_3ogM4erQrI/edit?gid=1718093767#gid=1718093767) | Class loot curation references and the recommended endgame Heroic BiS spreadsheet across all 32 specs |
 
@@ -66,8 +66,8 @@ Everything was ported to `Interface 30300` (Lua 5.1) and precompiled/verified ag
 
 - **Illustrated cards & boss portraits** with filters by expansion, type (`All Types / 5-Player Dungeons / Raids`), level range, favourites, hide completed, and **`With Loot`** (show only instances dropping items matching your active Loot Filter).
 - **Automatic clear tracking** via 3.3.5a achievements/boss-kill statistics (`GetAchievementCriteriaInfo`, `GetStatistic`) and live `UNIT_DIED` detection.
-- **Interactive 3D boss preview**: left-click any boss row to inspect its 3D model (mouse wheel rotates).
-- **104 bundled `.blp` instance maps** (`Media/Maps/`): click **Map** inside any dungeon or raid, including multi-floor navigation (Karazhan, Ulduar, ICC, etc.), without installing `Atlas`.
+- **104 bundled `.blp` instance maps with Boss & Quest Legend** (`Media/Maps/`): works on **any** stock 3.3.5a client with zero external dependencies (no `Atlas`, `Mapster`, or HD client needed) — click **Map** inside any dungeon or raid to browse multi-floor maps alongside a clickable bilingual (`enUS`/`ruRU`) boss/point legend with inline `[•]`/`[?]`/`[!]` quest badges, filtered `[BiS]` loot tooltips, and an **Active Quests** summary showing bosses, mobs, and `[Item]` ground quest objects inside the instance.
+- **Interactive Boss, Quest & Ground-Item Pins on World Map (`M`)**: works natively with **no map addons required** — on both the stock fullscreen Blizzard World Map and `Mapster` / `ElvUI`. On a stock 3.3.5a client, all **24 WotLK instances & raids** are supported out of the box; if `WDM` is present, all **50 Classic + TBC** maps are auto-detected seamlessly (482 boss pins, `!`/`?` quest NPCs, `•` kill objectives, and dedicated chest icons for ground quest objects/items). Both boss and quest layers can be toggled in Settings.
 
 ### 2. Spec Loot Filter, Leveling Gear Finder & Warmane Lordaeron BiS List
 - **All 10 WotLK classes & 32 specs**: filters usable armor, weapons, and role-relevant stats automatically, or combine Armor, Slot, Weapon, **18 stats** (`ANY` / `ALL`), and minimum `iLvl` manually.
@@ -119,7 +119,7 @@ On Warmane, calling `GameTooltip:SetHyperlink` automatically on uncached items t
 ## Architecture & Performance
 
 - **Zero external dependencies**: no `Dependencies` or `OptionalDeps` in `DungeonJourney.toc`.
-- **Low 32-bit Lua 5.1 memory footprint**: **14.5 MB** on `enUS`/`enGB` clients (all `ruRU*.lua` files skip immediately at load time) and **18.5 MB** on `ruRU` clients thanks to string-packed `ItemTooltips335.lua` (~0.15s load time across 59 Lua files).
+- **Low 32-bit Lua 5.1 memory footprint**: **14.5 MB** on `enUS`/`enGB` clients (all `ruRU*.lua` files skip immediately at load time) and **18.5 MB** on `ruRU` clients thanks to string-packed `ItemTooltips335.lua` (~0.15s load time across 62 Lua files).
 - **No idle `OnUpdate` frames and minimal raid overhead**: the internal timer frame hides itself when empty; bag/quest events only mark a `dirty` flag while the window is closed; `COMBAT_LOG_EVENT_UNFILTERED` exits on line 1 unless `subEvent == "UNIT_DIED"`; no `CRITERIA_UPDATE` handler.
 - **Virtualized scrolling**: `LootSearch` and the dual-pane `Catalog` view reuse fixed pools of flat-texture frames with static script handlers (`0` `SetScript` calls while scrolling), debounced search boxes, and viewport culling on instance/boss views.
 - **Small SavedVariables**: a few KB on disk (up to ~70 KB with cached item stats); `.blp`/`.tga` maps and banners in `Media/` are loaded on demand by the WoW texture manager only when opened.
@@ -145,7 +145,6 @@ On Warmane, calling `GameTooltip:SetHyperlink` automatically on uncached items t
 | `/dj` (`/dungeonjourney`, `/djourney`) | Toggle main journal window |
 | `/dj filter` or `/dj loot` | Toggle Loot Filter window |
 | `/dj lang [auto \| enUS \| ruRU]` | Show or switch interface language live |
-| `/dj boss <dungeonKey \| npcID>` | Open 3D boss model preview |
 | `/dj position` | Reset window position and scale |
 | `/dj legacy [copy]` | Print or copy clear status across all 81 instances |
 | `/dj legacy set <key> cleared\|open\|auto` | Manually override instance clear status |

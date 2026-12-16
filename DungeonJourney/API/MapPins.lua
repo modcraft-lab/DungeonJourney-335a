@@ -41,10 +41,17 @@ local function onPinLeave()
     GameTooltip:Hide()
 end
 
+local function closeFullscreenWorldMap()
+    if WorldMapFrame and WorldMapFrame:IsShown() and WorldMapFrame.GetFrameStrata and WorldMapFrame:GetFrameStrata() == "FULLSCREEN" then
+        if ToggleFrame then ToggleFrame(WorldMapFrame) else WorldMapFrame:Hide() end
+    end
+end
+
 local function onPinClick(self)
     local group = self.group
     local first = group and group.items and group.items[1]
     if first and first.dungeonKey and DJ.UI and DJ.UI.Prepare then
+        closeFullscreenWorldMap()
         DJ.UI:Prepare(first.dungeonKey)
     end
 end
@@ -178,12 +185,15 @@ function M:Refresh()
     local w, h = canvas:GetWidth(), canvas:GetHeight()
     if not w or w == 0 or not h or h == 0 then return end
 
+    local strata = (canvas.GetFrameStrata and canvas:GetFrameStrata()) or "HIGH"
+    local baseLevel = math.max((canvas:GetFrameLevel() or 0) + 20, (WORLDMAP_POI_FRAMELEVEL or 0) + 15)
     local groups = groupEntries(self:Entries(mapFile))
     for i, group in ipairs(groups) do
         local pin = self:AcquirePin(canvas)
         pin.group = group
         pin:SetParent(canvas)
-        pin:SetFrameLevel((canvas:GetFrameLevel() or 0) + 20 + i)
+        pin:SetFrameStrata(strata)
+        pin:SetFrameLevel(baseLevel + i)
         local color = group.anyFinish and VIOLET or PURPLE
         pin.fill:SetVertexColor(color[1], color[2], color[3], 1)
         pin.glyph:SetText(group.anyFinish and "?" or "!")

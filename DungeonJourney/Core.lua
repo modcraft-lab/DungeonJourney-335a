@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.0.2"
+DJ.version = "3.1.0"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -25,6 +25,10 @@ function DJ:Initialize()
         DungeonJourneyDB.filters.showQuestMarkers = true
     end
     DungeonJourneyDB.filters.showQuestMarkers = DungeonJourneyDB.filters.showQuestMarkers == true
+    if DungeonJourneyDB.filters.showDungeonMapBosses == nil then DungeonJourneyDB.filters.showDungeonMapBosses = true end
+    DungeonJourneyDB.filters.showDungeonMapBosses = DungeonJourneyDB.filters.showDungeonMapBosses == true
+    if DungeonJourneyDB.filters.showDungeonMapQuests == nil then DungeonJourneyDB.filters.showDungeonMapQuests = true end
+    DungeonJourneyDB.filters.showDungeonMapQuests = DungeonJourneyDB.filters.showDungeonMapQuests == true
     DungeonJourneyDB.filters.autoQueryServer = DungeonJourneyDB.filters.autoQueryServer == true
 
     DungeonJourneyDB.minimap = type(DungeonJourneyDB.minimap) == "table" and DungeonJourneyDB.minimap or {}
@@ -83,6 +87,7 @@ function DJ:Initialize()
     self.Minimap:Initialize()
     self.Legacy:Initialize()
     self.MapPins:Setup()
+    if self.DungeonMapPins then self.DungeonMapPins:Setup() end
     self.SettingsPanel:Register()
 end
 
@@ -190,10 +195,6 @@ function DJ:Command(message)
         local lines = self.Legacy:Lines()
         if rest == "copy" then self.UI:Report("Clear status", lines)
         else for _, line in ipairs(lines) do self:Print(line) end end
-    elseif cmd == "boss" then
-        if rest == "" then self:Print("/dj boss <dungeonKey|npcID>"); return end
-        self.BossArt:Preview(rest)
-        return
     elseif cmd == "filter" or cmd == "loot" then
         if self.UI and self.UI.ToggleLootFilter then self.UI:ToggleLootFilter() end
         return
@@ -216,7 +217,7 @@ function DJ:Command(message)
         self:Print(text)
         if ok then self.MapPins:Refresh() end
     else
-        self:Print("/dj | lang [auto|enUS|ruRU] | boss <key|npcID> | compat | legacy [copy] | position | debug")
+        self:Print("/dj | lang [auto|enUS|ruRU] | filter | compat | legacy [copy] | position | debug")
     end
     self:Refresh()
 end
@@ -243,6 +244,7 @@ DJ.frame:SetScript("OnEvent", function(_, event, ...)
         DJ.API.Quest:OnHistoryReceived()
         DJ:ScheduleRefresh(0.05)
         if DJ.MapPins then DJ.MapPins:Refresh() end
+        if DJ.DungeonMapPins then DJ.DungeonMapPins:Refresh() end
         return
     end
     if not DJ.db then return end

@@ -18,6 +18,10 @@ S.options = {
         tooltip = "Marks a defeated boss's portrait as slain (dims it, adds the Slain ribbon)."},
     {key = "showQuestMarkers", label = "Show quest marker on world map",
         tooltip = "Shows available (!) and turn-in (?) quest markers on the world map."},
+    {key = "showDungeonMapBosses", label = "Show bosses on dungeon maps",
+        tooltip = "Shows clickable boss portrait pins with spec-filtered loot tooltips on the World Map (M) inside dungeons and raids."},
+    {key = "showDungeonMapQuests", label = "Show quests inside dungeon maps",
+        tooltip = "Shows interior dungeon quest givers (!/?) and active quest objective pins on the World Map (M)."},
 }
 
 function S:ValueFor(opt)
@@ -50,6 +54,9 @@ function S:Apply(opt, checked)
     end
     DJ:Refresh()
     if opt.key == "showQuestMarkers" and DJ.MapPins then DJ.MapPins:Refresh() end
+    if (opt.key == "showDungeonMapBosses" or opt.key == "showDungeonMapQuests") and DJ.DungeonMapPins then
+        DJ.DungeonMapPins:Refresh()
+    end
 end
 
 function S:Build()

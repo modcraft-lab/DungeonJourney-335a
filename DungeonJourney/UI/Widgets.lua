@@ -393,21 +393,11 @@ local function onBossRowEnter(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetText(Tr(boss.name), 1, 0.82, 0)
     if self._djLevelText then GameTooltip:AddLine(self._djLevelText, 1, 1, 1, true) end
-    if boss.npcID and not boss.trash then
-        GameTooltip:AddLine(L["Click boss row to view 3D model"], 0.65, 0.85, 0.65)
-    end
     GameTooltip:Show()
 end
 
 local function onBossRowLeave()
     GameTooltip:Hide()
-end
-
-local function onBossRowClick(self)
-    local boss = self._djBoss
-    if boss and boss.npcID and not boss.trash then
-        DJ.BossArt:Preview(boss.npcID, Tr(boss.name))
-    end
 end
 
 function UI:BossEntry(page, boss, activeMode)
@@ -449,10 +439,8 @@ function UI:BossEntry(page, boss, activeMode)
         b.title:SetJustifyH("LEFT")
         b.sub = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         b.sub:SetJustifyH("LEFT")
-        b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
         b:SetScript("OnEnter", onBossRowEnter)
         b:SetScript("OnLeave", onBossRowLeave)
-        b:SetScript("OnClick", onBossRowClick)
         return b
     end)
 
@@ -595,7 +583,9 @@ function UI:RenderBossSection(page, key)
         page.y = page.y + 28
     end
     page.y = page.y + 4
-    for _, boss in ipairs(companion.bosses) do
+    page.bossOffsets = {}
+    for bi, boss in ipairs(companion.bosses) do
+        page.bossOffsets[bi] = page.y
         self:BossEntry(page, boss, activeMode)
     end
 end
@@ -824,6 +814,17 @@ function UI:Prepare(key, target)
     self.preparationTarget = target
     self.selectedQuest = nil
     self:Show("Preparation")
+end
+
+function UI:PrepareBoss(key, bossIndex)
+    self:Prepare(key)
+    local pane = self.detailPane
+    local y = pane and pane.bossOffsets and pane.bossOffsets[bossIndex]
+    if y and pane.scroll and pane.content then
+        local maxScroll = math.max(0, (pane.content:GetHeight() or 0) - (pane.scroll:GetHeight() or 0))
+        pane.scroll:SetVerticalScroll(math.floor(math.max(0, math.min(maxScroll, y - 8)) + 0.5))
+        self:CullArea(pane)
+    end
 end
 
 function UI:CropDungeonBackground(card)

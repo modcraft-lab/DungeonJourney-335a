@@ -1,9 +1,9 @@
 local _, DJ = ...
--- 3.3.5a Boss Portraits & Live 3D Model Preview (100% MPQ-verified across all 81 instances & 511 bosses):
+-- 3.3.5a Boss Portraits & Icons (100% MPQ-verified across all 81 instances & 511 bosses):
 --  * Priority 1: Explicit council / event / chest icon (`B.BOSS_NAME_ICON[boss.name]`)
 --  * Priority 2: Pre-rendered circular 3D portraits (`Media\Portraits\<displayID>`) from ForeverDungeonJournal
 --  * Priority 3: Curated & MPQ-verified WotLK `Interface\Icons\*` portrait icons (`B.NPC_ICON_OVERRIDE[npcID]`)
---  * Clicking any boss row or running `/dj boss <key|npcID>` opens the live 3D `PlayerModel:SetCreature(npcID)` viewer.
+--  * Priority 4: Achievement boss icon fallback via Legacy module.
 
 DJ.BossArt = {}
 local B = DJ.BossArt
@@ -633,58 +633,4 @@ function B:IconForDungeon(key)
         end
     end
     return self.DEFAULT_BOSS_ICON, false
-end
-
--- Live 3D boss model viewer using native 3.3.5a PlayerModel:SetCreature(npcID)
-function B:Preview(arg, displayName)
-    local npcID = tonumber(arg) or self:NpcForDungeon(arg)
-    if not npcID then
-        DJ:Print(DJ.L["No 3D boss model available for this entry."])
-        return
-    end
-    local f = self.frame
-    if not f then
-        f = CreateFrame("Frame", "DungeonJourneyBossPreview", UIParent)
-        self.frame = f
-        DJ.UI:Backdrop(f)
-        f:SetSize(380, 360)
-        f:SetPoint("CENTER")
-        f:SetFrameStrata("FULLSCREEN_DIALOG")
-        f:SetToplevel(true)
-        f:EnableMouse(true)
-        f:SetMovable(true)
-        f:SetClampedToScreen(true)
-        f:RegisterForDrag("LeftButton")
-        f:SetScript("OnDragStart", f.StartMoving)
-        f:SetScript("OnDragStop", f.StopMovingOrSizing)
-        local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-        close:SetPoint("TOPRIGHT", -3, -3)
-        f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-        f.title:SetPoint("TOPLEFT", 16, -14)
-        f.title:SetPoint("TOPRIGHT", -36, -14)
-        f.title:SetJustifyH("LEFT")
-        f.title:SetTextColor(1, 0.84, 0.30)
-        f.model = CreateFrame("PlayerModel", nil, f)
-        f.model:SetPoint("TOPLEFT", 16, -44)
-        f.model:SetPoint("BOTTOMRIGHT", -16, 36)
-        f.model.facing = 0
-        f.model:EnableMouseWheel(true)
-        f.model:SetScript("OnMouseWheel", function(m, delta)
-            m.facing = (m.facing or 0) + delta * 0.35
-            if m.SetFacing then m:SetFacing(m.facing) elseif m.SetRotation then m:SetRotation(m.facing) end
-        end)
-        f.info = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        f.info:SetPoint("BOTTOMLEFT", 16, 14)
-        f.info:SetPoint("BOTTOMRIGHT", -16, 14)
-        f.info:SetJustifyH("CENTER")
-        table.insert(UISpecialFrames, "DungeonJourneyBossPreview")
-    end
-    f.title:SetText(displayName or ("NPC #" .. npcID))
-    f.info:SetText("NPC ID: " .. npcID .. "  |  " .. DJ.L["Scroll wheel to rotate"])
-    f:Show()
-    f.model:ClearModel()
-    f.model.facing = 0
-    if f.model.SetCreature then
-        pcall(f.model.SetCreature, f.model, npcID)
-    end
 end
