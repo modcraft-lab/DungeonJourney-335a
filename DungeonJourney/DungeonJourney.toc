@@ -4,7 +4,7 @@
 ## Notes: Classic, TBC & WotLK dungeons, raids, quests, attunements, plus full Reputations, PvP, Tier/Emblem Sets, Professions, Collections & World Events catalog for 3.3.5a
 ## Notes-ruRU: Подземелья, рейды, квесты, доступы, а также каталог репутаций, PvP, сетов/эмблем, профессий, коллекций и событий для 3.3.5a
 ## Author: DungeonJourney (3.3.5a WotLK adaptation)
-## Version: 3.0.2
+## Version: 3.1.0
 ## IconTexture: Interface\Icons\INV_Misc_Book_07
 ## SavedVariables: DungeonJourneyDB
 ## SavedVariablesPerCharacter: DungeonJourneyCharacterDB, DungeonJourneyDiscoveryDB
@@ -32,6 +32,8 @@ Data\QuestsWotlk335.lua
 Data\LootClassic335.lua
 Data\LootTbc335.lua
 Data\LootWotlk335.lua
+Data\DungeonMaps335.lua
+Locales\ruRU_Maps.lua
 Data\CatalogRepPvp335.lua
 Data\CatalogSets335.lua
 Data\CatalogCraft335.lua
@@ -46,6 +48,7 @@ API\BossArt.lua
 API\ZoneMap.lua
 API\QuestLocationRecorder.lua
 API\MapPins.lua
+API\DungeonMapPins.lua
 Lib\RaemasFooter.lua
 API\LootFilter.lua
 API\ClassFilter.lua

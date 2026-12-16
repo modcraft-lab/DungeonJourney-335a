@@ -106,6 +106,18 @@ function Z:ProbeLines()
     lines[#lines + 1] = "WorldMapFrame: " .. tostring(WorldMapFrame ~= nil)
     lines[#lines + 1] = "WorldMapDetailFrame: " .. tostring(WorldMapDetailFrame ~= nil)
     lines[#lines + 1] = "Current GetMapInfo(): " .. tostring(self:CurrentMapFile())
+    if GetCurrentMapAreaID then
+        lines[#lines + 1] = "GetCurrentMapAreaID(): " .. tostring(GetCurrentMapAreaID())
+    end
+    if GetCurrentMapDungeonLevel then
+        lines[#lines + 1] = "GetCurrentMapDungeonLevel(): " .. tostring(GetCurrentMapDungeonLevel()) .. " | UsesTerrain: " .. tostring(DungeonUsesTerrainMap and DungeonUsesTerrainMap() or false)
+    end
+    if DJ.DungeonMapPins then
+        local activeB, activeQ = 0, 0
+        for _, p in ipairs(DJ.DungeonMapPins.bossPins or {}) do if p.inUse then activeB = activeB + 1 end end
+        for _, p in ipairs(DJ.DungeonMapPins.questPins or {}) do if p.inUse then activeQ = activeQ + 1 end end
+        lines[#lines + 1] = "DungeonMapPins active: bosses=" .. activeB .. ", quests=" .. activeQ
+    end
     if GetPlayerMapPosition then
         local px, py = GetPlayerMapPosition("player")
         lines[#lines + 1] = string.format("Player map pos: %.1f, %.1f", (px or 0) * 100, (py or 0) * 100)

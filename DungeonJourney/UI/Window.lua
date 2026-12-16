@@ -623,9 +623,49 @@ function UI:RefreshLanguageUI()
         self:Refresh()
     end
     if DJ.MapPins then DJ.MapPins:Refresh() end
+    if DJ.DungeonMapPins then DJ.DungeonMapPins:Refresh() end
 end
 
--- Integrated standalone high-res .blp Dungeon/Raid Map Viewer (supports multi-floor raids)
+local wdmProbeTex
+local function hasClientWorldMap(wmaID)
+    if not wmaID then return false end
+    if wmaID <= 609 then return true end -- Native WotLK 3.3.5a WorldMapArea.dbc (all 24 WotLK dungeons/raids)
+    local entry = DJ.Data and DJ.Data.dungeonWma and DJ.Data.dungeonWma[wmaID]
+    local name = entry and entry.areaName
+    if not name or name == "" then return false end
+    if not wdmProbeTex and UIParent then
+        wdmProbeTex = UIParent:CreateTexture(nil, "BACKGROUND")
+        wdmProbeTex:Hide()
+    end
+    if not wdmProbeTex then return false end
+    wdmProbeTex:SetTexture(nil)
+    if wdmProbeTex:SetTexture("Interface\\WorldMap\\" .. name .. "\\" .. name .. "1_1") then return true end
+    wdmProbeTex:SetTexture(nil)
+    if wdmProbeTex:SetTexture("Interface\\WorldMap\\" .. name .. "\\" .. name .. "1") then return true end
+    return false
+end
+
+local function findWmaForDungeon(key)
+    if not (DJ.Data and DJ.Data.dungeonWma) then return nil end
+    for wmaID, entry in pairs(DJ.Data.dungeonWma) do
+        for _, k in ipairs(entry.keys or {}) do
+            if k == key then return wmaID end
+        end
+    end
+    return nil
+end
+
+local function findBossIndexByNpc(key, npcID)
+    if not (npcID and npcID > 0) then return nil end
+    local comp = DJ.Data.companion and DJ.Data.companion[key]
+    if not (comp and comp.bosses) then return nil end
+    for bi, b in ipairs(comp.bosses) do
+        if b.npcID == npcID then return bi end
+    end
+    return nil
+end
+
+-- Integrated standalone high-res .blp Dungeon/Raid Map Viewer (with scrollable Boss/Points legend & multi-floor support)
 function UI:ShowMap(key, pageIdx)
     local d = key and DJ.Data:GetDungeon(key)
     local maps = d and d.atlasMaps
@@ -639,7 +679,7 @@ function UI:ShowMap(key, pageIdx)
         local mf = CreateFrame("Frame", "DungeonJourneyMapWindow", UIParent)
         self.mapWindow = mf
         self:Backdrop(mf)
-        mf:SetSize(548, 578)
+        mf:SetSize(828, 578)
         mf:SetPoint("CENTER")
         mf:SetFrameStrata("FULLSCREEN_DIALOG")
         mf:SetToplevel(true)
@@ -649,29 +689,221 @@ function UI:ShowMap(key, pageIdx)
         mf:RegisterForDrag("LeftButton")
         mf:SetScript("OnDragStart", mf.StartMoving)
         mf:SetScript("OnDragStop", mf.StopMovingOrSizing)
-        local close = CreateFrame("Button", nil, mf, "UIPanelCloseButton")
+        local close = CreateFrame("Button", "DungeonJourneyMapCloseBtn", mf, "UIPanelCloseButton")
         close:SetPoint("TOPRIGHT", -3, -3)
         mf.title = mf:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         mf.title:SetPoint("TOPLEFT", 16, -14)
         mf.tex = mf:CreateTexture(nil, "ARTWORK")
         mf.tex:SetSize(512, 512)
-        mf.tex:SetPoint("TOP", 0, -44)
+        mf.tex:SetPoint("TOPLEFT", 16, -42)
+
+        -- Scrollable Boss & Points Legend panel on the right (replaces Atlas legend)
+        local legendBox = CreateFrame("Frame", nil, mf)
+        legendBox:SetPoint("TOPLEFT", mf.tex, "TOPRIGHT", 10, 0)
+        legendBox:SetPoint("BOTTOMRIGHT", mf, "BOTTOMRIGHT", -16, 42)
+        legendBox.bg = legendBox:CreateTexture(nil, "BACKGROUND")
+        legendBox.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+        legendBox.bg:SetVertexColor(0.06, 0.05, 0.04, 0.75)
+        legendBox.bg:SetAllPoints()
+        mf.legendBox = legendBox
+
+        mf.legendTitle = legendBox:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        mf.legendTitle:SetPoint("TOPLEFT", 8, -8)
+        mf.legendTitle:SetTextColor(1, 0.84, 0.30)
+
+        local lScroll = CreateFrame("ScrollFrame", "DungeonJourneyMapLegendScroll", legendBox, "UIPanelScrollFrameTemplate")
+        lScroll:SetPoint("TOPLEFT", 4, -26)
+        lScroll:SetPoint("BOTTOMRIGHT", -24, 6)
+        local lContent = CreateFrame("Frame", nil, lScroll)
+        lContent:SetWidth(240)
+        lContent:SetHeight(1)
+        lScroll:SetScrollChild(lContent)
+        lScroll:EnableMouseWheel(true)
+        lScroll:SetScript("OnMouseWheel", function(s, delta)
+            local maxS = math.max(0, lContent:GetHeight() - s:GetHeight())
+            local cur = s:GetVerticalScroll() or 0
+            s:SetVerticalScroll(math.floor(math.max(0, math.min(maxS, cur - delta * 44)) + 0.5))
+        end)
+        mf.legendScroll = lScroll
+        mf.legendContent = lContent
+        mf.legendRows = {}
+
         mf.prevBtn = self:JournalButton(mf, 118, 22)
-        mf.prevBtn:SetPoint("BOTTOMLEFT", 18, 10)
+        mf.prevBtn:SetPoint("BOTTOMLEFT", 16, 10)
         mf.nextBtn = self:JournalButton(mf, 118, 22)
-        mf.nextBtn:SetPoint("BOTTOMRIGHT", -18, 10)
+        mf.nextBtn:SetPoint("BOTTOMLEFT", 410, 10)
         mf.pageText = mf:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        mf.pageText:SetPoint("BOTTOM", 0, 15)
+        mf.pageText:SetPoint("BOTTOMLEFT", 232, 15)
+
+        mf.worldMapBtn = self:JournalButton(mf, 240, 22)
+        mf.worldMapBtn:SetPoint("BOTTOMRIGHT", -16, 10)
         table.insert(UISpecialFrames, "DungeonJourneyMapWindow")
     end
     local mf = self.mapWindow
     mf:SetScale(self.frame and self.frame:GetScale() or 1)
-    local texPath = "Interface\\AddOns\\DungeonJourney\\Media\\Maps\\" .. maps[pageIdx]
+    local mapKey = maps[pageIdx]
+    local texPath = "Interface\\AddOns\\DungeonJourney\\Media\\Maps\\" .. mapKey
     local ok, loaded = pcall(mf.tex.SetTexture, mf.tex, texPath)
     if not ok or not loaded then
         DJ:Print(DJ.L["Dungeon map unavailable."])
         return
     end
+
+    local legend = (DJ.activeLanguage == "ruRU" and DJ.Data.atlasLegendsRu and DJ.Data.atlasLegendsRu[mapKey])
+        or (DJ.Data.atlasLegends and DJ.Data.atlasLegends[mapKey])
+    local qIndex = DJ.DungeonMapPins and DJ.DungeonMapPins.DungeonQuestIndex and DJ.DungeonMapPins:DungeonQuestIndex(key) or { byNpc = {}, activeList = {} }
+    local hasLegend = (legend and #legend > 0) or (#qIndex.activeList > 0)
+    mf:SetWidth(hasLegend and 828 or 548)
+    Compat.SetShown(mf.legendBox, hasLegend)
+
+    if hasLegend then
+        mf.legendTitle:SetText(DJ.L["Map Legend & Bosses"])
+        local y = 2
+        local rowW = 240
+        local rowCount = 0
+
+        local function nextLegendRow()
+            rowCount = rowCount + 1
+            local row = mf.legendRows[rowCount]
+            if not row then
+                row = CreateFrame("Button", nil, mf.legendContent)
+                row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+                row.fs = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.fs:SetPoint("TOPLEFT", 4, -2)
+                row.fs:SetPoint("TOPRIGHT", -4, -2)
+                row.fs:SetJustifyH("LEFT")
+                if row.fs.SetWordWrap then row.fs:SetWordWrap(true) end
+                mf.legendRows[rowCount] = row
+            end
+            return row
+        end
+
+        -- 1. Active & Ready Dungeon Quests (including ground quest items/objects & trash targets!)
+        if #qIndex.activeList > 0 then
+            local hdr = nextLegendRow()
+            hdr.fs:SetWidth(rowW - 8)
+            hdr.fs:SetText("|cff38c8ff" .. DJ.L["Active Quests"] .. "|r")
+            local hH = math.max(16, math.ceil(hdr.fs:GetStringHeight() or 16) + 4)
+            hdr:SetSize(rowW, hH)
+            hdr:ClearAllPoints()
+            hdr:SetPoint("TOPLEFT", 0, -y)
+            hdr:EnableMouse(false)
+            hdr:SetScript("OnClick", nil); hdr:SetScript("OnEnter", nil); hdr:SetScript("OnLeave", nil)
+            hdr:Show()
+            y = y + hH + 1
+
+            for _, aq in ipairs(qIndex.activeList) do
+                local row = nextLegendRow()
+                local tag = aq.status == "objective_complete" and "|cff58f078?|r " or "|cff38c8ff•|r "
+                local label = tag .. "|cffffe699" .. DJ.Tracker:Title(aq.id) .. "|r"
+                if aq.targets and #aq.targets > 0 then
+                    local parts = {}
+                    for ti = 1, math.min(3, #aq.targets) do
+                        local t = aq.targets[ti]
+                        if t.isItem then
+                            parts[#parts + 1] = "|cffffc850[" .. DJ.L["Item"] .. "]|r " .. DJ:Tr(t.name)
+                        elseif t.isTurnIn then
+                            parts[#parts + 1] = "|cff58f078[?]|r " .. DJ:Tr(t.name)
+                        else
+                            parts[#parts + 1] = DJ:Tr(t.name)
+                        end
+                    end
+                    label = label .. "\n   |cffb0aa9c" .. table.concat(parts, ", ") .. "|r"
+                end
+                row.fs:SetWidth(rowW - 8)
+                row.fs:SetText(label)
+                local textH = math.max(16, math.ceil(row.fs:GetStringHeight() or 16) + 5)
+                row:SetSize(rowW, textH)
+                row:ClearAllPoints()
+                row:SetPoint("TOPLEFT", 0, -y)
+                y = y + textH + 2
+                local clickQ = aq.id
+                row:EnableMouse(true)
+                row:SetScript("OnClick", function()
+                    if DJ.UI and DJ.UI.Quest then DJ.UI:Quest(clickQ) end
+                end)
+                self:Tooltip(row, DJ.Tracker:Title(aq.id), DJ.L["Click: Open quest in DungeonJourney"])
+                row:Show()
+            end
+            y = y + 6
+        end
+
+        -- 2. Numbered Atlas Map Legend with inline quest badges + rich boss/quest tooltips
+        for _, entry in ipairs(legend or {}) do
+            local row = nextLegendRow()
+            local npcQuests = entry.n and qIndex.byNpc[entry.n] or nil
+            local badge = ""
+            if npcQuests and #npcQuests > 0 then
+                local hasDone, hasActive = false, false
+                for _, qe in ipairs(npcQuests) do
+                    if qe.status == "objective_complete" then hasDone = true
+                    elseif qe.status == "accepted" then hasActive = true end
+                end
+                if hasDone then
+                    badge = " |cff58f078[?]|r"
+                elseif hasActive then
+                    badge = " |cff38c8ff[•]|r"
+                else
+                    badge = " |cffffd100[!]|r"
+                end
+            end
+
+            row.fs:SetWidth(rowW - 8)
+            row.fs:SetText((entry.t or "") .. badge)
+            local textH = math.max(15, math.ceil(row.fs:GetStringHeight() or 15) + 4)
+            row:SetSize(rowW, textH)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -y)
+            y = y + textH + 1
+
+            local bossIdx = findBossIndexByNpc(key, entry.n)
+            if bossIdx or (npcQuests and #npcQuests > 0) then
+                row:EnableMouse(true)
+                local clickKey, clickIdx, clickQuests, cleanTitle = key, bossIdx, npcQuests, (entry.t or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+                row:SetScript("OnClick", function()
+                    if clickIdx then
+                        UI:PrepareBoss(clickKey, clickIdx)
+                    elseif clickQuests and clickQuests[1] and DJ.UI and DJ.UI.Quest then
+                        DJ.UI:Quest(clickQuests[1].id)
+                    end
+                end)
+                row:SetScript("OnEnter", function(s)
+                    if DJ.DungeonMapPins and DJ.DungeonMapPins.PopulateLegendTooltip then
+                        DJ.DungeonMapPins:PopulateLegendTooltip(s, clickKey, clickIdx, cleanTitle, clickQuests)
+                    end
+                end)
+                row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            else
+                row:EnableMouse(false)
+                row:SetScript("OnClick", nil)
+                row:SetScript("OnEnter", nil)
+                row:SetScript("OnLeave", nil)
+            end
+            row:Show()
+        end
+        for idx = rowCount + 1, #mf.legendRows do
+            mf.legendRows[idx]:Hide()
+        end
+        mf.legendContent:SetHeight(math.max(1, y + 8))
+        mf.legendScroll:SetVerticalScroll(0)
+    end
+
+    local wmaID = findWmaForDungeon(key)
+    local canOpenWorldMap = wmaID ~= nil and SetMapByID ~= nil and hasClientWorldMap(wmaID)
+    Compat.SetShown(mf.worldMapBtn, canOpenWorldMap)
+    if canOpenWorldMap then
+        mf.worldMapBtn:SetText(DJ.L["Open Interactive Map (M)"])
+        local targetWma = wmaID
+        mf.worldMapBtn:SetScript("OnClick", function()
+            mf:Hide()
+            if WorldMapFrame and not WorldMapFrame:IsShown() then
+                if ToggleFrame then ToggleFrame(WorldMapFrame) else WorldMapFrame:Show() end
+            end
+            pcall(SetMapByID, targetWma)
+            if DJ.DungeonMapPins then DJ.DungeonMapPins:Refresh() end
+        end)
+    end
+
     mf.title:SetText(DJ:Tr(d.name))
     mf.prevBtn:SetText("< " .. DJ.L["Prev Map"])
     mf.nextBtn:SetText(DJ.L["Next Map"] .. " >")
