@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.2.0"
+DJ.version = "3.3.0"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -29,6 +29,8 @@ function DJ:Initialize()
     DungeonJourneyDB.filters.showDungeonMapBosses = DungeonJourneyDB.filters.showDungeonMapBosses == true
     if DungeonJourneyDB.filters.showDungeonMapQuests == nil then DungeonJourneyDB.filters.showDungeonMapQuests = true end
     DungeonJourneyDB.filters.showDungeonMapQuests = DungeonJourneyDB.filters.showDungeonMapQuests == true
+    if DungeonJourneyDB.filters.autoSelectInstance == nil then DungeonJourneyDB.filters.autoSelectInstance = true end
+    DungeonJourneyDB.filters.autoSelectInstance = DungeonJourneyDB.filters.autoSelectInstance == true
     DungeonJourneyDB.filters.autoQueryServer = DungeonJourneyDB.filters.autoQueryServer == true
 
     DungeonJourneyDB.minimap = type(DungeonJourneyDB.minimap) == "table" and DungeonJourneyDB.minimap or {}

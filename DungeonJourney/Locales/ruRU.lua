@@ -670,4 +670,6 @@ DJ:AddStrings("ruRU", {
     ["Resize Window"] = "Размер окна",
     ["Current scale: {1}%"] = "Текущий масштаб: {1}%",
     ["Drag to scale window ({1}%–{2}%).\nRight-click to reset scale."] = "Зажмите ЛКМ и тяните, чтобы изменить размер окна ({1}%–{2}%).\nПКМ — сбросить масштаб.",
+    ["Auto-select current dungeon or raid"] = "Автовыбор текущего подземелья или рейда",
+    ["When opening DungeonJourney inside a dungeon or raid, automatically opens that instance and its active difficulty."] = "При открытии DungeonJourney внутри подземелья или рейда автоматически открывает этот инст и его текущую сложность.",
 })
