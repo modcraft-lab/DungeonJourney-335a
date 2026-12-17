@@ -70,11 +70,15 @@ function Q:FindObjective(qid, oi, kind, nameEn, itemID, altNameEn)
         if cached then names[#names + 1] = cached end
     end
     if itemID and DJ.ItemName then names[#names + 1] = DJ:ItemName(itemID, nameEn) end
+    -- Leaderboard text comes in the client's language, which may differ from the addon language
+    -- (ruRU client + English addon), so match the client translation as well as the displayed one.
     if nameEn and nameEn ~= "" then
+        names[#names + 1] = DJ:ClientTr(nameEn)
         names[#names + 1] = DJ:Tr(nameEn)
         names[#names + 1] = nameEn
     end
     if altNameEn and altNameEn ~= "" and altNameEn ~= nameEn then
+        names[#names + 1] = DJ:ClientTr(altNameEn)
         names[#names + 1] = DJ:Tr(altNameEn)
         names[#names + 1] = altNameEn
     end

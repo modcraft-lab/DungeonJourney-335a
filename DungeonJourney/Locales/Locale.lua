@@ -197,6 +197,26 @@ local function clientLocale()
     return DJ.LOCALE_ALIASES[code] or code
 end
 
+-- Live client strings (quest log titles, leaderboards, cached item/spell names) come in the game client's
+-- language. They may only be shown when the addon language matches it (ruRU client + English addon = no Russian).
+function DJ:ClientLanguage()
+    return clientLocale()
+end
+
+function DJ:ClientMatchesLanguage()
+    return clientLocale() == self.activeLanguage
+end
+
+-- Translation of an English database string into the client's language (to match live client text),
+-- independent of the language the addon currently displays.
+function DJ:ClientTr(text)
+    if type(text) ~= "string" or text == "" then return text end
+    local entry = self.locales[clientLocale()]
+    local value = entry and entry.strings and entry.strings[text]
+    if value and value ~= "" then return value end
+    return text
+end
+
 function DJ:CanRender(code)
     local entry = self.locales[code]
     if not entry then return false end

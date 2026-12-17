@@ -68,7 +68,8 @@ DM.ObjectiveFor = objectiveFor
 local function objectiveLabel(name, kind, objName, itemID, obj)
     local label = (name and name ~= "") and DJ:Tr(name) or ""
     if kind == "i" and (objName or itemID) then
-        local iName = itemID and DJ:ItemName(itemID, objName) or DJ:Tr(objName)
+        -- Always pass an English fallback: a bare GetItemInfo() name is in the client's language
+        local iName = itemID and DJ:ItemName(itemID, objName or name) or DJ:Tr(objName)
         if iName and iName ~= "" and iName ~= label then
             label = (label ~= "" and (label .. " - ") or "") .. iName
         end
@@ -145,7 +146,8 @@ local function onBossEnter(self)
             if entry.def and entry.def[2] == "i" then
                 GameTooltip:AddLine("   " .. objectiveLabel(nil, "i", entry.def[3], entry.def[4], entry.obj), 0.72, 0.70, 0.64)
             elseif entry.obj and entry.obj.progress then
-                GameTooltip:AddLine("   " .. entry.obj.progress, 0.72, 0.70, 0.64)
+                -- "Darkweaver Syth (0/1)" instead of a bare "0/1"
+                GameTooltip:AddLine("   " .. objectiveLabel((entry.def and entry.def[3]) or boss.name, "m", nil, nil, entry.obj), 0.72, 0.70, 0.64)
             end
         end
     end

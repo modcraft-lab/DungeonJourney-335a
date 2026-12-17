@@ -17,8 +17,8 @@ function T:Get(id)
 end
 
 function T:Title(id)
-    -- If the quest is currently in the player's quest log, the live localized log title is authoritative
-    if self.log[id] and self.log[id].title and self.log[id].title ~= "" then
+    -- The live quest log title is in the game client's language: use it only when the addon shows that language
+    if DJ:ClientMatchesLanguage() and self.log[id] and self.log[id].title and self.log[id].title ~= "" then
         return self.log[id].title
     end
     local locTitle = DJ:QuestTitle(id)

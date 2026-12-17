@@ -654,11 +654,14 @@ local function showBoundItemTip(btn)
         _, link = GetItemInfo(id)
     end
     local extras = (DJ.LootFilter and id and id > 0) and DJ.LootFilter:TooltipExtras(id) or nil
-    if link then
+    -- The client's own item tooltip is in the game client's language. When the addon shows another language
+    -- (ruRU client + English addon), use the bundled offline tooltip for that language if the item has one.
+    local useClientTip = link and (DJ:ClientMatchesLanguage() or not (DJ.Data and DJ.Data.itemTips and DJ.Data.itemTips[id]))
+    if useClientTip then
         GameTooltip:SetHyperlink("item:" .. id .. ":0:0:0:0:0:0:0")
     else
         renderOfflineTooltip(id, item, extras)
-        if id and id > 0 and Compat.IsAutoQueryEnabled() and not failedQuerySession[id] then
+        if not link and id and id > 0 and Compat.IsAutoQueryEnabled() and not failedQuerySession[id] then
             Compat.QueueHoverQuery(id, function()
                 if DJ.LootFilter then DJ.LootFilter:InvalidateItemCache(id) end
                 -- Guard against stale callbacks on recycled virtual rows!
