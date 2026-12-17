@@ -1,6 +1,7 @@
 local _, DJ = ...
 local UI = DJ.UI
 local L = DJ.L
+local Compat = DJ.Compat
 
 DJ.SettingsPanel = {}
 local S = DJ.SettingsPanel
@@ -40,6 +41,7 @@ function S:ValueFor(opt)
 end
 
 function S:Apply(opt, checked)
+    self:HideMenus()
     local value = checked
     if opt.invert then value = not checked end
     if opt.minimap then
@@ -70,26 +72,124 @@ function S:Apply(opt, checked)
     end
 end
 
+function S:HideMenus()
+    if self.markerStyleList then self.markerStyleList:Hide() end
+    if self.languageList then self.languageList:Hide() end
+end
+
+local function createOpaquePopupMenu(name)
+    local list = CreateFrame("Frame", name, UIParent)
+    UI:Backdrop(list, true)
+    list:SetBackdropColor(0.04, 0.036, 0.03, 1.0)
+    list:SetBackdropBorderColor(0.75, 0.60, 0.28, 1.0)
+    -- Explicit solid inner fill so ElvUI/third-party skins can never make the dropdown transparent
+    local solidBg = list:CreateTexture(nil, "BACKGROUND")
+    solidBg:SetTexture("Interface\\Buttons\\WHITE8X8")
+    solidBg:SetPoint("TOPLEFT", 2, -2)
+    solidBg:SetPoint("BOTTOMRIGHT", -2, 2)
+    solidBg:SetVertexColor(0.04, 0.036, 0.03, 1.0)
+    list.solidBg = solidBg
+    list:SetFrameStrata("TOOLTIP")
+    list:SetToplevel(true)
+    list:SetFrameLevel(200)
+    list:EnableMouse(true)
+    list:SetClampedToScreen(true)
+    list:Hide()
+    list.rows = {}
+    return list
+end
+
+local function anchorPopupToButton(list, button, menuH)
+    list:ClearAllPoints()
+    local btnBottom = button.GetBottom and button:GetBottom()
+    if btnBottom and btnBottom < (menuH + 18) then
+        list:SetPoint("BOTTOMLEFT", button, "TOPLEFT", 0, 2)
+    else
+        list:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, -2)
+    end
+end
+
+function S:SyncScrollLayout()
+    local scroll = self.scroll
+    local content = self.scrollContent
+    if not scroll or not content then return end
+    local sw = scroll:GetWidth() or 0
+    if sw > 120 then
+        content:SetWidth(sw)
+    end
+    local contentH = self.contentHeight or 396
+    content:SetHeight(math.max(contentH, scroll:GetHeight() or 1))
+    local maxScroll = math.max(0, math.floor(contentH - (scroll:GetHeight() or 0) + 0.5))
+    local bar = _G["DungeonJourneySettingsScrollScrollBar"]
+    if bar and bar.SetMinMaxValues then
+        bar:SetMinMaxValues(0, maxScroll)
+        local cur = math.min(scroll:GetVerticalScroll() or 0, maxScroll)
+        bar:SetValue(cur)
+        scroll:SetVerticalScroll(cur)
+    end
+    local canScroll = maxScroll > 1
+    if bar then Compat.SetShown(bar, canScroll) end
+    local up = _G["DungeonJourneySettingsScrollScrollBarScrollUpButton"]
+    local dn = _G["DungeonJourneySettingsScrollScrollBarScrollDownButton"]
+    if up then Compat.SetShown(up, canScroll) end
+    if dn then Compat.SetShown(dn, canScroll) end
+end
+
 function S:Build()
     if self.panel then return self.panel end
     local panel = CreateFrame("Frame")
     panel.name = "DungeonJourney"
     self.panel = panel
+
+    -- Fixed Top Header
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetPoint("TOPLEFT", 16, -12)
     title:SetText("DungeonJourney (3.3.5a)")
     local subtitle = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+    subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+    subtitle:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -16, -32)
+    subtitle:SetJustifyH("LEFT")
     subtitle:SetText(L["Dungeon preparation and quest journeys."])
     self.subtitle = subtitle
+
+    local topRule = panel:CreateTexture(nil, "ARTWORK")
+    topRule:SetTexture("Interface\\Buttons\\WHITE8X8")
+    topRule:SetVertexColor(1, 1, 1, 0.14)
+    topRule:SetHeight(1)
+    topRule:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -46)
+    topRule:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -16, -46)
+
+    -- Scrollable Middle Area (never overlaps top header or bottom RaemasFooter on stock UI OR ElvUI!)
+    local scroll = CreateFrame("ScrollFrame", "DungeonJourneySettingsScroll", panel, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -52)
+    scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -30, 64)
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(350, 400)
+    scroll:SetScrollChild(content)
+    scroll:EnableMouseWheel(true)
+    scroll:SetScript("OnMouseWheel", function(sf, delta)
+        S:HideMenus()
+        local limit = math.max(0, math.floor((S.contentHeight or 400) - (sf:GetHeight() or 0) + 0.5))
+        local target = math.floor(math.max(0, math.min(limit, (sf:GetVerticalScroll() or 0) - delta * 28)) + 0.5)
+        local bar = _G["DungeonJourneySettingsScrollScrollBar"]
+        if bar and bar.SetValue then bar:SetValue(target) end
+        sf:SetVerticalScroll(target)
+    end)
+    scroll:HookScript("OnVerticalScroll", function() S:HideMenus() end)
+    scroll:HookScript("OnSizeChanged", function() S:SyncScrollLayout() end)
+    self.scroll = scroll
+    self.scrollContent = content
+
     self.checks = {}
     self.checkLabels = {}
-    local y = -54
+    local y = -4
     for i, opt in ipairs(self.options) do
-        local check = CreateFrame("CheckButton", "DungeonJourneySettingsCheck" .. i, panel, "UICheckButtonTemplate")
-        check:SetPoint("TOPLEFT", 14, y)
-        local label = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        local check = CreateFrame("CheckButton", "DungeonJourneySettingsCheck" .. i, content, "UICheckButtonTemplate")
+        check:SetPoint("TOPLEFT", 4, y)
+        local label = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         label:SetPoint("LEFT", check, "RIGHT", 4, 1)
+        label:SetPoint("RIGHT", content, "RIGHT", -6, 0)
+        label:SetJustifyH("LEFT")
         label:SetText(L[opt.label])
         check:SetScript("OnClick", function(self) S:Apply(opt, self:GetChecked() and true or false) end)
         UI:Tooltip(check, L[opt.label], L[opt.tooltip])
@@ -97,10 +197,111 @@ function S:Build()
         self.checkLabels[i] = label
         y = y - 26
     end
-    self:BuildLanguageDropdown(panel, y - 8)
-    panel:SetScript("OnShow", function() S:Refresh() end)
+
+    self:BuildMarkerStyleDropdown(content, y - 8)
+    self:BuildLanguageDropdown(content, y - 62)
+    self.contentHeight = math.abs(y - 118)
+    content:SetHeight(self.contentHeight)
+
+    panel:SetScript("OnShow", function()
+        S:Refresh()
+        S:SyncScrollLayout()
+    end)
+    panel:HookScript("OnHide", function() S:HideMenus() end)
     if RaemasFooter_Attach then RaemasFooter_Attach(panel) end
     return panel
+end
+
+function S:MarkerStyleLabel(styleKey)
+    local st = DJ.MapPins and DJ.MapPins.STYLE_BY_KEY and DJ.MapPins.STYLE_BY_KEY[styleKey]
+    return st and L[st.label] or tostring(styleKey or "purple_icon")
+end
+
+function S:SetMarkerStyle(styleKey)
+    if not (DJ.global and DJ.global.filters) then return end
+    if DJ.MapPins and DJ.MapPins.STYLE_BY_KEY and not DJ.MapPins.STYLE_BY_KEY[styleKey] then
+        styleKey = "purple_icon"
+    end
+    DJ.global.filters.questMarkerStyle = styleKey
+    if self.panel then self:Refresh() end
+    if DJ.MapPins then DJ.MapPins:Refresh() end
+    if DJ.DungeonMapPins then DJ.DungeonMapPins:Refresh() end
+end
+
+function S:BuildMarkerStyleDropdown(parent, y)
+    local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    label:SetPoint("TOPLEFT", 6, y)
+    label:SetText(L["World map quest marker style"])
+    self.markerStyleLabel = label
+
+    local button = UI:JournalButton(parent, 248, 24)
+    button:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -5)
+    local curKey = DJ.MapPins and DJ.MapPins:StyleKey() or "purple_icon"
+    button:SetText(self:MarkerStyleLabel(curKey) .. "  v")
+    self.markerStyleButton = button
+    button:HookScript("OnEnter", function(btn)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(btn, "ANCHOR_TOP")
+        GameTooltip:SetText(L["World map quest marker style"], 1, 0.82, 0)
+        GameTooltip:AddLine(L["Choose how DungeonJourney dungeon quest markers (! / ?) look on the World Map so they stay distinct from Questie pins."], 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    button:HookScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+
+    -- Live WYSIWYG preview of Available (!) and Turn-in (?) markers right beside the dropdown
+    local prevAvail = CreateFrame("Frame", nil, parent)
+    prevAvail:SetSize(24, 24)
+    prevAvail:SetPoint("LEFT", button, "RIGHT", 10, 0)
+    self.markerPreviewAvail = prevAvail
+
+    local prevTurn = CreateFrame("Frame", nil, parent)
+    prevTurn:SetSize(24, 24)
+    prevTurn:SetPoint("LEFT", prevAvail, "RIGHT", 6, 0)
+    self.markerPreviewTurn = prevTurn
+
+    if DJ.MapPins and DJ.MapPins.ApplyPinStyle then
+        DJ.MapPins:ApplyPinStyle(prevAvail, curKey, false)
+        DJ.MapPins:ApplyPinStyle(prevTurn, curKey, true)
+    end
+
+    local list = createOpaquePopupMenu("DungeonJourneyMarkerStyleList")
+    self.markerStyleList = list
+
+    local function build()
+        local styles = (DJ.MapPins and DJ.MapPins.STYLES) or {}
+        local width = math.max(248, button:GetWidth() or 248)
+        local active = DJ.MapPins and DJ.MapPins:StyleKey() or "purple_icon"
+        for i, st in ipairs(styles) do
+            local row = list.rows[i]
+            if not row then
+                row = CreateFrame("Button", nil, list)
+                row:SetHeight(24)
+                row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+                row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.text:SetPoint("LEFT", 10, 0)
+                row.text:SetPoint("RIGHT", -10, 0)
+                row.text:SetJustifyH("LEFT")
+                row:SetScript("OnClick", function(self) list:Hide(); S:SetMarkerStyle(self.styleKey) end)
+                list.rows[i] = row
+            end
+            row.styleKey = st.key
+            row:SetFrameLevel(list:GetFrameLevel() + 2)
+            row:SetPoint("TOPLEFT", list, "TOPLEFT", 5, -6 - (i - 1) * 24)
+            row:SetPoint("TOPRIGHT", list, "TOPRIGHT", -5, -6 - (i - 1) * 24)
+            local current = (active == st.key)
+            row.text:SetText((current and "|cff40ff40> |r|cffffd100" or "   ") .. L[st.label] .. (current and "|r" or ""))
+            row:Show()
+        end
+        for i = #styles + 1, #list.rows do list.rows[i]:Hide() end
+        local menuH = 12 + #styles * 24
+        list:SetSize(width, menuH)
+        anchorPopupToButton(list, button, menuH)
+    end
+
+    button:SetScript("OnClick", function()
+        if S.languageList then S.languageList:Hide() end
+        if list:IsShown() then list:Hide() else build(); list:Show() end
+    end)
 end
 
 function S:LanguageLabel(setting)
@@ -123,62 +324,69 @@ function S:SetLanguage(setting)
     end
 end
 
-function S:BuildLanguageDropdown(panel, y)
-    local label = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    label:SetPoint("TOPLEFT", 16, y)
+function S:BuildLanguageDropdown(parent, y)
+    local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    label:SetPoint("TOPLEFT", 6, y)
     label:SetText(L["Language"])
     self.langLabel = label
-    local button = CreateFrame("Button", "DungeonJourneyLanguageButton", panel, "UIPanelButtonTemplate")
-    button:SetSize(240, 24)
-    button:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -6)
+
+    local button = UI:JournalButton(parent, 248, 24)
+    button:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -5)
     button:SetText(self:LanguageLabel(DJ.global.language or "auto") .. "  v")
     self.languageButton = button
-    UI:Tooltip(button, L["Language"], L["Automatic follows your game client's language and falls back to English when DungeonJourney is not available in it."])
+    button:HookScript("OnEnter", function(btn)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(btn, "ANCHOR_TOP")
+        GameTooltip:SetText(L["Language"], 1, 0.82, 0)
+        GameTooltip:AddLine(L["Automatic follows your game client's language and falls back to English when DungeonJourney is not available in it."], 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    button:HookScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 
-    local list = CreateFrame("Frame", "DungeonJourneyLanguageList", panel)
-    UI:Backdrop(list, true)
-    list:SetFrameStrata("FULLSCREEN_DIALOG")
-    list:SetClampedToScreen(true)
-    list:Hide()
-    list:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, 2)
-    list.rows = {}
+    local list = createOpaquePopupMenu("DungeonJourneyLanguageList")
     self.languageList = list
 
     local function build()
         local entries = {{setting = "auto"}}
         for _, choice in ipairs(DJ:LanguageChoices()) do entries[#entries + 1] = {setting = choice.code} end
-        local width = button:GetWidth()
+        local width = math.max(248, button:GetWidth() or 248)
         for i, entry in ipairs(entries) do
             local row = list.rows[i]
             if not row then
                 row = CreateFrame("Button", nil, list)
-                row:SetHeight(22)
+                row:SetHeight(24)
                 row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-                row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-                row.text:SetPoint("LEFT", 8, 0)
+                row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.text:SetPoint("LEFT", 10, 0)
+                row.text:SetPoint("RIGHT", -10, 0)
+                row.text:SetJustifyH("LEFT")
                 row:SetScript("OnClick", function(self) list:Hide(); S:SetLanguage(self.setting) end)
                 list.rows[i] = row
             end
             row.setting = entry.setting
-            row:SetPoint("TOPLEFT", list, "TOPLEFT", 6, -6 - (i - 1) * 22)
-            row:SetPoint("TOPRIGHT", list, "TOPRIGHT", -6, -6 - (i - 1) * 22)
+            row:SetFrameLevel(list:GetFrameLevel() + 2)
+            row:SetPoint("TOPLEFT", list, "TOPLEFT", 5, -6 - (i - 1) * 24)
+            row:SetPoint("TOPRIGHT", list, "TOPRIGHT", -5, -6 - (i - 1) * 24)
             local current = (DJ.global.language or "auto") == entry.setting
-            row.text:SetText((current and "|cffffd100" or "") .. S:LanguageLabel(entry.setting) .. (current and "|r" or ""))
+            row.text:SetText((current and "|cff40ff40> |r|cffffd100" or "   ") .. S:LanguageLabel(entry.setting) .. (current and "|r" or ""))
             row:Show()
         end
         for i = #entries + 1, #list.rows do list.rows[i]:Hide() end
-        list:SetSize(width, 12 + #entries * 22)
+        local menuH = 12 + #entries * 24
+        list:SetSize(width, menuH)
+        anchorPopupToButton(list, button, menuH)
     end
     button:SetScript("OnClick", function()
+        if S.markerStyleList then S.markerStyleList:Hide() end
         if list:IsShown() then list:Hide() else build(); list:Show() end
     end)
-    panel:HookScript("OnHide", function() list:Hide() end)
 end
 
 function S:Refresh()
     self:Build()
     if self.subtitle then self.subtitle:SetText(L["Dungeon preparation and quest journeys."]) end
     if self.langLabel then self.langLabel:SetText(L["Language"]) end
+    if self.markerStyleLabel then self.markerStyleLabel:SetText(L["World map quest marker style"]) end
     for i, opt in ipairs(self.options) do
         self.checks[i]:SetChecked(self:ValueFor(opt))
         if self.checkLabels and self.checkLabels[i] then
@@ -186,10 +394,18 @@ function S:Refresh()
         end
         UI:Tooltip(self.checks[i], L[opt.label], L[opt.tooltip])
     end
+    local curStyle = DJ.MapPins and DJ.MapPins:StyleKey() or "purple_icon"
+    if self.markerStyleButton then
+        self.markerStyleButton:SetText(self:MarkerStyleLabel(curStyle) .. "  v")
+    end
+    if DJ.MapPins and DJ.MapPins.ApplyPinStyle then
+        if self.markerPreviewAvail then DJ.MapPins:ApplyPinStyle(self.markerPreviewAvail, curStyle, false) end
+        if self.markerPreviewTurn then DJ.MapPins:ApplyPinStyle(self.markerPreviewTurn, curStyle, true) end
+    end
     if self.languageButton then
         self.languageButton:SetText(self:LanguageLabel(DJ.global.language or "auto") .. "  v")
-        UI:Tooltip(self.languageButton, L["Language"], L["Automatic follows your game client's language and falls back to English when DungeonJourney is not available in it."])
     end
+    self:SyncScrollLayout()
 end
 
 function S:Register()

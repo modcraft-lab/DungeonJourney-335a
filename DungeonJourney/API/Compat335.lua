@@ -671,6 +671,15 @@ local function showBoundItemTip(btn)
     if extras and extras.bisLine then
         GameTooltip:AddLine(extras.bisLine, 1, 1, 1, true)
     end
+    if id and id > 0 and DJ.Wishlist and DJ.Wishlist:Has(id) then
+        local owned, ownedWhere = DJ.Wishlist:IsOwned(id)
+        local ownSuffix = ""
+        if owned then
+            local lbl = (ownedWhere == "equipped") and DJ.L["Equipped"] or DJ.L["In Bags/Bank"]
+            ownSuffix = "  |cff58f078(" .. lbl .. ")|r"
+        end
+        GameTooltip:AddLine("|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:12:12:0:0|t |cffffd100" .. DJ.L["In Wishlist"] .. "|r" .. ownSuffix, 1, 1, 1)
+    end
     if item.dropRate and item.dropRate ~= "" then
         GameTooltip:AddLine(DJ:F("Drop chance: {1}", item.dropRate), 1, 0.82, 0)
     end

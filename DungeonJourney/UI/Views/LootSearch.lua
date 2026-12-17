@@ -72,6 +72,12 @@ local LVL_QUICK = {
     {lo = 80, hi = 80, text = "80",     width = 40},
 }
 
+local function onLootWishClick(self)
+    local r = self._djResult
+    if not r or not DJ.Wishlist then return end
+    DJ.Wishlist:ToggleFromSearchResult(r)
+end
+
 local function onLootGoClick(self)
     local r = self._djResult
     if not r then return end
@@ -173,6 +179,10 @@ local function createVirtualLootRow(parent)
     f.goBtn = UI:JournalButton(f, 112, 22)
     f.goBtn:SetPoint("RIGHT", -10, 0)
     f.goBtn:SetScript("OnClick", onLootGoClick)
+
+    f.wishBtn = UI:CreateWishStarButton(f, 22)
+    f.wishBtn:SetPoint("RIGHT", f.goBtn, "LEFT", -6, 0)
+    f.wishBtn:SetScript("OnClick", onLootWishClick)
     return f
 end
 
@@ -381,16 +391,25 @@ local function updateVirtualRows(page, force)
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", 8, -((dataIdx - 1) * ROW_H))
             row:SetSize(rowW, ROW_H - 3)
-            row.nameText:SetWidth(rowW - 186)
-            row.subText:SetWidth(rowW - 186)
+            row.nameText:SetWidth(rowW - 216)
+            row.subText:SetWidth(rowW - 216)
 
+            local isWished = (r.itemID and DJ.Wishlist and DJ.Wishlist:Has(r.itemID)) or false
             if r.isBiS then
                 row.fill:SetVertexColor(0.16, 0.12, 0.05, 0.96)
                 row.edge:SetVertexColor(0.95, 0.76, 0.22, 0.95)
+            elseif isWished then
+                row.fill:SetVertexColor(0.13, 0.11, 0.055, 0.96)
+                row.edge:SetVertexColor(0.84, 0.68, 0.24, 0.95)
             else
                 row.fill:SetVertexColor(0.088, 0.072, 0.052, 0.94)
                 row.edge:SetVertexColor(0.34, 0.26, 0.14, 0.90)
             end
+
+            row.wishBtn._djResult = r
+            row.wishBtn._djWishItemID = r.itemID
+            row.wishBtn._djWishIsDungeon = not r.isCatalog
+            UI:PaintWishStar(row.wishBtn, isWished)
 
             local qb = QUALITY_BORDER[r.quality] or QUALITY_BORDER[3]
             row.itemBtn.border:SetVertexColor(qb[1], qb[2], qb[3], 0.92)

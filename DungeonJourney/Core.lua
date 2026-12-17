@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.3.1"
+DJ.version = "3.4.0"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -25,6 +25,10 @@ function DJ:Initialize()
         DungeonJourneyDB.filters.showQuestMarkers = true
     end
     DungeonJourneyDB.filters.showQuestMarkers = DungeonJourneyDB.filters.showQuestMarkers == true
+    if type(DungeonJourneyDB.filters.questMarkerStyle) ~= "string"
+        or not (self.MapPins and self.MapPins.STYLE_BY_KEY and self.MapPins.STYLE_BY_KEY[DungeonJourneyDB.filters.questMarkerStyle]) then
+        DungeonJourneyDB.filters.questMarkerStyle = "purple_icon"
+    end
     if DungeonJourneyDB.filters.showDungeonMapBosses == nil then DungeonJourneyDB.filters.showDungeonMapBosses = true end
     DungeonJourneyDB.filters.showDungeonMapBosses = DungeonJourneyDB.filters.showDungeonMapBosses == true
     if DungeonJourneyDB.filters.showDungeonMapQuests == nil then DungeonJourneyDB.filters.showDungeonMapQuests = true end
@@ -60,6 +64,8 @@ function DJ:Initialize()
         self.db.filters.instanceKind = "all"
     end
     self.db.favourites = type(self.db.favourites) == "table" and self.db.favourites or {}
+    self.db.autoFavourites = type(self.db.autoFavourites) == "table" and self.db.autoFavourites or {}
+    self.db.wishlist = type(self.db.wishlist) == "table" and self.db.wishlist or {}
     if type(self.db.catalogClass) ~= "string" then
         self.db.catalogClass = "AUTO"
     end
@@ -224,6 +230,9 @@ function DJ:Command(message)
     elseif cmd == "filter" or cmd == "loot" then
         if self.UI and self.UI.ToggleLootFilter then self.UI:ToggleLootFilter() end
         return
+    elseif cmd == "wishlist" or cmd == "wish" then
+        if self.UI and self.UI.Show then self.UI:Show("Wishlist") end
+        return
     elseif cmd == "encounterdebug" then
         if rest == "on" then self.API.Encounter.debug = true; self:Print("Encounter debug on")
         elseif rest == "off" then self.API.Encounter.debug = false; self:Print("Encounter debug off")
@@ -247,7 +256,7 @@ function DJ:Command(message)
         self:Print(text)
         if ok then self.MapPins:Refresh() end
     else
-        self:Print("/dj [toggle|show|hide] | minimap | options | lang [auto|enUS|ruRU] | filter | compat | legacy [copy] | position | debug")
+        self:Print("/dj [toggle|show|hide] | wishlist | minimap | options | lang [auto|enUS|ruRU] | filter | compat | legacy [copy] | position | debug")
     end
     self:Refresh()
 end

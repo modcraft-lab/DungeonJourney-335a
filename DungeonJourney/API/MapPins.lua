@@ -7,10 +7,109 @@ local _, DJ = ...
 DJ.MapPins = {pins = {}}
 local M = DJ.MapPins
 
+local MEDIA = "Interface\\AddOns\\DungeonJourney\\Media\\"
+
 local PURPLE = {0.64, 0.21, 0.93}
 local VIOLET = {0.58, 0.30, 0.80}
 local GOLD   = {0.79, 0.64, 0.29}
 local SIZE   = 24
+
+M.STYLES = {
+    {key = "purple_icon",  label = "Purple ! / ? (No Background)"},
+    {key = "round",        label = "Round Medallion (Purple)"},
+    {key = "square",       label = "Purple Square Badge"},
+    {key = "blue_icon",    label = "Blue ! / ? (No Background)"},
+    {key = "classic_icon", label = "Gold ! / ? (No Background)"},
+}
+
+M.STYLE_BY_KEY = {}
+for _, st in ipairs(M.STYLES) do M.STYLE_BY_KEY[st.key] = st end
+
+function M:StyleKey()
+    local key = DJ.global and DJ.global.filters and DJ.global.filters.questMarkerStyle
+    if key and M.STYLE_BY_KEY[key] then return key end
+    return "purple_icon"
+end
+
+function M:QuestIconTexture(styleKey, isFinish)
+    styleKey = (styleKey and M.STYLE_BY_KEY[styleKey]) and styleKey or self:StyleKey()
+    if styleKey == "blue_icon" then
+        return MEDIA .. (isFinish and "QuestPinTurnInBlue" or "QuestPinAvailBlue")
+    elseif styleKey == "classic_icon" or styleKey == "square" or styleKey == "round" then
+        return MEDIA .. (isFinish and "QuestPinTurnInGold" or "QuestPinAvailGold")
+    end
+    return MEDIA .. (isFinish and "QuestPinTurnInPurple" or "QuestPinAvailPurple")
+end
+
+function M:EnsurePinVisuals(f, size)
+    size = size or SIZE
+    if f._djPinVisuals then return end
+    f._djPinVisuals = true
+    f._djPinSize = size
+
+    f.border = f:CreateTexture(nil, "BACKGROUND")
+    f.border:SetTexture("Interface\\Buttons\\WHITE8X8")
+    f.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
+    f.border:SetSize(size, size)
+    f.border:SetPoint("CENTER")
+
+    f.fill = f:CreateTexture(nil, "ARTWORK")
+    f.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+    f.fill:SetSize(size - 4, size - 4)
+    f.fill:SetPoint("CENTER")
+
+    f.disc = f:CreateTexture(nil, "BACKGROUND")
+    f.disc:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+    f.disc:SetSize(size - 3, size - 3)
+    f.disc:SetPoint("CENTER")
+
+    f.ring = f:CreateTexture(nil, "ARTWORK")
+    f.ring:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    f.ring:SetTexCoord(0, 0.574, 0, 0.574)
+    f.ring:SetSize(math.floor(size * 1.36 + 0.5), math.floor(size * 1.36 + 0.5))
+    f.ring:SetPoint("CENTER")
+
+    -- Glossy rounded Warcraft/Questie-style ! and ? icon (rendered on OVERLAY above any frame)
+    f.icon = f:CreateTexture(nil, "OVERLAY")
+    f.icon:SetSize(size, size)
+    f.icon:SetPoint("CENTER")
+end
+
+function M:ApplyPinStyle(f, styleKey, isFinish)
+    self:EnsurePinVisuals(f)
+    local size = f._djPinSize or SIZE
+    styleKey = (styleKey and M.STYLE_BY_KEY[styleKey]) and styleKey or self:StyleKey()
+    f.border:Hide()
+    f.fill:Hide()
+    f.disc:Hide()
+    f.ring:Hide()
+    f.icon:Hide()
+
+    f.icon:SetTexture(self:QuestIconTexture(styleKey, isFinish))
+    f.icon:SetVertexColor(1, 1, 1, 1)
+
+    if styleKey == "round" then
+        local c = isFinish and {0.44, 0.24, 0.78} or {0.54, 0.17, 0.84}
+        f.disc:SetVertexColor(c[1], c[2], c[3], 0.96)
+        f.disc:Show()
+        f.ring:SetVertexColor(1, 1, 1, 1)
+        f.ring:Show()
+        f.icon:SetSize(math.max(14, size - 6), math.max(14, size - 6))
+        f.icon:Show()
+    elseif styleKey == "square" then
+        local color = isFinish and VIOLET or PURPLE
+        f.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
+        f.border:Show()
+        f.fill:SetVertexColor(color[1], color[2], color[3], 1)
+        f.fill:Show()
+        f.icon:SetSize(math.max(16, size - 4), math.max(16, size - 4))
+        f.icon:Show()
+    else
+        -- Clean no-background glossy rounded ! / ? (purple_icon, blue_icon, classic_icon)
+        f.icon:SetSize(size, size)
+        f.icon:Show()
+    end
+end
 
 local function onPinEnter(self)
     local group = self.group
@@ -61,22 +160,7 @@ local function CreatePin(canvas)
     f:SetSize(SIZE, SIZE)
     f:SetFrameStrata("HIGH")
     f:SetFrameLevel((canvas:GetFrameLevel() or 0) + 20)
-
-    f.border = f:CreateTexture(nil, "BACKGROUND")
-    f.border:SetTexture("Interface\\Buttons\\WHITE8X8")
-    f.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
-    f.border:SetSize(SIZE, SIZE)
-    f.border:SetPoint("CENTER")
-
-    f.fill = f:CreateTexture(nil, "ARTWORK")
-    f.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
-    f.fill:SetSize(SIZE - 4, SIZE - 4)
-    f.fill:SetPoint("CENTER")
-
-    f.glyph = f:CreateFontString(nil, "OVERLAY")
-    f.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), math.floor(SIZE * 0.65), "OUTLINE")
-    f.glyph:SetPoint("CENTER", 0, 0)
-    f.glyph:SetTextColor(1, 0.82, 0)
+    M:EnsurePinVisuals(f, SIZE)
 
     f:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     f:SetScript("OnEnter", onPinEnter)
@@ -187,6 +271,7 @@ function M:Refresh()
 
     local strata = (canvas.GetFrameStrata and canvas:GetFrameStrata()) or "HIGH"
     local baseLevel = math.max((canvas:GetFrameLevel() or 0) + 20, (WORLDMAP_POI_FRAMELEVEL or 0) + 15)
+    local styleKey = self:StyleKey()
     local groups = groupEntries(self:Entries(mapFile))
     for i, group in ipairs(groups) do
         local pin = self:AcquirePin(canvas)
@@ -194,9 +279,7 @@ function M:Refresh()
         pin:SetParent(canvas)
         pin:SetFrameStrata(strata)
         pin:SetFrameLevel(baseLevel + i)
-        local color = group.anyFinish and VIOLET or PURPLE
-        pin.fill:SetVertexColor(color[1], color[2], color[3], 1)
-        pin.glyph:SetText(group.anyFinish and "?" or "!")
+        self:ApplyPinStyle(pin, styleKey, group.anyFinish)
         pin:ClearAllPoints()
         pin:SetPoint("CENTER", canvas, "TOPLEFT", (group.x / 100) * w, -(group.y / 100) * h)
         pin:Show()

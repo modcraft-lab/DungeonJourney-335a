@@ -195,16 +195,44 @@ function UI:RenderPreparation(page)
         end
         header:HookScript("OnSizeChanged", function(self) UI:CropDungeonBackground(self) end)
     end
+    if not header.favBtn then
+        header.favBtn = CreateFrame("Button", nil, header)
+        header.favBtn:SetSize(22, 22)
+        header.favBtn:SetPoint("TOPRIGHT", -10, -10)
+        header.favBtn.tex = header.favBtn:CreateTexture(nil, "OVERLAY")
+        header.favBtn.tex:SetAllPoints()
+        header.favBtn.tex:SetTexture("Interface\\AddOns\\DungeonJourney\\Media\\FavouriteStar")
+        header.favBtn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    end
     if not header.mapBtn then
         header.mapBtn = UI:JournalButton(header, 92, 22)
-        header.mapBtn:SetPoint("TOPRIGHT", -10, -10)
     end
+    header.mapBtn:ClearAllPoints()
+    header.mapBtn:SetPoint("RIGHT", header.favBtn, "LEFT", -6, 0)
+
+    local isFav = self:IsFavourite(key)
+    header.favBtn:SetFrameLevel(header:GetFrameLevel() + 6)
+    if isFav then
+        header.favBtn.tex:SetVertexColor(1.0, 0.85, 0.20, 1.0)
+        header.favBtn:SetAlpha(1.0)
+    else
+        header.favBtn.tex:SetVertexColor(0.85, 0.78, 0.60, 0.42)
+        header.favBtn:SetAlpha(0.80)
+    end
+    local favKey = key
+    header.favBtn:SetScript("OnClick", function() UI:ToggleFavourite(favKey) end)
+    local favTipTitle, favTipBody = self:FavouriteTooltipInfo(key)
+    self:Tooltip(header.favBtn, favTipTitle, favTipBody)
+
     local hasMap = d.atlasMaps and #d.atlasMaps > 0
     Compat.SetShown(header.mapBtn, hasMap)
     if hasMap then
         header.mapBtn:SetText(L["Dungeon Map"])
         header.mapBtn:SetScript("OnClick", function() UI:ShowMap(key, 1) end)
     end
+    local hdrW = header:GetWidth()
+    if not hdrW or hdrW < 180 then hdrW = math.max(240, (page.width or 420) - 16) end
+    header.title:SetWidth(math.max(120, hdrW - (hasMap and 148 or 50)))
 
     header.customTexCoord = nil
     header.backgroundAspect = nil
