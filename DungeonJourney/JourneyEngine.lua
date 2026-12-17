@@ -57,9 +57,12 @@ end
 
 function E:GetRequirementQuestID(r)
     if not r.anyOf then return r.id end
-    local fallback
+    local fallback, firstKnown
     for _, id in ipairs(r.anyOf) do
-        if self:GetRequirementState({id = id, condition = r.condition}) then return id end
+        if DJ.Data:GetQuest(id) then
+            firstKnown = firstKnown or id
+            if self:GetRequirementState({id = id, condition = r.condition}) then return id end
+        end
     end
     for _, id in ipairs(r.anyOf) do
         if self:IsRelevant(id) then
@@ -68,20 +71,22 @@ function E:GetRequirementQuestID(r)
             fallback = fallback or id
         end
     end
-    return fallback or r.id
+    return fallback or firstKnown or r.id
 end
 
 function E:GetRequirementState(r)
     if r and r.anyOf then
         local unknown = false
         for _, id in ipairs(r.anyOf) do
-            local satisfied, raw = self:GetRequirementState({id = id, condition = r.condition})
+            -- An alternative that DungeonJourney does not list (other class/faction variant, removed duplicate)
+            -- still counts when the server's completed-quest history has it.
+            local satisfied, raw = self:GetRequirementState({id = id, condition = r.condition, external = not DJ.Data:GetQuest(id)})
             if satisfied then return true, raw end
             if raw == "unknown" then unknown = true end
         end
         return false, unknown and "unknown" or "not_started"
     end
-    if not r or not DJ.Client:IsQuestAvailable(r.id) then return false, "unknown" end
+    if not r or not (r.external or DJ.Client:IsQuestAvailable(r.id)) then return false, "unknown" end
     local raw = self:Raw(r.id)
     local condition = r.condition or "completed"
     if condition == "completed" then return raw == "completed", raw end

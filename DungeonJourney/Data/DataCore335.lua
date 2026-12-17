@@ -68,6 +68,11 @@ function D:Finalize335()
         end
     end
     for _, q in pairs(self.quests) do
+        -- Breadcrumb (optional lead-in): listed under the quest it leads to; skipped once that quest is taken
+        if q.optionalFor and self.quests[q.optionalFor] then
+            local crumbs = self.quests[q.optionalFor].breadcrumbs
+            crumbs[#crumbs + 1] = {id = q.id}
+        end
         for _, r in ipairs(q.requirements or {}) do
             for _, pre in ipairs(r.anyOf or {r.id}) do
                 if self.quests[pre] then
