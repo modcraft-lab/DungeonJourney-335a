@@ -145,14 +145,95 @@ function UI:IsFavourite(key)
 end
 
 function UI:ToggleFavourite(key)
-    if not DJ.db then return end
+    if not DJ.db or not key then return end
     DJ.db.favourites = DJ.db.favourites or {}
+    DJ.db.autoFavourites = DJ.db.autoFavourites or {}
     if DJ.db.favourites[key] then
         DJ.db.favourites[key] = nil
+        DJ.db.autoFavourites[key] = nil
     else
         DJ.db.favourites[key] = true
+        DJ.db.autoFavourites[key] = nil
     end
+    if DJ.LootFilter then DJ.LootFilter._cachedSearchSig = nil end
     self:Refresh()
+end
+
+function UI:FavouriteTooltipInfo(key)
+    local isFav = self:IsFavourite(key)
+    local isAuto = isFav and DJ.db and DJ.db.autoFavourites and DJ.db.autoFavourites[key] == true
+    local wlItems = DJ.Wishlist and DJ.Wishlist:GetDungeonItems(key) or nil
+    local wlCount = wlItems and #wlItems or 0
+    local title = isFav and L["Favourite Instance"] or L["Add to Favourites"]
+    local lines = {}
+    if isAuto then
+        lines[#lines + 1] = L["Auto-starred by your Wishlist. Click to remove from Favourites (keeps Wishlist items)."]
+    elseif isFav then
+        lines[#lines + 1] = L["Click to remove this instance from Favourites."]
+    else
+        lines[#lines + 1] = L["Click to star this instance for quick filtering in Overview."]
+    end
+    if wlCount > 0 then
+        lines[#lines + 1] = "|cffffd100" .. DJ:F("Wishlist items here ({1}):", wlCount) .. "|r"
+        for i = 1, math.min(5, wlCount) do
+            lines[#lines + 1] = "  • " .. DJ:ItemName(wlItems[i])
+        end
+        if wlCount > 5 then
+            lines[#lines + 1] = "  " .. DJ:F("...and {1} more", wlCount - 5)
+        end
+    end
+    return title, table.concat(lines, "\n")
+end
+
+local function onWishStarEnter(self)
+    if self.tex then
+        self.tex:SetVertexColor(1.0, 0.90, 0.32, 1.0)
+        self:SetAlpha(1.0)
+    end
+    if not GameTooltip then return end
+    local id = self._djWishItemID
+    local wished = id and DJ.Wishlist and DJ.Wishlist:Has(id)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    if wished then
+        GameTooltip:SetText(L["In Wishlist"], 1, 0.85, 0.25)
+        GameTooltip:AddLine(L["Click to remove from Wishlist."], 0.90, 0.88, 0.82, true)
+    else
+        GameTooltip:SetText(L["Add to Wishlist"], 1, 0.85, 0.25)
+        if self._djWishIsDungeon then
+            GameTooltip:AddLine(L["Save this item to your Wishlist and automatically star its instance in Favourites."], 0.90, 0.88, 0.82, true)
+        else
+            GameTooltip:AddLine(L["Save this item to your Wishlist for quick access."], 0.90, 0.88, 0.82, true)
+        end
+    end
+    GameTooltip:Show()
+end
+
+local function onWishStarLeave(self)
+    if GameTooltip then GameTooltip:Hide() end
+    UI:PaintWishStar(self, self._djWishActive)
+end
+
+function UI:CreateWishStarButton(parent, size)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(size or 20, size or 20)
+    b.tex = b:CreateTexture(nil, "OVERLAY")
+    b.tex:SetAllPoints()
+    b.tex:SetTexture(MEDIA .. "FavouriteStar")
+    b:SetScript("OnEnter", onWishStarEnter)
+    b:SetScript("OnLeave", onWishStarLeave)
+    return b
+end
+
+function UI:PaintWishStar(btn, isWished)
+    if not btn or not btn.tex then return end
+    btn._djWishActive = isWished and true or false
+    if btn._djWishActive then
+        btn.tex:SetVertexColor(1.0, 0.85, 0.20, 1.0)
+        btn:SetAlpha(1.0)
+    else
+        btn.tex:SetVertexColor(0.85, 0.78, 0.60, 0.36)
+        btn:SetAlpha(0.75)
+    end
 end
 
 local function onWidgetTipEnter(self)
@@ -243,8 +324,18 @@ function UI:RewardIcons(page, list)
     page.y = page.y + size + 10
 end
 
+local function onBossLootWishClick(self)
+    local id = self._djWishItemID
+    if not id or not DJ.Wishlist then return end
+    DJ.Wishlist:Toggle(id, {
+        dungeonKey = self._djWishDungeonKey,
+        mode = self._djWishMode,
+        bossName = self._djWishBossName,
+    })
+end
+
 -- Encounter-Journal Rich Item Plates (Ultra-lightweight 2-texture flat plates: zero 9-slice SetBackdrop lag!)
-function UI:LootIcons(page, list)
+function UI:LootIcons(page, list, lootCtx)
     if not list or #list == 0 then return end
     local faction = DJ.Engine and DJ.Engine.Faction and DJ.Engine:Faction()
     local lf = DJ.LootFilter and DJ.LootFilter:Settings()
@@ -291,8 +382,12 @@ function UI:LootIcons(page, list)
                     b.subText:SetJustifyH("LEFT")
 
                     b.bisTag = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-                    b.bisTag:SetPoint("TOPRIGHT", -8, -5)
+                    b.bisTag:SetPoint("TOPRIGHT", -30, -5)
                     b.bisTag:SetJustifyH("RIGHT")
+
+                    b.wishBtn = UI:CreateWishStarButton(b, 20)
+                    b.wishBtn:SetPoint("RIGHT", -6, 0)
+                    b.wishBtn:SetScript("OnClick", onBossLootWishClick)
 
                     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
                     return b
@@ -311,6 +406,7 @@ function UI:LootIcons(page, list)
                     bisBadge, hasBisVar = DJ.LootFilter:BiSBadgeText(id, false)
                 end
                 local isBiS = (bisBadge ~= nil)
+                local isWished = (id and id > 0 and DJ.Wishlist and DJ.Wishlist:Has(id)) or false
 
                 if isBiS then
                     btn.fill:SetVertexColor(0.16, 0.12, 0.05, 0.96)
@@ -318,6 +414,11 @@ function UI:LootIcons(page, list)
                     btn.iconBorder:SetVertexColor(1.0, 0.82, 0.15, 1)
                     btn.bisTag:SetText(bisBadge)
                     btn.bisTag:Show()
+                elseif isWished then
+                    btn.fill:SetVertexColor(0.13, 0.11, 0.055, 0.96)
+                    btn.edge:SetVertexColor(0.84, 0.68, 0.24, 0.95)
+                    btn.iconBorder:SetVertexColor(qb[1], qb[2], qb[3], 0.96)
+                    btn.bisTag:Hide()
                 else
                     btn.fill:SetVertexColor(0.092, 0.074, 0.052, 0.94)
                     btn.edge:SetVertexColor(0.32, 0.24, 0.13, 0.90)
@@ -325,13 +426,22 @@ function UI:LootIcons(page, list)
                     btn.bisTag:Hide()
                 end
 
+                btn.wishBtn:SetFrameLevel(btn:GetFrameLevel() + 4)
+                btn.wishBtn._djWishItemID = id
+                btn.wishBtn._djWishDungeonKey = lootCtx and lootCtx.dungeonKey or self.selectedDungeon
+                btn.wishBtn._djWishMode = lootCtx and lootCtx.mode or nil
+                btn.wishBtn._djWishBossName = lootCtx and lootCtx.bossName or nil
+                btn.wishBtn._djWishIsDungeon = true
+                Compat.SetShown(btn.wishBtn, id and id > 0)
+                self:PaintWishStar(btn.wishBtn, isWished)
+
                 btn.icon:SetTexture(self:ItemIcon(id))
                 DJ.ClassFilter:Apply(btn.icon, id, item)
 
                 local dispName = DJ:ItemName(id, item.name)
                 local dimmed = (lf and lf.enabled and lf.mode == "dim" and not matched)
                 local qHex = dimmed and "|cff777777" or (QUALITY_HEX[q] or "|cffffffff")
-                btn.nameText:SetWidth(rowW - (hasBisVar and 146 or (isBiS and 86 or 54)))
+                btn.nameText:SetWidth(rowW - (hasBisVar and 166 or (isBiS and 106 or 76)))
                 btn.nameText:SetText(qHex .. dispName .. "|r")
 
                 local metaParts = {}
@@ -354,7 +464,7 @@ function UI:LootIcons(page, list)
                 if item.note and item.note ~= "" then
                     metaParts[#metaParts + 1] = "|cffffa840" .. Tr(item.note) .. "|r"
                 end
-                btn.subText:SetWidth(rowW - 56)
+                btn.subText:SetWidth(rowW - 78)
                 btn.subText:SetTextColor(dimmed and 0.45 or 0.78, dimmed and 0.45 or 0.72, dimmed and 0.45 or 0.58)
                 btn.subText:SetText(table.concat(metaParts, "  •  "))
 
@@ -404,7 +514,7 @@ local function onBossRowLeave()
     GameTooltip:Hide()
 end
 
-function UI:BossEntry(page, boss, activeMode)
+function UI:BossEntry(page, boss, activeMode, dungeonKey)
     local loot = (boss.lootByMode and boss.lootByMode[activeMode]) or boss.loot
     if boss.heroicOnly and (activeMode == "normal" or activeMode == "10N" or activeMode == "25N") and (not loot or #loot == 0) then
         return
@@ -495,7 +605,7 @@ function UI:BossEntry(page, boss, activeMode)
     page.y = page.y + 56
 
     if loot and #loot > 0 then
-        self:LootIcons(page, loot)
+        self:LootIcons(page, loot, { dungeonKey = dungeonKey or self.selectedDungeon, mode = activeMode, bossName = boss.name })
     else
         self:Text(page, L["No loot for this difficulty."], "GameFontDisableSmall")
     end
@@ -590,7 +700,7 @@ function UI:RenderBossSection(page, key)
     page.bossOffsets = {}
     for bi, boss in ipairs(companion.bosses) do
         page.bossOffsets[bi] = page.y
-        self:BossEntry(page, boss, activeMode)
+        self:BossEntry(page, boss, activeMode, key)
     end
 end
 
@@ -974,6 +1084,7 @@ function UI:DungeonCard(page, key, layout)
 
     -- Favourite star state
     local isFav = self:IsFavourite(key)
+    local wlCount = DJ.Wishlist and DJ.Wishlist:GetDungeonCount(key) or 0
     card.favBtn:SetFrameLevel(card:GetFrameLevel() + 5)
     if isFav then
         card.favBtn.tex:SetVertexColor(1.0, 0.85, 0.20, 1.0)
@@ -984,6 +1095,8 @@ function UI:DungeonCard(page, key, layout)
     end
     local favKey = key
     card.favBtn:SetScript("OnClick", function() UI:ToggleFavourite(favKey) end)
+    local favTipTitle, favTipBody = self:FavouriteTooltipInfo(key)
+    self:Tooltip(card.favBtn, favTipTitle, favTipBody)
 
     local showPortraits = DJ.global.filters.showBossPortraits
     local slain = DJ.Completion:IsComplete(key) and DJ.global.filters.showBossSlain
@@ -1027,12 +1140,25 @@ function UI:DungeonCard(page, key, layout)
             lootSuffix = "  •  |cff888888" .. DJ:F("Loot: {1}", 0) .. "|r"
         end
     end
+    local wishSuffix = (wlCount > 0) and ("  •  |T" .. MEDIA .. "FavouriteStar:11:11:0:0|t |cffffd85c" .. wlCount .. "|r") or ""
     card.level:SetWidth(width - (hasBoss and 86 or 28))
-    card.level:SetText(raidPrefix .. DJ:F("LV {1}", lvlRange) .. "  •  " .. Tr(d.zone or "") .. lootSuffix)
+    card.level:SetText(raidPrefix .. DJ:F("LV {1}", lvlRange) .. "  •  " .. Tr(d.zone or "") .. lootSuffix .. wishSuffix)
     card.level:SetTextColor(0.98, 0.94, 0.84)
 
     card:SetScript("OnClick", function() UI:Prepare(key) end)
-    self:Tooltip(card, Tr(d.name), self:FormatLevelLine(d) .. "\n" .. DJ.Engine:SummaryText(key, summary))
+    local cardTip = self:FormatLevelLine(d) .. "\n" .. DJ.Engine:SummaryText(key, summary)
+    if wlCount > 0 then
+        local wlItems = DJ.Wishlist:GetDungeonItems(key)
+        local wlLines = {"|cffffd100" .. DJ:F("Wishlist items here ({1}):", wlCount) .. "|r"}
+        for i = 1, math.min(4, wlCount) do
+            wlLines[#wlLines + 1] = "  • " .. DJ:ItemName(wlItems[i])
+        end
+        if wlCount > 4 then
+            wlLines[#wlLines + 1] = "  " .. DJ:F("...and {1} more", wlCount - 4)
+        end
+        cardTip = cardTip .. "\n" .. table.concat(wlLines, "\n")
+    end
+    self:Tooltip(card, Tr(d.name), cardTip)
 
     card.customTexCoord = nil
     card.backgroundAspect = nil

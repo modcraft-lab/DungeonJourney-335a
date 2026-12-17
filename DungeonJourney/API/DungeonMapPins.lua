@@ -105,33 +105,45 @@ local function onBossEnter(self)
         end
     end
 
-    -- Spec-filtered loot preview (+ [BiS] highlight)
+    -- Spec-filtered loot preview (+ Wishlist priority & [BiS] highlight)
     local mode = (DJ.UI and DJ.UI.ActiveLootMode and DJ.UI:ActiveLootMode(bp.k)) or (d and d.modes and d.modes[1]) or "normal"
     local lootList = (boss.lootByMode and boss.lootByMode[mode]) or boss.loot or {}
     local filterOn = DJ.LootFilter and DJ.LootFilter:Settings().enabled
-    local shown, totalMatching = 0, 0
-    local previewLines = {}
+    local wishedLines, normalLines = {}, {}
+    local totalMatching = 0
     for _, item in ipairs(lootList) do
-        local keep = true
-        if filterOn and DJ.LootFilter and DJ.LootFilter.Matches then
+        local isWished = (item.itemID and DJ.Wishlist and DJ.Wishlist:Has(item.itemID)) or false
+        local keep = isWished or true
+        if not isWished and filterOn and DJ.LootFilter and DJ.LootFilter.Matches then
             keep = DJ.LootFilter:Matches(item.itemID, item)
         end
         if keep then
             totalMatching = totalMatching + 1
-            if shown < 6 then
-                shown = shown + 1
-                local qHex = QUALITY_HEX[item.quality or 3] or "ffffff"
-                local bisTag = ""
-                if DJ.LootFilter and DJ.LootFilter.BiSBadgeText then
-                    local b = DJ.LootFilter:BiSBadgeText(item.itemID, true)
-                    if b then bisTag = b .. " " end
-                end
-                local iName = DJ:Tr(item.name or ("Item #" .. tostring(item.itemID or 0)))
-                local rate = item.dropRate and (" |cff8c887e(" .. item.dropRate .. ")|r") or ""
-                previewLines[#previewLines + 1] = bisTag .. "|cff" .. qHex .. iName .. "|r" .. rate
+            local qHex = QUALITY_HEX[item.quality or 3] or "ffffff"
+            local wishTag = isWished and "|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:11:11:0:0|t " or ""
+            local bisTag = ""
+            if DJ.LootFilter and DJ.LootFilter.BiSBadgeText then
+                local b = DJ.LootFilter:BiSBadgeText(item.itemID, true)
+                if b then bisTag = b .. " " end
+            end
+            local iName = DJ:ItemName(item.itemID, item.name)
+            local rate = item.dropRate and (" |cff8c887e(" .. item.dropRate .. ")|r") or ""
+            local line = wishTag .. bisTag .. "|cff" .. qHex .. iName .. "|r" .. rate
+            if isWished then
+                wishedLines[#wishedLines + 1] = line
+            elseif #normalLines < 6 then
+                normalLines[#normalLines + 1] = line
             end
         end
     end
+    local previewLines = {}
+    for _, ln in ipairs(wishedLines) do
+        if #previewLines < 6 then previewLines[#previewLines + 1] = ln end
+    end
+    for _, ln in ipairs(normalLines) do
+        if #previewLines < 6 then previewLines[#previewLines + 1] = ln end
+    end
+    local shown = #previewLines
     if #previewLines > 0 then
         GameTooltip:AddLine(" ")
         for _, line in ipairs(previewLines) do
@@ -288,6 +300,11 @@ local function CreateQuestPin(canvas)
     f.itemIcon:SetPoint("TOPLEFT", 2, -2)
     f.itemIcon:SetPoint("BOTTOMRIGHT", -2, 2)
     f.itemIcon:Hide()
+
+    f.questIcon = f:CreateTexture(nil, "OVERLAY")
+    f.questIcon:SetSize(22, 22)
+    f.questIcon:SetPoint("CENTER")
+    f.questIcon:Hide()
 
     f.glyph = f:CreateFontString(nil, "OVERLAY")
     f.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), 13, "OUTLINE")
@@ -491,35 +508,64 @@ function DM:Refresh()
             pin:SetFrameStrata(strata)
             pin:SetFrameLevel(baseLevel + 40 + idx)
 
+            local styleKey = DJ.MapPins and DJ.MapPins.StyleKey and DJ.MapPins:StyleKey() or "purple_icon"
             if grp.topKind == "E_DONE" then
                 pin:SetSize(22, 22)
-                pin.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
-                pin.fill:SetVertexColor(GREEN[1], GREEN[2], GREEN[3], 1)
                 pin.itemIcon:Hide()
-                pin.glyph:Show()
-                pin.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), 13, "OUTLINE")
-                pin.glyph:SetText("?")
-                pin.glyph:SetTextColor(1, 1, 1)
+                pin.glyph:Hide()
+                if styleKey == "square" then
+                    pin.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
+                    pin.fill:SetVertexColor(GREEN[1], GREEN[2], GREEN[3], 1)
+                    pin.border:Show()
+                    pin.fill:Show()
+                    pin.questIcon:SetSize(18, 18)
+                else
+                    pin.border:Hide()
+                    pin.fill:Hide()
+                    pin.questIcon:SetSize(22, 22)
+                end
+                local qTex = (DJ.MapPins and DJ.MapPins.QuestIconTexture)
+                    and DJ.MapPins:QuestIconTexture(styleKey == "round" and "purple_icon" or styleKey, true)
+                    or "Interface\\AddOns\\DungeonJourney\\Media\\QuestPinTurnInPurple"
+                pin.questIcon:SetTexture(qTex)
+                pin.questIcon:Show()
             elseif grp.topKind == "S" then
                 pin:SetSize(22, 22)
-                pin.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
-                pin.fill:SetVertexColor(PURPLE[1], PURPLE[2], PURPLE[3], 1)
                 pin.itemIcon:Hide()
-                pin.glyph:Show()
-                pin.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), 13, "OUTLINE")
-                pin.glyph:SetText("!")
-                pin.glyph:SetTextColor(1, 0.85, 0.12)
+                pin.glyph:Hide()
+                if styleKey == "square" then
+                    pin.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
+                    pin.fill:SetVertexColor(PURPLE[1], PURPLE[2], PURPLE[3], 1)
+                    pin.border:Show()
+                    pin.fill:Show()
+                    pin.questIcon:SetSize(18, 18)
+                else
+                    pin.border:Hide()
+                    pin.fill:Hide()
+                    pin.questIcon:SetSize(22, 22)
+                end
+                local qTex = (DJ.MapPins and DJ.MapPins.QuestIconTexture)
+                    and DJ.MapPins:QuestIconTexture(styleKey == "round" and "purple_icon" or styleKey, false)
+                    or "Interface\\AddOns\\DungeonJourney\\Media\\QuestPinAvailPurple"
+                pin.questIcon:SetTexture(qTex)
+                pin.questIcon:Show()
             elseif grp.topKind == "I" then
                 pin:SetSize(20, 20)
                 pin.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
                 pin.fill:SetVertexColor(AMBER[1], AMBER[2], AMBER[3], 1)
+                pin.border:Show()
+                pin.fill:Show()
                 pin.glyph:Hide()
+                pin.questIcon:Hide()
                 pin.itemIcon:Show()
             elseif grp.topKind == "O" then
                 pin:SetSize(19, 19)
                 pin.border:SetVertexColor(GOLD[1], GOLD[2], GOLD[3], 1)
                 pin.fill:SetVertexColor(TEAL[1], TEAL[2], TEAL[3], 1)
+                pin.border:Show()
+                pin.fill:Show()
                 pin.itemIcon:Hide()
+                pin.questIcon:Hide()
                 pin.glyph:Show()
                 pin.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), 17, "OUTLINE")
                 pin.glyph:SetText("•")
@@ -528,7 +574,10 @@ function DM:Refresh()
                 pin:SetSize(18, 18)
                 pin.border:SetVertexColor(SILVER[1], SILVER[2], SILVER[3], 1)
                 pin.fill:SetVertexColor(0.24, 0.24, 0.28, 0.95)
+                pin.border:Show()
+                pin.fill:Show()
                 pin.itemIcon:Hide()
+                pin.questIcon:Hide()
                 pin.glyph:Show()
                 pin.glyph:SetFont(DJ:Font("Fonts\\FRIZQT__.TTF"), 13, "OUTLINE")
                 pin.glyph:SetText("?")
@@ -678,27 +727,39 @@ function DM:PopulateLegendTooltip(owner, dungeonKey, bossIdx, titleText, quests)
         local mode = (DJ.UI and DJ.UI.ActiveLootMode and DJ.UI:ActiveLootMode(dungeonKey)) or (d and d.modes and d.modes[1]) or "normal"
         local lootList = (boss.lootByMode and boss.lootByMode[mode]) or boss.loot or {}
         local filterOn = DJ.LootFilter and DJ.LootFilter:Settings().enabled
-        local shown, totalMatching = 0, 0
-        local previewLines = {}
+        local wishedLines, normalLines = {}, {}
+        local totalMatching = 0
         for _, item in ipairs(lootList) do
-            local keep = true
-            if filterOn and DJ.LootFilter and DJ.LootFilter.Matches then
+            local isWished = (item.itemID and DJ.Wishlist and DJ.Wishlist:Has(item.itemID)) or false
+            local keep = isWished or true
+            if not isWished and filterOn and DJ.LootFilter and DJ.LootFilter.Matches then
                 keep = DJ.LootFilter:Matches(item.itemID, item)
             end
             if keep then
                 totalMatching = totalMatching + 1
-                if shown < 5 then
-                    shown = shown + 1
-                    local qHex = QUALITY_HEX[item.quality or 3] or "ffffff"
-                    local bisTag = ""
-                    if DJ.LootFilter and DJ.LootFilter.BiSBadgeText then
-                        local b = DJ.LootFilter:BiSBadgeText(item.itemID, true)
-                        if b then bisTag = b .. " " end
-                    end
-                    previewLines[#previewLines + 1] = bisTag .. "|cff" .. qHex .. DJ:Tr(item.name or ("Item #" .. tostring(item.itemID or 0))) .. "|r"
+                local qHex = QUALITY_HEX[item.quality or 3] or "ffffff"
+                local wishTag = isWished and "|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:11:11:0:0|t " or ""
+                local bisTag = ""
+                if DJ.LootFilter and DJ.LootFilter.BiSBadgeText then
+                    local b = DJ.LootFilter:BiSBadgeText(item.itemID, true)
+                    if b then bisTag = b .. " " end
+                end
+                local line = wishTag .. bisTag .. "|cff" .. qHex .. DJ:ItemName(item.itemID, item.name) .. "|r"
+                if isWished then
+                    wishedLines[#wishedLines + 1] = line
+                elseif #normalLines < 5 then
+                    normalLines[#normalLines + 1] = line
                 end
             end
         end
+        local previewLines = {}
+        for _, ln in ipairs(wishedLines) do
+            if #previewLines < 5 then previewLines[#previewLines + 1] = ln end
+        end
+        for _, ln in ipairs(normalLines) do
+            if #previewLines < 5 then previewLines[#previewLines + 1] = ln end
+        end
+        local shown = #previewLines
         if #previewLines > 0 then
             GameTooltip:AddLine(" ")
             for _, line in ipairs(previewLines) do GameTooltip:AddLine(line, 1, 1, 1) end

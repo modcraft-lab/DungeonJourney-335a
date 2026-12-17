@@ -5,15 +5,18 @@ local A = DJ.Attunements
 local Compat = DJ.Compat
 local function Tr(text) return DJ:Tr(text) end
 
-UI.TabPages = {Quests = true, DungeonAttunements = true, RaidAttunements = true, LootSearch = true, Catalog = true}
+UI.TabPages = {Quests = true, DungeonAttunements = true, RaidAttunements = true, LootSearch = true, Catalog = true, Wishlist = true}
 local tabs = {
-    {label = "Dungeons",         page = "Overview",           width = 106, also = {Overview = true, Preparation = true, Dungeons = true}},
-    {label = "All Quests",       page = "Quests",             width = 106},
-    {label = "Dungeon Keys",     page = "DungeonAttunements", width = 106},
-    {label = "Raid Attunements", page = "RaidAttunements",    width = 136},
-    {label = "Loot Search",      page = "LootSearch",         width = 116},
-    {label = "Catalog",          page = "Catalog",            width = 106},
+    {label = "Dungeons",         page = "Overview",           width = 96,  also = {Overview = true, Preparation = true, Dungeons = true}},
+    {label = "All Quests",       page = "Quests",             width = 92},
+    {label = "Dungeon Keys",     page = "DungeonAttunements", width = 98},
+    {label = "Raid Attunements", page = "RaidAttunements",    width = 130},
+    {label = "Loot Search",      page = "LootSearch",         width = 104},
+    {label = "Catalog",          page = "Catalog",            width = 76},
+    {label = "Wishlist",         page = "Wishlist",           width = 118, isWishlist = true},
 }
+
+local STAR_TAB_ICON = "|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:12:12:0:0|t "
 
 function UI:CreateTabs(f)
     if self.tabButtons then return end
@@ -22,11 +25,11 @@ function UI:CreateTabs(f)
     for i, tab in ipairs(tabs) do
         local b = self:JournalButton(f, tab.width, 24)
         b:SetPoint("TOPLEFT", x, -48)
-        b:SetText(L[tab.label])
+        b:SetText(tab.isWishlist and (STAR_TAB_ICON .. L[tab.label]) or L[tab.label])
         local targetPage = tab.page
         b:SetScript("OnClick", function() UI:Show(targetPage) end)
         self.tabButtons[i] = b
-        x = x + tab.width + 6
+        x = x + tab.width + 5
     end
     local lfBtn = self:JournalButton(f, 236, 24)
     lfBtn:SetPoint("TOPRIGHT", -18, -48)
@@ -37,13 +40,19 @@ end
 function UI:UpdateTabs()
     if not self.tabButtons then return end
     local x = 18
+    local wlCount = DJ.Wishlist and DJ.Wishlist:Count() or 0
     for i, tab in ipairs(tabs) do
         local b = self.tabButtons[i]
-        b:SetText(L[tab.label])
+        if tab.isWishlist then
+            local suffix = (wlCount > 0) and (" (" .. wlCount .. ")") or ""
+            b:SetText(STAR_TAB_ICON .. L[tab.label] .. suffix)
+        else
+            b:SetText(L[tab.label])
+        end
         b:Show()
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", x, -48)
-        x = x + tab.width + 6
+        x = x + tab.width + 5
         local on = (self.active == tab.page) or (tab.also and tab.also[self.active]) or false
         if on then b:LockHighlight() else b:UnlockHighlight() end
     end
@@ -244,6 +253,7 @@ function UI:RefreshAttunementRail(category)
             slot:Hide()
         else
             slot.dungeonKey = nil
+            if slot.favPip then slot.favPip:Hide() end
             local style = styleFor(def)
             local shown = false
             local keyItem = A:KeyItem(def)

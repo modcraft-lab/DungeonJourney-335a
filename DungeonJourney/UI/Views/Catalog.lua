@@ -287,6 +287,17 @@ local function createSidebarRow(parent, page)
     return b
 end
 
+local function onCatalogWishClick(self)
+    local r = self._djRowData
+    if not r or not r.itemID or not DJ.Wishlist then return end
+    DJ.Wishlist:Toggle(r.itemID, {
+        isCatalog = true,
+        catKey = r.catKey,
+        entryId = r.entryId,
+        pageIdx = r.pageIdx,
+    })
+end
+
 -- Create a lightweight flat-texture item/header row button (zero SetBackdrop!)
 local function createItemRow(parent)
     local b = CreateFrame("Button", nil, parent)
@@ -330,6 +341,11 @@ local function createItemRow(parent)
     b.hdrText:SetPoint("RIGHT", -10, 0)
     b.hdrText:SetJustifyH("LEFT")
     b.hdrText:SetTextColor(1.0, 0.85, 0.36)
+
+    b.wishBtn = UI:CreateWishStarButton(b, 22)
+    b.wishBtn:SetPoint("RIGHT", -8, 0)
+    b.wishBtn:SetScript("OnClick", onCatalogWishClick)
+    b.wishBtn:Hide()
 
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     return b
@@ -386,7 +402,9 @@ updateSidebarVirtual = function(page, force)
 
             row.icon:SetTexture("Interface\\Icons\\" .. (e.ic or "INV_Misc_Book_07"))
             local titleTxt = DJ:CatalogText(e.n)
-            row.title:SetText(titleTxt)
+            local wlEntryCnt = (DJ.Wishlist and ui.catKey) and DJ.Wishlist:GetCatalogEntryCount(ui.catKey, e.id) or 0
+            local wlSuffix = (wlEntryCnt > 0) and (" |TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:11:11:0:0|t|cffffd85c" .. wlEntryCnt .. "|r") or ""
+            row.title:SetText(titleTxt .. wlSuffix)
             if isSel then
                 row.title:SetTextColor(1.0, 0.88, 0.42)
             elseif isMyClass then
@@ -462,6 +480,7 @@ local function updateCatalogItemsVirtual(page, force)
                 row.hdrIcon:Show()
                 row.hdrText:SetText(DJ:CatalogText(r.text))
                 row.hdrText:Show()
+                if row.wishBtn then row.wishBtn:Hide() end
                 Compat.ClearBindButton(row)
             elseif r.kind == "S" then
                 row.hdrIcon:Hide()
@@ -472,6 +491,7 @@ local function updateCatalogItemsVirtual(page, force)
                 row.subText:Show()
                 row.nameText:SetWidth(rowW - 58)
                 row.subText:SetWidth(rowW - 58)
+                if row.wishBtn then row.wishBtn:Hide() end
 
                 row.fill:SetVertexColor(0.075, 0.082, 0.098, 0.94)
                 row.edge:SetVertexColor(0.30, 0.48, 0.62, 0.90)
@@ -490,17 +510,30 @@ local function updateCatalogItemsVirtual(page, force)
                 row.icon:Show()
                 row.nameText:Show()
                 row.subText:Show()
-                row.nameText:SetWidth(rowW - 58)
-                row.subText:SetWidth(rowW - 58)
+                row.nameText:SetWidth(rowW - 86)
+                row.subText:SetWidth(rowW - 86)
 
-                if r.dimmed then row:SetAlpha(0.38) end
+                local isWished = (r.itemID and DJ.Wishlist and DJ.Wishlist:Has(r.itemID)) or false
+                if r.dimmed and not isWished then row:SetAlpha(0.38) end
 
                 if r.isBiS then
                     row.fill:SetVertexColor(0.16, 0.12, 0.05, 0.96)
                     row.edge:SetVertexColor(0.95, 0.76, 0.22, 0.95)
+                elseif isWished then
+                    row.fill:SetVertexColor(0.13, 0.11, 0.055, 0.96)
+                    row.edge:SetVertexColor(0.84, 0.68, 0.24, 0.95)
                 else
                     row.fill:SetVertexColor(0.085, 0.070, 0.052, 0.94)
                     row.edge:SetVertexColor(0.32, 0.25, 0.14, 0.88)
+                end
+
+                if row.wishBtn then
+                    row.wishBtn:SetFrameLevel(row:GetFrameLevel() + 4)
+                    row.wishBtn._djRowData = r
+                    row.wishBtn._djWishItemID = r.itemID
+                    row.wishBtn._djWishIsDungeon = false
+                    UI:PaintWishStar(row.wishBtn, isWished)
+                    row.wishBtn:Show()
                 end
 
                 local qb = QUALITY_BORDER[r.quality] or QUALITY_BORDER[3]
@@ -1196,6 +1229,9 @@ function UI:RenderCatalog(page)
                         req = info and info.effReq or 0,
                         isBiS = LF and LF:IsItemBiSForActiveFilter(tag) or false,
                         dimmed = lfActive and not matches,
+                        catKey = catKey,
+                        entryId = selectedEntry.id,
+                        pageIdx = activePIdx,
                         itemObj = itemObj,
                     }
                 end

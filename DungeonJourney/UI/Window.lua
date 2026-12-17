@@ -251,6 +251,9 @@ function UI:Create()
                 elseif UI.active == "Catalog" then
                     UI.catalogQuery = UI.homeQuery or ""
                     UI:Refresh()
+                elseif UI.active == "Wishlist" then
+                    UI.wishlistQuery = UI.homeQuery or ""
+                    UI:Refresh()
                 end
             end)
         end
@@ -475,6 +478,12 @@ function UI:RefreshRail()
         slot.icon = slot:CreateTexture(nil, "ARTWORK")
         slot.icon:SetPoint("TOPLEFT", 2, -2)
         slot.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+        slot.favPip = slot:CreateTexture(nil, "OVERLAY")
+        slot.favPip:SetSize(14, 14)
+        slot.favPip:SetPoint("TOPRIGHT", -3, -3)
+        slot.favPip:SetTexture("Interface\\AddOns\\DungeonJourney\\Media\\FavouriteStar")
+        slot.favPip:SetVertexColor(1.0, 0.85, 0.20, 1.0)
+        slot.favPip:Hide()
         slot:SetSize(RAIL_SLOT, RAIL_SLOT)
         slot:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
         slot:EnableMouseWheel(true)
@@ -521,9 +530,22 @@ function UI:RefreshRail()
             end
             local current = (key == self.selectedDungeon)
             slot.bg:SetVertexColor(current and GOLD[1] or 0.34, current and GOLD[2] or 0.28, current and GOLD[3] or 0.18, 1)
+            if not slot.favPip then
+                slot.favPip = slot:CreateTexture(nil, "OVERLAY")
+                slot.favPip:SetSize(14, 14)
+                slot.favPip:SetPoint("TOPRIGHT", -3, -3)
+                slot.favPip:SetTexture("Interface\\AddOns\\DungeonJourney\\Media\\FavouriteStar")
+                slot.favPip:SetVertexColor(1.0, 0.85, 0.20, 1.0)
+            end
+            Compat.SetShown(slot.favPip, self:IsFavourite(key))
             local clickKey = key
             slot:SetScript("OnClick", function() UI:Prepare(clickKey) end)
-            self:Tooltip(slot, DJ:Tr(d.name), UI:FormatLevelLine(d))
+            local wlCnt = DJ.Wishlist and DJ.Wishlist:GetDungeonCount(key) or 0
+            local railTip = UI:FormatLevelLine(d)
+            if wlCnt > 0 then
+                railTip = railTip .. "\n|cffffd100" .. DJ:F("Wishlist items: {1}", wlCnt) .. "|r"
+            end
+            self:Tooltip(slot, DJ:Tr(d.name), railTip)
         end
     end
     self:CullRail()
