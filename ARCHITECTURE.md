@@ -76,7 +76,7 @@ Warmane disconnects clients that send rapid uncached `GameTooltip:SetHyperlink("
 | :--- | :--- | :--- |
 | 1. Localization | `Locales\Locale.lua`, `ruRU.lua`, `ruRU_World.lua`, `ruRU_Quests.lua`, `ruRU_Items.lua`, `ruRU_Catalog.lua` | String tables, `DJ.L`, `DJ:F`, `DJ:Tr`, `DJ:Lower`, quest/item/spell/catalog lookups, live language switch |
 | 2. Core & Compat | `API\Compat335.lua`, `Core.lua`, `Features.lua`, `API\Client.lua`, `ClientDebug.lua`, `Player.lua`, `Quest.lua`, `Encounter.lua` | Timers, offline tooltips, query throttle, SavedVariables init, slash commands, events |
-| 3. Data | `Data\DataCore335.lua`, `Instances335.lua`, `ArtOverrides335.lua`, `Quests*335.lua`, `Loot*335.lua`, `DungeonMaps335.lua`, `Locales\ruRU_Maps.lua`, `Catalog*335.lua`, `ItemMeta335.lua`, `ItemTooltips335.lua`, `Locales\*_ItemTips.lua`, `Data\Finalize335.lua`, `Attunements335.lua` | 81 instances, 572 bosses, 9,282 drops, 1,240 quests, 74 WMA tables + 104 map legends, catalog items/spells, item metadata & tooltips, 26 keys/attunements |
+| 3. Data | `Data\DataCore335.lua`, `Instances335.lua`, `ArtOverrides335.lua`, `Quests*335.lua`, `Loot*335.lua`, `DungeonMaps335.lua`, `Locales\ruRU_Maps.lua`, `Catalog*335.lua`, `ItemMeta335.lua`, `ItemTooltips335.lua`, `Locales\*_ItemTips.lua`, `Data\Finalize335.lua`, `Attunements335.lua` | 81 instances, 572 bosses, 9,282 drops, 1,148 quests, 74 WMA tables + 104 map legends, catalog items/spells, item metadata & tooltips, 26 keys/attunements |
 | 4. Logic & Map Pins | `API\Legacy.lua`, `BossArt.lua`, `ZoneMap.lua`, `QuestLocationRecorder.lua`, `MapPins.lua`, `DungeonMapPins.lua`, `Lib\RaemasFooter.lua`, `API\LootFilter.lua`, `API\Wishlist.lua`, `ClassFilter.lua`, `QuestTracker.lua`, `JourneyEngine.lua`, `Completion.lua`, `Attunement.lua`, `Demo.lua`, `Discovery.lua`, `MinimapButton.lua` | World & dungeon map pins, 32-spec filter & BiS variants, character wishlist & auto-favourites, quest chain evaluation, clear tracking, minimap button |
 | 5. UI | `UI\Widgets.lua`, `LootFilterWindow.lua`, `BossPortrait.lua`, `Settings.lua`, `Window.lua`, `UI\Views\Overview.lua`, `Preparation.lua`, `Dungeons.lua`, `Quests.lua`, `Attunements.lua`, `LootSearch.lua`, `Catalog.lua`, `Wishlist.lua` | Main window, map viewer, filter window, settings panel, and 7 views |
 
@@ -115,7 +115,7 @@ Initialize any new field with a fallback in `Core.lua:Initialize()` or `LF:Setti
 - File split:
   - `Locales/ruRU.lua` — UI strings, tooltips, settings, slash output.
   - `Locales/ruRU_World.lua` — zones, instances, bosses, NPCs, quest-starting items.
-  - `Locales/ruRU_Quests.lua` — `Q[questID] = {title, objective}` for all 1,240 quests (no raw `$B`/`$N`/`$g`/`|3-` tokens or `U+00A0`).
+  - `Locales/ruRU_Quests.lua` — `Q[questID] = {title, objective}` for all 1,148 quests (no raw `$B`/`$N`/`$g`/`|3-` tokens or `U+00A0`).
   - `Locales/ruRU_Maps.lua` — interior mob/object strings (`DJ.locales.ruRU.strings`) and `DJ.Data.atlasLegendsRu`.
   - `Locales/ruRU_Items.lua`, `ruRU_Catalog.lua`, `ruRU_ItemTips.lua`, `enUS_ItemTips.lua` — item names (use `DJ:ItemName(id, fallback)`, not `DJ:Tr(item.name)`), catalog labels, and `Spell.dbc` / enchant lines.
 

@@ -26,7 +26,7 @@ function UI:RenderQuests(page)
         {text = (self.questDungeon and Tr(DJ.Data:GetDungeon(self.questDungeon).name) or L["All dungeons"]), width = 220, click = function()
             local nextKey = nil
             local found = (UI.questDungeon == nil)
-            for _, key in ipairs(DJ.Data:GetDungeonOrder()) do
+            for _, key in ipairs(self.GetSortedDungeonOrder and self:GetSortedDungeonOrder() or DJ.Data:GetDungeonOrder()) do
                 if self:IsDungeonVisible(key) then
                     if found then nextKey = key; break end
                     if key == UI.questDungeon then found = true end

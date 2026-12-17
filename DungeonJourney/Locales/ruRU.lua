@@ -714,4 +714,10 @@ DJ:AddStrings("ruRU", {
     ["Purple ! / ? (No Background)"] = "Фиолетовый ! / ? (без фона)",
     ["Blue ! / ? (No Background)"] = "Синий ! / ? (без фона)",
     ["Gold ! / ? (No Background)"] = "Золотой ! / ? (без фона)",
+
+    -- Сортировка списка инстов
+    ["Lvl"] = "Ур.",
+    ["Sort by Level"] = "Сортировка по уровню",
+    ["Ascending: lowest level and entry instances first. Click to sort highest first."] = "По возрастанию: сначала начальные подземелья. Нажмите, чтобы показать сначала высокоуровневые.",
+    ["Descending: highest level and endgame instances first. Click to sort lowest first."] = "По убыванию: сначала высокоуровневые инсты и рейды. Нажмите, чтобы показать сначала начальные.",
 })

@@ -577,16 +577,17 @@ local function ensureCatalogLayout(page)
     local tb = CreateFrame("Frame", nil, page.frame)
     tb:SetPoint("TOPLEFT", 0, 0)
     tb:SetPoint("TOPRIGHT", 0, 0)
-    tb:SetHeight(64)
+    tb:SetHeight(66)
+    UI:StyleFilterToolbar(tb)
     ui.tb = tb
 
     -- Row 1: 6 Category pills + Query Server toggle on far right
     ui.catBtns = {}
-    local cx = 4
+    local cx = 8
     for i, cat in ipairs((DJ.Catalog and DJ.Catalog.categories) or {}) do
         local w = CAT_WIDTHS[cat.key] or 120
-        local b = UI:JournalButton(tb, w, 24)
-        b:SetPoint("TOPLEFT", cx, -2)
+        local b = UI:FilterPill(tb, w, 22)
+        b:SetPoint("TOPLEFT", cx, -6)
         b.catKey = cat.key
         b.catName = cat.n
         local key = cat.key
@@ -604,19 +605,19 @@ local function ensureCatalogLayout(page)
             updateCatalogItemsVirtual(page, true)
         end)
         ui.catBtns[i] = b
-        cx = cx + w + 5
+        cx = cx + w + 3
     end
 
-    ui.queryBtn = UI:JournalButton(tb, 148, 24)
-    ui.queryBtn:SetPoint("TOPRIGHT", -4, -2)
+    ui.queryBtn = UI:FilterPill(tb, 148, 22)
+    ui.queryBtn:SetPoint("TOPRIGHT", -8, -6)
     ui.queryBtn:SetScript("OnClick", function() Compat.ToggleAutoQueryServer() end)
 
     -- Row 2: Expansion filter pills + Search box + Clear + My Class toggle
     ui.expBtns = {}
-    local ex = 4
+    local ex = 8
     for i, ch in ipairs(EXP_BTNS) do
-        local b = UI:JournalButton(tb, ch.width, 22)
-        b:SetPoint("TOPLEFT", ex, -34)
+        local b = UI:FilterPill(tb, ch.width, 21)
+        b:SetPoint("TOPLEFT", ex, -36)
         b.choice = ch
         local val = ch.key
         b:SetScript("OnClick", function()
@@ -624,12 +625,12 @@ local function ensureCatalogLayout(page)
             UI:Refresh()
         end)
         ui.expBtns[i] = b
-        ex = ex + ch.width + 4
+        ex = ex + ch.width + 2
     end
 
     local searchWrap = CreateFrame("Frame", nil, tb)
     searchWrap:SetSize(372, 22)
-    searchWrap:SetPoint("TOPLEFT", ex + 8, -34)
+    searchWrap:SetPoint("TOPLEFT", ex + 8, -36)
     searchWrap:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8X8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -676,7 +677,7 @@ local function ensureCatalogLayout(page)
     eb:SetScript("OnEscapePressed", function(edit) edit:ClearFocus() end)
     ui.searchBox = eb
 
-    ui.clearBtn = UI:JournalButton(tb, 66, 22)
+    ui.clearBtn = UI:FilterPill(tb, 66, 21)
     ui.clearBtn:SetPoint("LEFT", searchWrap, "RIGHT", 5, 0)
     ui.clearBtn:SetScript("OnClick", function()
         UI.catalogQuery = ""
@@ -685,14 +686,14 @@ local function ensureCatalogLayout(page)
         UI:Refresh()
     end)
 
-    ui.filterBtn = UI:JournalButton(tb, 148, 22)
-    ui.filterBtn:SetPoint("TOPRIGHT", -4, -34)
+    ui.filterBtn = UI:FilterPill(tb, 148, 21)
+    ui.filterBtn:SetPoint("TOPRIGHT", -8, -36)
     ui.filterBtn:SetScript("OnClick", function() UI:ToggleLootFilter() end)
 
     -- Row 3: Compact Class Icon Strip (shown only in Sets & Emblems and PvP)
     local classBar = CreateFrame("Frame", nil, tb)
-    classBar:SetPoint("TOPLEFT", 4, -61)
-    classBar:SetPoint("TOPRIGHT", -4, -61)
+    classBar:SetPoint("TOPLEFT", 8, -62)
+    classBar:SetPoint("TOPRIGHT", -8, -62)
     classBar:SetHeight(26)
     classBar:Hide()
     ui.classBar = classBar
@@ -701,11 +702,11 @@ local function ensureCatalogLayout(page)
     ui.classBarLabel:SetPoint("LEFT", 2, 0)
     ui.classBarLabel:SetTextColor(0.92, 0.82, 0.50)
 
-    ui.classAutoBtn = UI:JournalButton(classBar, 60, 22)
+    ui.classAutoBtn = UI:FilterPill(classBar, 60, 21)
     ui.classAutoBtn:SetPoint("LEFT", 50, 0)
     ui.classAutoBtn:SetScript("OnClick", function() switchCatalogClass(page, "AUTO") end)
 
-    ui.classAllBtn = UI:JournalButton(classBar, 48, 22)
+    ui.classAllBtn = UI:FilterPill(classBar, 48, 21)
     ui.classAllBtn:SetPoint("LEFT", 114, 0)
     ui.classAllBtn:SetScript("OnClick", function() switchCatalogClass(page, "ALL") end)
 
@@ -966,8 +967,8 @@ function UI:RenderCatalog(page)
     local hasClassEntries = (catKey == "pvp" or catKey == "sets")
     local classSetting = getCatalogClassSetting()
     local activeCls = hasClassEntries and resolveCatalogClass(classSetting, lfDb) or nil
-    local topOffset = hasClassEntries and -92 or -68
-    ui.tb:SetHeight(hasClassEntries and 88 or 64)
+    local topOffset = hasClassEntries and -96 or -70
+    ui.tb:SetHeight(hasClassEntries and 92 or 66)
     Compat.SetShown(ui.classBar, hasClassEntries)
     if ui._lastTopOffset ~= topOffset then
         ui._lastTopOffset = topOffset
