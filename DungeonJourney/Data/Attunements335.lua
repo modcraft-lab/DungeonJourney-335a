@@ -72,8 +72,8 @@ add({
     paths = {
         Both = {
             nodes = {
-            N(3801,"Dark Iron Legacy",nil,{start="Franclorn Forgewright",startZone="Blackrock Depths",finish="Franclorn Forgewright",finishZone="Blackrock Depths",objective="Speak with Franclorn Forgewright at Forgewright's Tomb in Blackrock Mountain if you are interested in obtaining a key to the city major.",minLevel=48}),
-            N(3802,"Dark Iron Legacy",NEXT(3801),{start="Franclorn Forgewright",startZone="Blackrock Depths",finish="Monument of Franclorn Forgewright",finishZone="Blackrock Depths",objective="Slay Fineous Darkvire and recover the great hammer, Ironfel. Take Ironfel to the Shrine of Thaurissan and place it on the statue of Franclorn Forgewright.",minLevel=48})
+            N(3801,"Dark Iron Legacy",nil,{start="Franclorn Forgewright",startZone="Burning Steppes",finish="Franclorn Forgewright",finishZone="Burning Steppes",objective="Speak with Franclorn Forgewright at Forgewright's Tomb in Blackrock Mountain if you are interested in obtaining a key to the city major.",minLevel=48}),
+            N(3802,"Dark Iron Legacy",NEXT(3801),{start="Franclorn Forgewright",startZone="Burning Steppes",finish="Monument of Franclorn Forgewright",finishZone="Blackrock Depths",objective="Slay Fineous Darkvire and recover the great hammer, Ironfel. Take Ironfel to the Shrine of Thaurissan and place it on the statue of Franclorn Forgewright.",minLevel=48})
             },
             completion = {type = "QUEST", ids = {3802}},
         }
@@ -203,12 +203,18 @@ add({
     minLevel = 55,
     note = "Unlocks the shortcut teleport via Lothos Riftwalker at the bottom of Blackrock Mountain.",
     paths = {
-        Both = {
+        Alliance = {
             nodes = {
-            N(7848,"Attunement to the Core",nil,{start="Lothos Riftwaker",startZone="Molten Core",finish="Lothos Riftwaker",finishZone="Molten Core",objective="Venture to the Molten Core entry portal in Blackrock Depths and recover a Core Fragment. Return to Lothos Riftwaker in Blackrock Mountain when you have recovered the Core Fragment.",minLevel=55})
+            N(7848,"Attunement to the Core",nil,{start="Lothos Riftwaker",startZone="Searing Gorge",finish="Lothos Riftwaker",finishZone="Searing Gorge",objective="Venture to the Molten Core entry portal in Blackrock Depths and recover a Core Fragment. Return to Lothos Riftwaker in Blackrock Mountain when you have recovered the Core Fragment.",minLevel=55})
             },
             completion = {type = "QUEST", ids = {7848}},
-        }
+        },
+        Horde = {
+            nodes = {
+            N(7487,"Attunement to the Core",nil,{start="Lothos Riftwaker",startZone="Searing Gorge",finish="Lothos Riftwaker",finishZone="Searing Gorge",objective="Venture to the Molten Core entry portal in Blackrock Depths and recover a Core Fragment. Return to Lothos Riftwaker in Blackrock Mountain when you have recovered the Core Fragment.",minLevel=55})
+            },
+            completion = {type = "QUEST", ids = {7487}},
+        },
     }
 })
 

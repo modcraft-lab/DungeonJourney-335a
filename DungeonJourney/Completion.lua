@@ -13,10 +13,19 @@ function C:IsComplete(key)
     return row and row.completed == true or false
 end
 
+-- true when npcID is the final boss of d on any difficulty (finalBossNpcs holds the difficulty_entry_1..3 ids)
+function C:IsFinalBoss(d, npcID)
+    if not d.finalBossNpc then return true end
+    for _, id in ipairs(d.finalBossNpcs or {d.finalBossNpc}) do
+        if id == npcID then return true end
+    end
+    return false
+end
+
 function C:RecordNpcKill(key, npcID, name, stamp)
     if not DJ.Features.bossCompletion or not DJ.progress then return false end
     local d = DJ.Data:GetDungeon(key)
-    if not d or (d.finalBossNpc and d.finalBossNpc ~= npcID) then return false end
+    if not d or not C:IsFinalBoss(d, npcID) then return false end
     stamp = stamp or time()
     local recent = self.recent[key]
     if recent and stamp - recent < 5 then return false end

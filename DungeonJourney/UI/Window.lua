@@ -847,8 +847,8 @@ function UI:RefreshLanguageUI()
         end
     end
     if self.UpdateTabs then self:UpdateTabs() end
-    if self.mapWindow and self.mapWindow:IsShown() and self.selectedDungeon then
-        self:ShowMap(self.selectedDungeon, self._lastMapPage or 1)
+    if self.mapWindow and self.mapWindow:IsShown() and (self._lastMapKey or self.selectedDungeon) then
+        self:ShowMap(self._lastMapKey or self.selectedDungeon, self._lastMapPage or 1)
     end
     if self.frame and self.frame:IsShown() then
         self:Refresh()
@@ -906,6 +906,7 @@ function UI:ShowMap(key, pageIdx)
     end
     pageIdx = math.max(1, math.min(#maps, tonumber(pageIdx) or 1))
     self._lastMapPage = pageIdx
+    self._lastMapKey = key
     if not self.mapWindow then
         local mf = CreateFrame("Frame", "DungeonJourneyMapWindow", UIParent)
         self.mapWindow = mf
@@ -1060,12 +1061,13 @@ function UI:ShowMap(key, pageIdx)
                     local parts = {}
                     for ti = 1, math.min(3, #aq.targets) do
                         local t = aq.targets[ti]
+                        local tName = t.label or DJ:Tr(t.name)
                         if t.isItem then
-                            parts[#parts + 1] = "|cffffc850[" .. DJ.L["Item"] .. "]|r " .. DJ:Tr(t.name)
+                            parts[#parts + 1] = "|cffffc850[" .. DJ.L["Item"] .. "]|r " .. tName
                         elseif t.isTurnIn then
-                            parts[#parts + 1] = "|cff58f078[?]|r " .. DJ:Tr(t.name)
+                            parts[#parts + 1] = "|cff58f078[?]|r " .. tName
                         else
-                            parts[#parts + 1] = DJ:Tr(t.name)
+                            parts[#parts + 1] = tName
                         end
                     end
                     label = label .. "\n   |cffb0aa9c" .. table.concat(parts, ", ") .. "|r"

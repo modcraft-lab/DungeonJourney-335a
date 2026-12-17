@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.4.1"
+DJ.version = "3.4.2"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -120,6 +120,19 @@ function DJ:Refresh()
     else
         self.Tracker.dirty = true
     end
+end
+
+-- Re-render the standalone Map Viewer legend (Active Quests + live objective counters) after quest-log changes.
+function DJ:ScheduleMapRefresh(delay)
+    if self.mapRefreshScheduled then return end
+    self.mapRefreshScheduled = true
+    self.Timer.After(delay or 0.25, function()
+        self.mapRefreshScheduled = false
+        local ui = self.UI
+        if ui and ui.mapWindow and ui.mapWindow:IsShown() and ui._lastMapKey and ui.ShowMap then
+            ui:ShowMap(ui._lastMapKey, ui._lastMapPage or 1)
+        end
+    end)
 end
 
 function DJ:ScheduleRefresh(delay)
@@ -327,6 +340,9 @@ DJ.frame:SetScript("OnEvent", function(_, event, ...)
         DJ.Tracker.dirty = true
         if DJ.UI and DJ.UI.frame and DJ.UI.frame:IsShown() then
             DJ:ScheduleRefresh(0.15)
+        end
+        if DJ.UI and DJ.UI.mapWindow and DJ.UI.mapWindow:IsShown() then
+            DJ:ScheduleMapRefresh(0.25)
         end
         return
     end

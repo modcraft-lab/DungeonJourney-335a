@@ -95,9 +95,10 @@ function D:Finalize335()
             for _, qid in ipairs(d.targets or {}) do visit(qid) end
             for _, qid in ipairs(d.during or {}) do visit(qid) end
             d.questDataAvailable = (#(d.targets or {}) + #(d.during or {})) > 0
-            if d.finalBossNpc then
-                self.bossToDungeon[d.finalBossNpc] = self.bossToDungeon[d.finalBossNpc] or {}
-                table.insert(self.bossToDungeon[d.finalBossNpc], key)
+            -- Every difficulty entry of the final boss (Heroic / 10H / 25N / 25H report their own creature entry in UNIT_DIED)
+            for _, npcID in ipairs(d.finalBossNpcs or {d.finalBossNpc}) do
+                self.bossToDungeon[npcID] = self.bossToDungeon[npcID] or {}
+                table.insert(self.bossToDungeon[npcID], key)
             end
             ds.content[key] = d
             ds.order[#ds.order + 1] = key

@@ -122,20 +122,24 @@ function L:IsCleared(key)
         if ok and completed == true then return true, "achievement" end
     end
 
-    local finalNpc = d.finalBossNpc
-    if finalNpc then
-        local statID = self.statByAsset[finalNpc]
-        local kills = statID and self:StatKills(statID)
-        if kills and kills > 0 then return true, "statistic" end
-
-        local ach = self.achByAsset[finalNpc]
-        if ach then
-            local ok, _, _, done = pcall(GetAchievementCriteriaInfo, ach.achID, ach.critIndex)
-            if ok and done == true then return true, "achievement_criteria" end
-            local okA, _, _, _, fullDone = pcall(GetAchievementInfo, ach.achID)
-            if okA and fullDone == true and ach.numCriteria <= 4 then return true, "achievement" end
-            return false, "achievement"
+    if d.finalBossNpc then
+        -- Heroic / 10H / 25N / 25H statistics and criteria reference the difficulty entry of the boss
+        local kills, anyAch
+        for _, npcID in ipairs(d.finalBossNpcs or {d.finalBossNpc}) do
+            local statID = self.statByAsset[npcID]
+            local k = statID and self:StatKills(statID)
+            if k and k > 0 then return true, "statistic" end
+            if k ~= nil then kills = k end
+            local ach = self.achByAsset[npcID]
+            if ach then
+                anyAch = true
+                local ok, _, _, done = pcall(GetAchievementCriteriaInfo, ach.achID, ach.critIndex)
+                if ok and done == true then return true, "achievement_criteria" end
+                local okA, _, _, _, fullDone = pcall(GetAchievementInfo, ach.achID)
+                if okA and fullDone == true and ach.numCriteria <= 4 then return true, "achievement" end
+            end
         end
+        if anyAch then return false, "achievement" end
         if kills ~= nil then return false, "statistic" end
     end
     return false, "open"

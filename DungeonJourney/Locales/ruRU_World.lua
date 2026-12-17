@@ -1575,7 +1575,7 @@ DJ:AddStrings("ruRU", {
   ["Hellfire Channeler"]="Чаротворец из цитадели Адского Пламени",
   ["Henry Stern"]="Генри Штерн",
   ["Herald Volazj"]="Глашатай Волаж",
-  ["Herod"]="Герод",
+  ["Herod"]="Ирод",
   ["Hex Lord Malacrass"]="Повелитель проклятий Малакрасс",
   ["High Astromancer Solarian"]="Верховный звездочет Солариан",
   ["High Botanist Freywinn"]="Верховный ботаник Фрейвин",
