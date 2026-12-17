@@ -8,6 +8,18 @@ Notable changes to **DungeonJourney (3.3.5a)**. Follows [Keep a Changelog](https
 
 ---
 
+## [3.4.3] - 2026-12-17
+
+### Fixed
+- **Russian text in the English interface on a Russian game client** (`QuestTracker.lua`, `Locales/Locale.lua`, `API/Quest.lua`, `API/DungeonMapPins.lua`, `API/Compat335.lua`): with DungeonJourney switched to English on a `ruRU` client, quests in the quest log kept their Russian titles (e.g. *Брат на брата* in the Sethekk Halls quest list, boss tooltip and map pins). Titles from the live quest log, cached item names in objective labels, and the client's own item tooltip are now used only when the addon language matches the client; otherwise the bundled English data is shown. Switching back to Russian restores the live Russian titles.
+- **Quest objective matching across languages** (`API/Quest.lua`): leaderboard text is matched against the client-language target name as well, so finished objectives are still hidden and counters shown when the addon and the client use different languages.
+- Boss tooltips on dungeon maps show the objective with its counter (`Darkweaver Syth (0/1)`) instead of a bare `0/1`.
+
+### Added
+- `verify_locale_leaks_342.mjs`: simulates a `ruRU` client with 400 Russian quest log entries, switches the addon to English, renders every tab, dungeon page, quest, attunement node, Map Viewer page, dungeon/zone map pin and tooltip (about 587,000 strings), and fails on any Cyrillic text.
+
+---
+
 ## [3.4.2] - 2026-12-17
 
 ### Added
