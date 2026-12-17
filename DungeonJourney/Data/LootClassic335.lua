@@ -505,7 +505,7 @@ D.companion["scarlet_library"] = {location="Tirisfal Glades", bosses=bosses}
 end)()
 ;(function()
 local bosses = {}
-bosses[#bosses + 1] = {name="Scarlet Monastery",level="42",lootByMode={["normal"]={
+bosses[#bosses + 1] = {name="Herod",npcID=3975,level="40",lootByMode={["normal"]={
   {itemID=7719,name="Raging Berserker's Helm",quality=3,slot="Head, Mail",dropRate="30.62%",armorKey="MAIL"},
   {itemID=7718,name="Herod's Shoulder",quality=3,slot="Shoulder, Mail",dropRate="30.82%",armorKey="MAIL"},
   {itemID=10330,name="Scarlet Leggings",quality=3,slot="Legs, Mail",dropRate="12.75%",armorKey="MAIL"},

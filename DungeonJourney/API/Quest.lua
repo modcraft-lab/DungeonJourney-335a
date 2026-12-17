@@ -21,10 +21,80 @@ function Q:ScanLog()
             local state = (isComplete == 1 and "objective_complete")
                 or (isComplete == -1 and "failed")
                 or "accepted"
-            log[id] = {title = title, index = index, state = state, isDaily = isDaily}
+            log[id] = {title = title, index = index, state = state, isDaily = isDaily, objectives = self:ScanObjectives(index)}
         end
     end
     return log, "3.3.5a GetQuestLogTitle (return #9)"
+end
+
+-- 3.3.5a quest-log leaderboards: GetQuestLogLeaderBoard(boardIndex, questLogIndex) -> text, objType, finished.
+-- objectives[i] = { text, type ("monster"/"item"/"object"/"event"/...), done, progress = "3/4" }
+function Q:ScanObjectives(index)
+    local objectives = {}
+    if not (GetNumQuestLeaderBoards and GetQuestLogLeaderBoard) then return objectives end
+    local n = tonumber(GetNumQuestLeaderBoards(index)) or 0
+    for bIdx = 1, n do
+        local text, objType, finished = GetQuestLogLeaderBoard(bIdx, index)
+        objectives[bIdx] = {
+            text = text,
+            type = objType,
+            done = (finished == 1 or finished == true),
+            progress = type(text) == "string" and text:match("(%d+%s*/%s*%d+)") or nil,
+        }
+    end
+    return objectives
+end
+
+local OBJ_TYPE = { m = "monster", o = "object", i = "item" }
+
+local function textHas(text, name)
+    if type(text) ~= "string" or type(name) ~= "string" or name == "" then return false end
+    if text:find(name, 1, true) ~= nil then return true end
+    if DJ.Lower then
+        return DJ:Lower(text):find(DJ:Lower(name), 1, true) ~= nil
+    end
+    return false
+end
+
+-- Resolve a database objective (1-based leaderboard slot `oi`, kind "m"/"o"/"i", English target name,
+-- optional itemID, optional secondary target name) to the live leaderboard of quest `qid`.
+-- The localized target name is verified first so custom ObjectiveText or reordered slots never hide
+-- the wrong pin; slot + type (including scripted "event" triggers) is the fallback.
+function Q:FindObjective(qid, oi, kind, nameEn, itemID, altNameEn)
+    local entry = DJ.Tracker and DJ.Tracker.log and DJ.Tracker.log[qid]
+    local objs = entry and entry.objectives
+    if not objs or #objs == 0 then return nil end
+    local names = {}
+    if itemID and GetItemInfo then
+        local cached = GetItemInfo(itemID)
+        if cached then names[#names + 1] = cached end
+    end
+    if itemID and DJ.ItemName then names[#names + 1] = DJ:ItemName(itemID, nameEn) end
+    if nameEn and nameEn ~= "" then
+        names[#names + 1] = DJ:Tr(nameEn)
+        names[#names + 1] = nameEn
+    end
+    if altNameEn and altNameEn ~= "" and altNameEn ~= nameEn then
+        names[#names + 1] = DJ:Tr(altNameEn)
+        names[#names + 1] = altNameEn
+    end
+    local function matches(o)
+        for _, nm in ipairs(names) do
+            if textHas(o.text, nm) then return true end
+        end
+        return false
+    end
+    oi = tonumber(oi)
+    if oi and objs[oi] and matches(objs[oi]) then return objs[oi] end
+    for _, o in ipairs(objs) do
+        if matches(o) then return o end
+    end
+    local want = OBJ_TYPE[kind or "m"]
+    if oi and objs[oi] and want then
+        local t = objs[oi].type
+        if t == want or (t == "event" and want ~= "item") then return objs[oi] end
+    end
+    return nil
 end
 
 function Q:RequestHistory(force)

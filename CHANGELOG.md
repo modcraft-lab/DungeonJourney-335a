@@ -8,6 +8,35 @@ Notable changes to **DungeonJourney (3.3.5a)**. Follows [Keep a Changelog](https
 
 ---
 
+## [3.4.2] - 2026-12-17
+
+### Added
+- **Live quest sub-objective progress on dungeon maps** (`API/Quest.lua`, `API/DungeonMapPins.lua`, `UI/Window.lua`, `Core.lua`): the quest log scan now reads every objective line (`GetNumQuestLeaderBoards` / `GetQuestLogLeaderBoard`). Objective pins, boss quest badges, and the Map Viewer `Active Quests` legend show the remaining target with its counter, e.g. `Центурион клана Изувеченной Длани (3/4)`, and hide finished objectives immediately on `QUEST_LOG_UPDATE`.
+- **Final boss clears on Heroic, 10H, 25N, and 25H** (`Data/Instances335.lua`, `Data/DataCore335.lua`, `Completion.lua`, `API/Legacy.lua`): `finalBossNpcs` lists every difficulty entry of the final boss for 40 TBC/WotLK instances (plus Ingvar's undead phase in Utgarde Keep), used by `UNIT_DIED` tracking and statistic/achievement clear detection.
+- Regression tests in `verify_v310_maps.mjs`: the exact *Pride of the Fel Horde* (`9496`) quest log state from The Shattered Halls, Hellfire Ramparts boss item objectives, Heroic/raid final boss kills, corrected quest endpoints, and the Scarlet Monastery Armory boss.
+
+### Changed
+- **Interior quest pins are generated per objective** (`Data/DungeonMaps335.lua`, `Locales/ruRU_Maps.lua`): each leaderboard objective gets up to three spread-out spawns, duplicates are merged only for the same quest, target, and objective, internal trigger creature names (`KC Bunny`, `Invisman`) are replaced with their human-readable objective labels, and boss pins record which objective they satisfy. 3,260 interior quest pins (was 2,371) and 1,011 Russian target labels (was 340).
+- Quests picked up inside an instance moved from the pre-dungeon list to the in-dungeon list (84 entries across Uldaman, Blackrock Depths/Spire, Dire Maul, Scholomance, Stratholme, Zul'Gurub, Ahn'Qiraj, Utgarde Keep, Frozen Halls, Ulduar, and Icecrown Citadel).
+- *Attunement to the Core*: split cleanly by faction matching AzerothCore `AllowableRaces` (`7848` Alliance, `7487` Horde, both from Lothos Riftwaker and both indexed in Blackrock Depths, Molten Core, and Raid Attunements).
+
+### Fixed
+- **Wrong or missing dungeon map pins for multi-objective quests** (reported in The Shattered Halls): *Pride of the Fel Horde* showed four pins for the already finished Legionnaires and none for the Centurions and Champions. The map builder capped pins per quest instead of per objective, deleted a second mob type standing in the same pack, and the pin grouping dropped the second mob name from the tooltip. All three are fixed.
+- **Quest endpoints** (`Data/Quests*335.lua`), checked against AzerothCore 3.3.5a spawns:
+  - `Professions` used as a zone for six Swamp of Sorrows quests (`1424`, `1429`, `1444`, `8410`, `8424`, `8425`) hid their World Map pins.
+  - Hammertoe Grez (`721`–`723`) is inside Uldaman, not in Loch Modan; indoor quest givers in The Oculus, Utgarde Pinnacle, Culling of Stratholme, Halls of Stone, Icecrown Citadel, and the Ruby Sanctum no longer carry outdoor coordinates.
+  - 39 quests started inside an instance are now marked as picked up in the dungeon (Dire Maul, Stratholme, The Arcatraz, Utgarde Keep, Ulduar, Forge of Souls, Pit of Saron, Halls of Reflection, Icecrown Citadel).
+  - Wrong zones: Prigmon (`12484`) is in Grizzly Hills, Stoma the Ancient (`7635`) and Vartrus the Ancient (`7632`) are in Felwood; Caladis Brightspear and Myralion Sunblaze (`24476`, `24560`) stand at Quel'Delar's Rest.
+  - Added 70 missing outdoor coordinates (e.g. Nat Pagle `8227`, Fel'zerul `1445`, Brohann Caskbelly `1475`, Shattered Halls and Mana-Tombs quest givers, Shattrath *Wanted* dailies, Isle of Quel'Danas); Lothos Riftwaker, Bodley, and Franclorn Forgewright are projected onto Searing Gorge / Burning Steppes. Dalaran NPCs keep Dalaran city coordinates.
+  - Metadata: `24500` (Alliance, Lady Jaina Proudmoore) and `24802` (Horde, Lady Sylvanas Windrunner) in Halls of Reflection, `8659` (Andorgos), `5728` (Horde, Thrall), `8183` (started by the *Heart of Hakkar* drop).
+- **Removed 24 quests that cannot be obtained on 3.3.5a** (1,124 quests remain): `3911`, `8579`, `8869`, and `12515` have no quest giver (`12515` duplicates *Nice Hat...* `12513`); the level-60 Quel'Serrar chain `7507`–`7509` has no giver and its starting item drops nowhere since Onyxia became level 80; the *Timear Foresees...* (`13240`–`13244`) and *Proof of Demise* (`13245`–`13256`, `14199`) dailies were removed in patch 3.3.0 when Archmage Lan'dalock switched to weekly raid quests.
+- **Scarlet Monastery Armory boss** (`Data/LootClassic335.lua`): the boss entry was named `Scarlet Monastery` without an NPC ID, so the Armory had no Herod boss pin or portrait. Russian name corrected to `Ирод`.
+- **Instance detection fallback** (`API/ZoneMap.lua`): the `GetMapInfo()` name fallback treated a WMA entry table as an ID and never matched.
+- **Map Viewer language switch** (`UI/Window.lua`): redraws the map that is actually open instead of the selected dungeon.
+- **Localization and item data**: 22 Russian quest item names (`Locales/ruRU_Items.lua`), 36 quest/key items in `Data/ItemMeta335.lua`, and 118 turn-in quests that had only the placeholder "Complete the quest objectives." now list the required items and the NPC to turn in to, in English and Russian.
+
+---
+
 ## [3.4.1] - 2026-12-17
 
 ### Added

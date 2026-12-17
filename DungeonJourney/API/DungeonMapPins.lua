@@ -54,15 +54,55 @@ local function currentWmaAndFloor()
     return wma, floorData, floor
 end
 
-local function relevantBossQuests(qList)
+-- v3.4.2: live per-objective state from the 3.3.5a quest-log leaderboards (DJ.Tracker.log[qid].objectives).
+-- Returns the matched leaderboard ({text, type, done, progress}) or nil when the slot cannot be resolved.
+local function objectiveFor(qid, oi, kind, nameEn, itemID, altNameEn)
+    if not oi or oi == 0 then return nil end
+    local QA = DJ.API and DJ.API.Quest
+    if not (QA and QA.FindObjective) then return nil end
+    return QA:FindObjective(qid, oi, kind, nameEn, itemID, altNameEn)
+end
+DM.ObjectiveFor = objectiveFor
+
+-- Localized "<target> (3/4)" label for an objective pin / legend entry.
+local function objectiveLabel(name, kind, objName, itemID, obj)
+    local label = (name and name ~= "") and DJ:Tr(name) or ""
+    if kind == "i" and (objName or itemID) then
+        local iName = itemID and DJ:ItemName(itemID, objName) or DJ:Tr(objName)
+        if iName and iName ~= "" and iName ~= label then
+            label = (label ~= "" and (label .. " - ") or "") .. iName
+        end
+    elseif objName and objName ~= "" and objName ~= name and label == "" then
+        label = DJ:Tr(objName)
+    end
+    if obj and obj.progress and not obj.done then
+        label = label .. " (" .. obj.progress .. ")"
+    end
+    return label
+end
+DM.ObjectiveLabel = objectiveLabel
+
+-- qo[questID] = { oi, kind, objectiveNameEn[, itemID] } (Data/DungeonMaps335.lua boss pins)
+local function bossObjective(qo, qid, bossName)
+    local o = qo and qo[qid]
+    if not o then return nil, nil end
+    return objectiveFor(qid, o[1], o[2], o[3], o[4], bossName), o
+end
+
+local function relevantBossQuests(qList, qo, bossName)
     if not qList or #qList == 0 then return nil end
     local out
     for _, qid in ipairs(qList) do
         if DJ.Data:GetQuest(qid) and DJ.Client:IsQuestAvailable(qid) then
             local st = DJ.Engine:Status(qid)
             if st == "accepted" or st == "objective_complete" or st == "available" then
-                out = out or {}
-                out[#out + 1] = { id = qid, status = st }
+                local obj, def = nil, nil
+                if st == "accepted" then obj, def = bossObjective(qo, qid, bossName) end
+                -- A finished sub-objective (e.g. boss item already looted) hides this boss's quest badge
+                if not (obj and obj.done) then
+                    out = out or {}
+                    out[#out + 1] = { id = qid, status = st, obj = obj, def = def }
+                end
             end
         end
     end
@@ -89,7 +129,7 @@ local function onBossEnter(self)
     end
 
     -- Linked active / available quests on this boss
-    local bq = relevantBossQuests(bp.q)
+    local bq = relevantBossQuests(bp.q, bp.qo, boss.name)
     if bq and #bq > 0 then
         GameTooltip:AddLine(" ")
         for _, entry in ipairs(bq) do
@@ -102,6 +142,11 @@ local function onBossEnter(self)
                 tag = "|cffffd100!|r "
             end
             GameTooltip:AddLine(tag .. DJ.Tracker:Title(entry.id) .. " |cff9a9488(" .. (DJ.Engine.labels[entry.status] or entry.status) .. ")|r", 0.95, 0.92, 0.82)
+            if entry.def and entry.def[2] == "i" then
+                GameTooltip:AddLine("   " .. objectiveLabel(nil, "i", entry.def[3], entry.def[4], entry.obj), 0.72, 0.70, 0.64)
+            elseif entry.obj and entry.obj.progress then
+                GameTooltip:AddLine("   " .. entry.obj.progress, 0.72, 0.70, 0.64)
+            end
         end
     end
 
@@ -261,8 +306,9 @@ local function onQuestEnter(self)
             roleText = L["Quest Objective"]
         end
         GameTooltip:AddLine(roleText, 0.68, 0.82, 1.0)
-        if item.n and item.n ~= "" then
-            GameTooltip:AddLine(DJ:Tr(item.n), 0.94, 0.92, 0.86)
+        local label = objectiveLabel(item.n, item.ok, item.on, item.oid, item.obj)
+        if label ~= "" then
+            GameTooltip:AddLine(label, 0.94, 0.92, 0.86)
         end
     end
     GameTooltip:AddLine(" ")
@@ -371,10 +417,11 @@ local function groupQuestPins(items)
             end
         end
         if not target then
-            target = { x = it.x, y = it.y, topKind = it.kind, items = { it }, seen = { [it.q .. ":" .. it.kind] = true } }
+            target = { x = it.x, y = it.y, topKind = it.kind, items = { it }, seen = { [it.q .. ":" .. it.kind .. ":" .. tostring(it.n or "") .. ":" .. tostring(it.oi or 0)] = true } }
             groups[#groups + 1] = target
         else
-            local sk = it.q .. ":" .. it.kind
+            -- Different targets of the same quest (Legionnaire + Centurion in one pack) stay separate lines
+            local sk = it.q .. ":" .. it.kind .. ":" .. tostring(it.n or "") .. ":" .. tostring(it.oi or 0)
             if not target.seen[sk] then
                 target.seen[sk] = true
                 target.items[#target.items + 1] = it
@@ -442,7 +489,7 @@ function DM:Refresh()
                 end
                 pin.icon:SetTexture(tex or "Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
 
-                local bq = showQuests and relevantBossQuests(bp.q)
+                local bq = showQuests and relevantBossQuests(bp.q, bp.qo, boss and boss.name)
                 if bq and #bq > 0 then
                     local hasAccepted, hasComplete = false, false
                     for _, qe in ipairs(bq) do
@@ -494,8 +541,15 @@ function DM:Refresh()
                 elseif qp.t == "O" and st == "accepted" then
                     kind = "O"
                 end
+                local obj = nil
+                if (kind == "O" or kind == "I") and qp.oi then
+                    obj = objectiveFor(qp.q, qp.oi, qp.ok or "m", qp.on or qp.n, qp.oid, qp.n)
+                    -- Finished sub-objective (e.g. 8/8 Legionnaires while 3/4 Centurions remain): hide its pins
+                    if obj and obj.done then kind = nil end
+                end
                 if kind then
-                    activeItems[#activeItems + 1] = { q = qp.q, kind = kind, x = qp.x, y = qp.y, n = qp.n }
+                    activeItems[#activeItems + 1] = { q = qp.q, kind = kind, x = qp.x, y = qp.y, n = qp.n,
+                        oi = qp.oi, ok = qp.ok or (qp.oi and "m") or nil, on = qp.on, oid = qp.oid, obj = obj }
                 end
             end
         end
@@ -620,12 +674,12 @@ function DM:DungeonQuestIndex(dungeonKey)
         return rec
     end
 
-    local function addTarget(rec, name, isItem, isTurnIn)
+    local function addTarget(rec, name, isItem, isTurnIn, label)
         if not name or name == "" then return end
         local k = (isItem and "I:" or (isTurnIn and "E:" or "O:")) .. name
         if rec.seenT[k] then return end
         rec.seenT[k] = true
-        rec.targets[#rec.targets + 1] = { name = name, isItem = isItem, isTurnIn = isTurnIn }
+        rec.targets[#rec.targets + 1] = { name = name, isItem = isItem, isTurnIn = isTurnIn, label = label }
     end
 
     local d = DJ.Data:GetDungeon(dungeonKey)
@@ -661,11 +715,19 @@ function DM:DungeonQuestIndex(dungeonKey)
                         for _, qid in ipairs(bp.q) do
                             if DJ.Data:GetQuest(qid) and DJ.Client:IsQuestAvailable(qid) then
                                 local st = DJ.Engine:Status(qid)
-                                if st == "accepted" or st == "objective_complete" or st == "available" then
+                                local obj, def = nil, nil
+                                if st == "accepted" then obj, def = bossObjective(bp.qo, qid, boss and boss.name) end
+                                if (st == "accepted" or st == "objective_complete" or st == "available") and not (obj and obj.done) then
                                     addNpcQuest(npcID, qid, st)
                                     if (st == "accepted" or st == "objective_complete") and boss then
                                         local rec = ensureActive(qid, st)
-                                        addTarget(rec, boss.name, false, false)
+                                        local label
+                                        if def and def[2] == "i" then
+                                            label = objectiveLabel(boss.name, "i", def[3], def[4], obj)
+                                        elseif obj and obj.progress then
+                                            label = DJ:Tr(boss.name) .. " (" .. obj.progress .. ")"
+                                        end
+                                        addTarget(rec, boss.name, false, false, label)
                                     end
                                 end
                             end
@@ -675,14 +737,19 @@ function DM:DungeonQuestIndex(dungeonKey)
                 for _, qp in ipairs(fl.quests or {}) do
                     if qSet[qp.q] and DJ.Data:GetQuest(qp.q) and DJ.Client:IsQuestAvailable(qp.q) then
                         local st = DJ.Engine:Status(qp.q)
+                        local obj = nil
+                        if st == "accepted" and qp.oi and (qp.t == "O" or qp.t == "I") then
+                            obj = objectiveFor(qp.q, qp.oi, qp.ok or "m", qp.on or qp.n, qp.oid, qp.n)
+                        end
+                        local objDone = obj and obj.done
                         if qp.id and qp.id > 0 then
-                            if (qp.t == "S" and st == "available") or (qp.t == "E" and (st == "objective_complete" or st == "accepted")) or (qp.t == "O" and st == "accepted") then
+                            if (qp.t == "S" and st == "available") or (qp.t == "E" and (st == "objective_complete" or st == "accepted")) or (qp.t == "O" and st == "accepted" and not objDone) then
                                 addNpcQuest(qp.id, qp.q, st)
                             end
                         end
-                        if st == "accepted" and (qp.t == "O" or qp.t == "I") then
+                        if st == "accepted" and (qp.t == "O" or qp.t == "I") and not objDone then
                             local rec = ensureActive(qp.q, st)
-                            addTarget(rec, qp.n, qp.t == "I", false)
+                            addTarget(rec, qp.n, qp.t == "I", false, objectiveLabel(qp.n, qp.ok or "m", qp.on, qp.oid, obj))
                         elseif (st == "objective_complete" or st == "accepted") and qp.t == "E" then
                             local rec = ensureActive(qp.q, st)
                             addTarget(rec, qp.n, false, true)
@@ -799,7 +866,10 @@ function DM:Setup()
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("WORLD_MAP_UPDATE")
     ev:RegisterEvent("QUEST_LOG_UPDATE")
-    ev:SetScript("OnEvent", function()
+    ev:SetScript("OnEvent", function(_, event)
+        -- Mark the quest-log snapshot stale first, so leaderboard progress (3/4 -> 4/4) is re-read even if
+        -- this frame receives QUEST_LOG_UPDATE before Core.lua's handler does.
+        if event == "QUEST_LOG_UPDATE" and DJ.Tracker then DJ.Tracker.dirty = true end
         if WorldMapFrame and WorldMapFrame:IsShown() then
             DJ.DungeonMapPins:Refresh()
         end

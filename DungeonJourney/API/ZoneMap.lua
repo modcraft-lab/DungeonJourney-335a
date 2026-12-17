@@ -332,8 +332,10 @@ function Z:DetectCurrentInstance()
         if area == "TheArgentColiseum" then
             key = (instType == "raid") and "trial_of_the_crusader" or "trial_of_the_champion"
         elseif area then
-            local wmaID = DJ.Data.dungeonWmaByName[area]
-            local info = wmaID and DJ.Data.dungeonWma and DJ.Data.dungeonWma[wmaID]
+            -- D.dungeonWmaByName[areaName] stores the WMA entry table itself (not its numeric ID)
+            local byName = DJ.Data.dungeonWmaByName[area]
+            local info = (type(byName) == "table" and byName)
+                or (byName and DJ.Data.dungeonWma and DJ.Data.dungeonWma[byName]) or nil
             if info and info.keys and info.keys[1] then
                 if #info.keys > 1 then
                     local areaToParent = {ScarletMonastery = "SM", DireMaul = "DM", BlackrockSpire = "BRS", Stratholme = "STRAT"}
