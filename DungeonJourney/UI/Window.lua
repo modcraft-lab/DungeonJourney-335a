@@ -459,6 +459,52 @@ function UI:CullRail()
     end
 end
 
+-- Instance name on the rail thumbnail: themed font, bottom-aligned, wraps to several lines; smaller for long names.
+local function utf8len(s) return select(2, s:gsub("[^\128-\191]", "")) end
+
+local function railNameSize(text)
+    local n = utf8len(text)
+    if n <= 12 then return 11 elseif n <= 20 then return 10 elseif n <= 28 then return 9 end
+    return 8
+end
+
+local function ensureRailLabel(slot)
+    if slot.nameText then return end
+    slot.nameShade = slot:CreateTexture(nil, "OVERLAY")
+    slot.nameShade:SetTexture("Interface\\Buttons\\WHITE8X8")
+    slot.nameShade:SetPoint("BOTTOMLEFT", 2, 2)
+    slot.nameShade:SetPoint("BOTTOMRIGHT", -2, 2)
+    if slot.nameShade.SetGradientAlpha then
+        pcall(slot.nameShade.SetGradientAlpha, slot.nameShade, "VERTICAL", 0, 0, 0, 0.92, 0, 0, 0, 0.0)
+    else
+        Compat.SetColorTexture(slot.nameShade, 0, 0, 0, 0.6)
+    end
+    slot.nameLayer = CreateFrame("Frame", nil, slot)
+    slot.nameLayer:SetAllPoints()
+    slot.nameLayer:SetFrameLevel(slot:GetFrameLevel() + 2)
+    slot.nameText = slot.nameLayer:CreateFontString(nil, "OVERLAY")
+    slot.nameText:SetFont(DJ:Font(MORPHEUS), 10, "OUTLINE")
+    slot.nameText:SetPoint("BOTTOM", slot, "BOTTOM", 0, 4)
+    slot.nameText:SetWidth(RAIL_SLOT - 6)
+    slot.nameText:SetJustifyH("CENTER")
+    slot.nameText:SetShadowColor(0, 0, 0, 1)
+    slot.nameText:SetShadowOffset(1, -1)
+end
+
+function UI:SetRailLabel(slot, d, current)
+    ensureRailLabel(slot)
+    local text = DJ:Tr(d and d.name or "")
+    slot.nameText:SetFont(DJ:Font(MORPHEUS), railNameSize(text), "OUTLINE")
+    slot.nameText:SetText(text)
+    if current then
+        slot.nameText:SetTextColor(1.00, 0.86, 0.36)
+    else
+        slot.nameText:SetTextColor(0.96, 0.91, 0.78)
+    end
+    local h = slot.nameText:GetStringHeight() or 0
+    slot.nameShade:SetHeight(math.min(RAIL_SLOT - 4, math.max(22, math.floor(h + 14))))
+end
+
 function UI:RefreshRail()
     local rail = self.rail
     local keys = {}
@@ -529,6 +575,7 @@ function UI:RefreshRail()
                 slot.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             end
             local current = (key == self.selectedDungeon)
+            self:SetRailLabel(slot, d, current)
             slot.bg:SetVertexColor(current and GOLD[1] or 0.34, current and GOLD[2] or 0.28, current and GOLD[3] or 0.18, 1)
             if not slot.favPip then
                 slot.favPip = slot:CreateTexture(nil, "OVERLAY")

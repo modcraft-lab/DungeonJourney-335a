@@ -17,7 +17,9 @@ Notable changes to **DungeonJourney (3.3.5a)**. Follows [Keep a Changelog](https
 - *The Codex of Blood* (`10094`) showed as available on the World Map, but Field Commander Mahfuun offers it only after *Trouble at Auchindoun* (`10177`, Spymistress Mehlisah Highcrown, Terrace of Light in Shattrath) is handed in to him. `10177` is added as a chain step (1,125 quests) and `10094` now requires it, so the map shows the `!` at the Spymistress first.
 
 ### Added
-- `audit_heroic_loot_343.mjs` (fails on any boss whose Normal list contains heroic-only items) and `patch_v343_heroic_loot.mjs` (idempotent split, cross-checked with AzerothCore loot of the normal and heroic NPC entries); regression tests 20–21 in `verify_v310_maps.mjs`; `patch_v344_quest_chains.mjs` (idempotent).
+- **Matching loot per difficulty** (`API/LootFilter.lua`, `UI/Widgets.lua`): with the Loot Filter on, instance cards show one badge per difficulty instead of a single `Loot: N` total, because an item may drop only on Heroic. Difficulty tabs in the boss pane show the same counts, and the card tooltip lists them. `LF.ResolveBossLoot()` is the single rule for which list a boss shows on a tab, used by both the boss pane and the counts.
+- **Instance names on the rail thumbnails** (`UI/Window.lua`): the square thumbnails on the left of an open instance show the instance name at the bottom over a dark gradient, in the journal's display font (Morpheus in English, the client font in Russian), wrapping onto up to three lines with a smaller size for long names.
+- `audit_heroic_loot_343.mjs` (fails on any boss whose Normal list contains heroic-only items) and `patch_v343_heroic_loot.mjs` (idempotent split, cross-checked with AzerothCore loot of the normal and heroic NPC entries); regression tests 20–22 in `verify_v310_maps.mjs`; `patch_v344_quest_chains.mjs` (idempotent).
 
 ---
 
