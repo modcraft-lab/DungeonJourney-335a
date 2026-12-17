@@ -104,8 +104,16 @@ function UI:RenderQuestDetails(page)
 
     for _, requirement in ipairs(q.requirements or {}) do
         if requirement.anyOf then
-            local choices = {}
-            for _, pre in ipairs(requirement.anyOf) do choices[#choices + 1] = DJ.Tracker:Title(pre) .. " (" .. pre .. ")" end
+            local choices, seenTitle = {}, {}
+            for _, pre in ipairs(requirement.anyOf) do
+                if DJ.Data:GetQuest(pre) then
+                    local title = DJ.Tracker:Title(pre)
+                    if not seenTitle[title] then
+                        seenTitle[title] = true
+                        choices[#choices + 1] = title .. " (" .. pre .. ")"
+                    end
+                end
+            end
             self:Text(page, DJ:F("Requires one of: {1}", table.concat(choices, " / ")))
         end
     end
