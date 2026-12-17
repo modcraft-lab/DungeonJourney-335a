@@ -4,17 +4,30 @@ local L = DJ.L
 local function Tr(text) return DJ:Tr(text) end
 
 local EXP_CHOICES = {
-    {key = "all",     label = "All Expansions", width = 108},
-    {key = "classic", label = "Classic",        width = 72},
-    {key = "tbc",     label = "TBC",            width = 50},
-    {key = "wotlk",   label = "WotLK",          width = 58},
+    {key = "all",     label = "All",     width = 52},
+    {key = "classic", label = "Classic", width = 70},
+    {key = "tbc",     label = "TBC",     width = 44},
+    {key = "wotlk",   label = "WotLK",   width = 56},
 }
 
 local KIND_CHOICES = {
-    {key = "all",     label = "All Types",         width = 92},
-    {key = "dungeon", label = "5-Player Dungeons", width = 118},
-    {key = "raid",    label = "Raids",             width = 60},
+    {key = "all",     label = "All Types",         width = 96},
+    {key = "dungeon", label = "5-Player Dungeons", width = 114},
+    {key = "raid",    label = "Raids",             width = 58},
 }
+
+function UI:GetSortedDungeonOrder()
+    local order = DJ.Data and DJ.Data:GetDungeonOrder() or {}
+    local sortOrder = DJ.db and DJ.db.filters and DJ.db.filters.sortOrder
+    if sortOrder ~= "desc" then
+        return order
+    end
+    local rev = {}
+    for i = #order, 1, -1 do
+        rev[#rev + 1] = order[i]
+    end
+    return rev
+end
 
 function UI:IsDungeonVisible(key, ignoreLootMatch)
     local d = DJ.Data:GetDungeon(key)
@@ -59,20 +72,22 @@ end
 local function ensureOverviewToolbar(page)
     if page.toolbar then return page.toolbar end
     local tb = CreateFrame("Frame", nil, page.frame)
-    tb:SetPoint("TOPLEFT", 0, 0)
+    tb:SetPoint("TOPLEFT", 6, 0)
     tb:SetPoint("TOPRIGHT", -28, 0)
     tb:SetHeight(32)
+    UI:StyleFilterToolbar(tb)
     page.toolbar = tb
 
     page.scroll:ClearAllPoints()
-    page.scroll:SetPoint("TOPLEFT", 0, -34)
+    page.scroll:SetPoint("TOPLEFT", 0, -38)
     page.scroll:SetPoint("BOTTOMRIGHT", -28, 0)
 
+    -- Group 1: Expansion segmented pills
     tb.expBtns = {}
-    local x = 8
+    local x = 7
     for i, ch in ipairs(EXP_CHOICES) do
-        local b = UI:JournalButton(tb, ch.width, 24)
-        b:SetPoint("TOPLEFT", x, -2)
+        local b = UI:FilterPill(tb, ch.width, 22)
+        b:SetPoint("LEFT", x, 0)
         b.choice = ch
         local val = ch.key
         b:SetScript("OnClick", function()
@@ -80,28 +95,32 @@ local function ensureOverviewToolbar(page)
             UI:Refresh()
         end)
         tb.expBtns[i] = b
-        x = x + ch.width + 4
+        x = x + ch.width + 2
     end
 
-    x = x + 4
-    tb.favBtn = UI:JournalButton(tb, 102, 24)
-    tb.favBtn:SetPoint("TOPLEFT", x, -2)
+    -- Subtle divider between Expansion and Toggle filters
+    UI:ToolbarDivider(tb, "LEFT", x + 5, 0, 18)
+    x = x + 13
+
+    -- Group 2: Quick filter toggles
+    tb.favBtn = UI:FilterPill(tb, 102, 22)
+    tb.favBtn:SetPoint("LEFT", x, 0)
     tb.favBtn:SetScript("OnClick", function()
         DJ.db.filters.onlyFavourites = not DJ.db.filters.onlyFavourites
         UI:Refresh()
     end)
     x = x + 106
 
-    tb.hideDoneBtn = UI:JournalButton(tb, 122, 24)
-    tb.hideDoneBtn:SetPoint("TOPLEFT", x, -2)
+    tb.hideDoneBtn = UI:FilterPill(tb, 124, 22)
+    tb.hideDoneBtn:SetPoint("LEFT", x, 0)
     tb.hideDoneBtn:SetScript("OnClick", function()
         DJ.db.filters.hideCompleted = not DJ.db.filters.hideCompleted
         UI:Refresh()
     end)
-    x = x + 126
+    x = x + 128
 
-    tb.withLootBtn = UI:JournalButton(tb, 104, 24)
-    tb.withLootBtn:SetPoint("TOPLEFT", x, -2)
+    tb.withLootBtn = UI:FilterPill(tb, 84, 22)
+    tb.withLootBtn:SetPoint("LEFT", x, 0)
     tb.withLootBtn:SetScript("OnClick", function()
         if not DJ.LootFilter then return end
         local lfDb = DJ.LootFilter:Settings()
@@ -115,13 +134,35 @@ local function ensureOverviewToolbar(page)
         if UI.UpdateTabs then UI:UpdateTabs() end
         UI:Refresh()
     end)
+    x = x + 88
 
+    -- Subtle divider between Toggles and Level Sort
+    UI:ToolbarDivider(tb, "LEFT", x + 3, 0, 18)
+    x = x + 11
+
+    -- Group 3: Level / Difficulty Sort Direction Toggle (Asc / Desc) with native 3.3.5a UI-SortArrow
+    tb.sortBtn = UI:FilterPill(tb, 72, 22)
+    tb.sortBtn:SetPoint("LEFT", x, 0)
+    tb.sortBtn._djLabel:ClearAllPoints()
+    tb.sortBtn._djLabel:SetPoint("LEFT", 7, 0)
+    tb.sortBtn._djLabel:SetPoint("RIGHT", -20, 0)
+    tb.sortBtn._djLabel:SetJustifyH("CENTER")
+    tb.sortBtn.arrow = tb.sortBtn:CreateTexture(nil, "OVERLAY")
+    tb.sortBtn.arrow:SetSize(10, 10)
+    tb.sortBtn.arrow:SetPoint("RIGHT", -7, 0)
+    tb.sortBtn.arrow:SetTexture("Interface\\Buttons\\UI-SortArrow")
+    tb.sortBtn:SetScript("OnClick", function()
+        DJ.db.filters.sortOrder = (DJ.db.filters.sortOrder == "desc") and "asc" or "desc"
+        UI:Refresh()
+    end)
+
+    -- Group 4: Instance Kind segmented pills (right-aligned)
     tb.kindBtns = {}
-    local rx = 0
+    local rx = -7
     for i = #KIND_CHOICES, 1, -1 do
         local ch = KIND_CHOICES[i]
-        local b = UI:JournalButton(tb, ch.width, 24)
-        b:SetPoint("TOPRIGHT", rx, -2)
+        local b = UI:FilterPill(tb, ch.width, 22)
+        b:SetPoint("RIGHT", rx, 0)
         b.choice = ch
         local val = ch.key
         b:SetScript("OnClick", function()
@@ -129,8 +170,9 @@ local function ensureOverviewToolbar(page)
             UI:Refresh()
         end)
         tb.kindBtns[i] = b
-        rx = rx - ch.width - 4
+        rx = rx - ch.width - 2
     end
+    UI:ToolbarDivider(tb, "RIGHT", rx - 5, 0, 18)
 
     return tb
 end
@@ -143,7 +185,7 @@ function UI:RenderOverview(page)
         b:SetText(L[b.choice.label])
         if (filters.expansion or "all") == b.choice.key then b:LockHighlight() else b:UnlockHighlight() end
     end
-    tb.favBtn:SetText("|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:13:13:0:0|t " .. L["Favourites"])
+    tb.favBtn:SetText("|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:12:12:0:0|t " .. L["Favourites"])
     if filters.onlyFavourites then tb.favBtn:LockHighlight() else tb.favBtn:UnlockHighlight() end
 
     tb.hideDoneBtn:SetText(L["Hide Completed"])
@@ -158,15 +200,29 @@ function UI:RenderOverview(page)
         tb.withLootBtn:UnlockHighlight()
     end
 
+    local isDesc = (filters.sortOrder == "desc")
+    tb.sortBtn:SetText(L["Lvl"])
+    if isDesc then
+        tb.sortBtn.arrow:SetTexCoord(0, 0.5625, 0, 1.0)
+        tb.sortBtn.arrow:SetVertexColor(1.00, 0.86, 0.34, 1.0)
+        tb.sortBtn:LockHighlight()
+        UI:Tooltip(tb.sortBtn, L["Sort by Level"], L["Descending: highest level and endgame instances first. Click to sort lowest first."])
+    else
+        tb.sortBtn.arrow:SetTexCoord(0, 0.5625, 1.0, 0)
+        tb.sortBtn.arrow:SetVertexColor(0.84, 0.78, 0.64, 0.95)
+        tb.sortBtn:UnlockHighlight()
+        UI:Tooltip(tb.sortBtn, L["Sort by Level"], L["Ascending: lowest level and entry instances first. Click to sort highest first."])
+    end
+
     for _, b in ipairs(tb.kindBtns) do
         b:SetText(L[b.choice.label])
         if (filters.instanceKind or "all") == b.choice.key then b:LockHighlight() else b:UnlockHighlight() end
     end
 
     local width = math.floor((page.width - 20 - 12) / 2)
-    local top = 4
+    local top = 2
     local visible = 0
-    for _, key in ipairs(DJ.Data:GetDungeonOrder()) do
+    for _, key in ipairs(self:GetSortedDungeonOrder()) do
         if self:IsDungeonVisible(key) then
             visible = visible + 1
             local column = (visible - 1) % 2

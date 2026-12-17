@@ -8,6 +8,24 @@ Notable changes to **DungeonJourney (3.3.5a)**. Follows [Keep a Changelog](https
 
 ---
 
+## [3.4.1] - 2026-12-17
+
+### Added
+- **Instance level sorting (ascending / descending)** (`Core.lua`, `UI/Views/Overview.lua`, `UI/Views/Dungeons.lua`, `UI/Window.lua`, `UI/Views/Quests.lua`): added a per-character `Lvl` (`Ур.`) toggle button with a native `UI-SortArrow` indicator in the Overview filter bar so players can reverse instance lists to show highest-level dungeons and raids first (`DungeonJourneyCharacterDB.filters.sortOrder`, synced across Overview cards, the left Preparation rail, and the Quests dungeon filter).
+
+### Changed
+- **Visual separation of top navigation tabs and filter toolbars** (`UI/Widgets.lua`, `UI/Views/Attunements.lua`, `UI/Window.lua`, `UI/Views/Overview.lua`, `UI/Views/LootSearch.lua`, `UI/Views/Catalog.lua`, `UI/Views/Wishlist.lua`):
+  - Styled the 7 primary pages as connected folder tabs (`NavTabButton`) over a continuous bronze tab-rail divider, and separated the right-side global `Loot Filter` action into a distinct utility button (`UtilityFilterButton`) with a spyglass icon and vertical separator.
+  - Moved view-level filters, toggles, and sort controls into recessed toolbar bands (`StyleFilterToolbar`) with compact flat filter pills (`FilterPill`) and vertical group dividers.
+
+### Fixed
+- **Missing dungeon and raid quests across Classic, TBC, and WotLK** (`Data/Instances335.lua`, `Data/Quests*335.lua`, `Data/DungeonMaps335.lua`, `Locales/ruRU*.lua`):
+  - Audited all 3.3.5a quests against AzerothCore spawn/loot tables and Questie-335, fixing two extraction issues (hub-complex `zoneOrSort` values like Hellfire Citadel/Auchindoun/Caverns of Time/Tempest Keep where objectives are trash mobs, and `specialFlags` bit 2 which marks exploration/escort/event quests rather than seasonal holidays).
+  - Restored 41 missing dungeon/raid quest assignments (including *Pride of the Fel Horde* `9493`/`9496`, *Fel Embers* `9494`, *Imprisoned in the Citadel* `9524`/`9525` with proper Alliance/Horde faction splits, *Heart of Rage* `9607`/`9608`, *Lost in Action* `9738` shared in Slave Pens + Underbog, *The Soul Devices* `10091`, *The Codex of Blood* `10094`, *Find Spy To'gun* `10178`, *The Opening of the Dark Portal* `10297`, canonical *The Master's Touch* `9836`, *Trial of the Naaru: Tenacity* `10886`, *Ruse of the Ashtongue* `10946`, *The Celestial Planetarium* `13607`/`13816`, *Tempering The Blade* `24476`/`24560`, TBC daily dungeon quests, and Classic quests like *Troll Temper* `3042`) with Russian titles, objectives, NPC names, and rebuilt indoor dungeon map pins (`Data/DungeonMaps335.lua`).
+  - Removed 98 open-world false positives that had been pulled in via shared common drops (Ahn'Qiraj War Effort turn-ins, capital cloth donations, *Northern Cooking*, *Rare Earth*, Aldor *Marks of Sargeras*/*Fel Armaments*, Zangarmarsh plant turn-ins, and outdoor Blade's Edge quests), bringing the curated quest database to 1,148 verified quests.
+
+---
+
 ## [3.4.0] - 2026-12-17
 
 ### Added
@@ -124,7 +142,8 @@ Initial standalone WotLK 3.3.5a port.
 - 1,240 3.3.5a quests with prerequisite chains, 19 dungeon keys, and 7 raid attunements.
 - `enUS`/`enGB` and `ruRU` localization with live switching.
 
-[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.4.0...HEAD
+[Unreleased]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.4.1...HEAD
+[3.4.1]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.4.0...v3.4.1
 [3.4.0]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/modcraft-lab/DungeonJourney-335a/compare/v3.2.0...v3.3.0

@@ -1,6 +1,6 @@
 # DungeonJourney (3.3.5a)
 
-[![Version](https://img.shields.io/badge/Version-3.4.0-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.4.1-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
 [![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
@@ -12,7 +12,7 @@
 
 Standalone dungeon, raid, loot, quest, attunement, and reward-catalog journal for **WoW: Wrath of the Lich King 3.3.5a (build 12340)**. Built for **Warmane (Lordaeron / Icecrown)** and runs without `Atlas`, `AtlasLoot`, or `Questie-335` installed.
 
-Includes 81 dungeons and raids (572 bosses, 9,282 drops), a non-dungeon reward Catalog (reputations, PvP, emblems, Tier 1–10 sets, professions, collections, world bosses, and seasonal events — 10,497 items and 303 enchants/spells), 16,719 offline item tooltips, 1,240 quests with prerequisite chains, 26 keys and raid attunements, 104 floor maps, a 32-spec loot filter, and the Warmane Lordaeron Heroic BiS list.
+Includes 81 dungeons and raids (572 bosses, 9,282 drops), a non-dungeon reward Catalog (reputations, PvP, emblems, Tier 1–10 sets, professions, collections, world bosses, and seasonal events — 10,497 items and 303 enchants/spells), 16,719 offline item tooltips, 1,148 quests with prerequisite chains, 26 keys and raid attunements, 104 floor maps, a 32-spec loot filter, and the Warmane Lordaeron Heroic BiS list.
 
 ---
 
@@ -64,7 +64,7 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 | Wrath of the Lich King | 16 | 9 | Normal / Heroic / 10N / 10H / 25N / 25H |
 | **Total** | **58** | **23** | **81 instances, 572 bosses** |
 
-- **Overview & filters**: filter by expansion, type (`All Types / 5-Player Dungeons / Raids`), level range, favourites (`★`), completed state, and `With Loot` (instances dropping items that match the active Loot Filter). Instances can be starred either from Overview cards or inside the open instance banner.
+- **Overview, filters & sorting**: filter by expansion, type (`All Types / 5-Player Dungeons / Raids`), level range, favourites (`★`), completed state, and `With Loot` (instances dropping items that match the active Loot Filter), plus a level/difficulty sort toggle (ascending or descending). Instances can be starred either from Overview cards or inside the open instance banner.
 - **Resizable windows**: bottom-right corner grip scales the Main Journal (`65%–125%`), Loot Filter (`65%–125%`), and Dungeon Map (`65%–135%`) proportionally and saves scale/position per character (right-click grip to reset, `/dj position` to reset all).
 - **Auto-select current instance** (Settings option): opening the journal inside a dungeon or raid opens that instance and its active difficulty, including subzone wing detection for Scarlet Monastery, Dire Maul, Blackrock Spire, and Stratholme.
 - **Clear tracking**: reads 3.3.5a achievements and boss-kill statistics (`GetAchievementCriteriaInfo`, `GetStatistic`) plus `UNIT_DIED` on final bosses.
@@ -99,12 +99,12 @@ Automatic `GameTooltip:SetHyperlink` calls on uncached item IDs cause disconnect
 - `Query Server` button: `Left-click` toggles hover caching (~3 items/sec), `Right-click` on the dungeon button caches the open instance sequentially, `Right-click` on an item queries that ID, `Shift+Left-click` links cached items in chat, and `Ctrl+Left-click` opens Dressing Room for cached items.
 
 ### 5. Quests, Keys & Raid Attunements
-- **1,240 3.3.5a dungeon and raid quests** from `Questie-335` (excluding removed Classic Naxxramas 60 quests) with prerequisite chains, log/history status checks, next-step hints, and NPC coordinates.
+- **1,148 3.3.5a dungeon and raid quests** from `Questie-335` and AzerothCore (excluding removed Classic Naxxramas 60 quests and unrelated open-world turn-ins) with prerequisite chains, log/history status checks, next-step hints, and NPC coordinates.
 - **World Map `!` / `?` quest pins**: grouped by NPC, with dungeon names in tooltips and click-to-open. Settings include 5 icon styles with preview (Purple/Blue/Gold without background, Round Medallion, Purple Square) or an off toggle.
 - **19 dungeon keys & 7 raid attunements** with bag/bank key checks (including Alliance/Horde Hellfire Citadel Heroic keys, Frozen Halls chains, Algalon 10/25, and Karazhan).
 
 ### 6. Localization
-- Built-in **English (`enUS` / `enGB`)** and **Russian (`ruRU`)** across UI, instances, bosses, all 1,240 quests, item names, and offline tooltips.
+- Built-in **English (`enUS` / `enGB`)** and **Russian (`ruRU`)** across UI, instances, bosses, all 1,148 quests, item names, and offline tooltips.
 - `Auto` selects the client locale (falling back to English if Cyrillic glyphs are unavailable).
 - The header language dropdown switches UI and tooltips live without `/reload`.
 

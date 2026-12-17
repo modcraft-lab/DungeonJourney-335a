@@ -197,17 +197,18 @@ local function ensureWishlistLayout(page)
     page.wishUI = ui
 
     local tb = CreateFrame("Frame", nil, page.frame)
-    tb:SetPoint("TOPLEFT", 0, 0)
+    tb:SetPoint("TOPLEFT", 4, 0)
     tb:SetPoint("TOPRIGHT", -28, 0)
     tb:SetHeight(88)
+    UI:StyleFilterToolbar(tb)
     ui.tb = tb
 
     ui.title = tb:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    ui.title:SetPoint("TOPLEFT", 8, -2)
+    ui.title:SetPoint("TOPLEFT", 10, -4)
     ui.title:SetTextColor(1.00, 0.86, 0.34)
 
     ui.countLabel = tb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    ui.countLabel:SetPoint("TOPRIGHT", -4, -6)
+    ui.countLabel:SetPoint("TOPRIGHT", -10, -7)
     ui.countLabel:SetJustifyH("RIGHT")
     ui.countLabel:SetTextColor(0.84, 0.80, 0.70)
 
@@ -215,7 +216,7 @@ local function ensureWishlistLayout(page)
     ui.filterBtns = {}
     local fx = 8
     for i, ch in ipairs(FILTER_BTNS) do
-        local b = UI:JournalButton(tb, ch.width, 22)
+        local b = UI:FilterPill(tb, ch.width, 22)
         b:SetPoint("TOPLEFT", fx, -26)
         b.choice = ch
         local val = ch.key
@@ -224,11 +225,11 @@ local function ensureWishlistLayout(page)
             UI:Refresh()
         end)
         ui.filterBtns[i] = b
-        fx = fx + ch.width + 5
+        fx = fx + ch.width + 3
     end
 
-    ui.clearBtn = UI:JournalButton(tb, 112, 22)
-    ui.clearBtn:SetPoint("TOPRIGHT", -4, -26)
+    ui.clearBtn = UI:FilterPill(tb, 112, 22)
+    ui.clearBtn:SetPoint("TOPRIGHT", -8, -26)
     ui.clearBtn:SetScript("OnClick", function()
         if not DJ.Wishlist or DJ.Wishlist:Count() == 0 then return end
         if ui.confirmClear then
@@ -252,14 +253,14 @@ local function ensureWishlistLayout(page)
         end
     end)
 
-    ui.removeObtainedBtn = UI:JournalButton(tb, 152, 22)
-    ui.removeObtainedBtn:SetPoint("RIGHT", ui.clearBtn, "LEFT", -6, 0)
+    ui.removeObtainedBtn = UI:FilterPill(tb, 152, 22)
+    ui.removeObtainedBtn:SetPoint("RIGHT", ui.clearBtn, "LEFT", -5, 0)
     ui.removeObtainedBtn:SetScript("OnClick", function()
         if DJ.Wishlist then DJ.Wishlist:RemoveObtained() end
     end)
 
-    ui.queryBtn = UI:JournalButton(tb, 142, 22)
-    ui.queryBtn:SetPoint("RIGHT", ui.removeObtainedBtn, "LEFT", -6, 0)
+    ui.queryBtn = UI:FilterPill(tb, 142, 22)
+    ui.queryBtn:SetPoint("RIGHT", ui.removeObtainedBtn, "LEFT", -5, 0)
     ui.queryBtn:SetScript("OnClick", function() Compat.ToggleAutoQueryServer() end)
 
     -- Row 2: Wishlisted Instances Quick-Jump Strip

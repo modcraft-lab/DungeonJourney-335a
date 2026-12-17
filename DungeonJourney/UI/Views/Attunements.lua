@@ -8,31 +8,72 @@ local function Tr(text) return DJ:Tr(text) end
 UI.TabPages = {Quests = true, DungeonAttunements = true, RaidAttunements = true, LootSearch = true, Catalog = true, Wishlist = true}
 local tabs = {
     {label = "Dungeons",         page = "Overview",           width = 96,  also = {Overview = true, Preparation = true, Dungeons = true}},
-    {label = "All Quests",       page = "Quests",             width = 92},
-    {label = "Dungeon Keys",     page = "DungeonAttunements", width = 98},
-    {label = "Raid Attunements", page = "RaidAttunements",    width = 130},
+    {label = "All Quests",       page = "Quests",             width = 90},
+    {label = "Dungeon Keys",     page = "DungeonAttunements", width = 94},
+    {label = "Raid Attunements", page = "RaidAttunements",    width = 128},
     {label = "Loot Search",      page = "LootSearch",         width = 104},
-    {label = "Catalog",          page = "Catalog",            width = 76},
+    {label = "Catalog",          page = "Catalog",            width = 74},
     {label = "Wishlist",         page = "Wishlist",           width = 118, isWishlist = true},
 }
 
-local STAR_TAB_ICON = "|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:12:12:0:0|t "
+local STAR_TAB_ICON   = "|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:12:12:0:0|t "
+local FILTER_BTN_ICON = "|TInterface\\Icons\\INV_Misc_Spyglass_03:13:13:0:0:64:64:5:59:5:59|t "
 
 function UI:CreateTabs(f)
     if self.tabButtons then return end
+
+    -- Subtle structural shelf behind primary navigation tabs
+    local tabShelf = f:CreateTexture(nil, "BORDER")
+    tabShelf:SetTexture("Interface\\Buttons\\WHITE8X8")
+    tabShelf:SetPoint("TOPLEFT", 5, -45)
+    tabShelf:SetPoint("TOPRIGHT", -5, -45)
+    tabShelf:SetHeight(30)
+    tabShelf:SetVertexColor(0.022, 0.019, 0.016, 0.96)
+    self.tabShelf = tabShelf
+
+    -- Continuous bronze-gold tab-rail rule at y = -74 (inactive tabs sit behind it, active tab seamlessly covers it)
+    local railFrame = CreateFrame("Frame", nil, f)
+    railFrame:SetPoint("TOPLEFT", 14, -74)
+    railFrame:SetPoint("TOPRIGHT", -14, -74)
+    railFrame:SetHeight(2)
+    railFrame:SetFrameLevel((f:GetFrameLevel() or 1) + 4)
+    local railLine = railFrame:CreateTexture(nil, "ARTWORK")
+    railLine:SetTexture("Interface\\Buttons\\WHITE8X8")
+    railLine:SetPoint("TOPLEFT", 0, 0)
+    railLine:SetPoint("TOPRIGHT", 0, 0)
+    railLine:SetHeight(1)
+    railLine:SetVertexColor(0.76, 0.59, 0.25, 0.94)
+    local railShadow = railFrame:CreateTexture(nil, "BORDER")
+    railShadow:SetTexture("Interface\\Buttons\\WHITE8X8")
+    railShadow:SetPoint("TOPLEFT", 0, -1)
+    railShadow:SetPoint("TOPRIGHT", 0, -1)
+    railShadow:SetHeight(1)
+    railShadow:SetVertexColor(0.0, 0.0, 0.0, 0.72)
+    self.tabRailFrame = railFrame
+
     self.tabButtons = {}
     local x = 18
     for i, tab in ipairs(tabs) do
-        local b = self:JournalButton(f, tab.width, 24)
-        b:SetPoint("TOPLEFT", x, -48)
+        local b = self:NavTabButton(f, tab.width, 27)
+        b:SetPoint("TOPLEFT", x, -47)
         b:SetText(tab.isWishlist and (STAR_TAB_ICON .. L[tab.label]) or L[tab.label])
         local targetPage = tab.page
         b:SetScript("OnClick", function() UI:Show(targetPage) end)
         self.tabButtons[i] = b
-        x = x + tab.width + 5
+        x = x + tab.width + 3
     end
-    local lfBtn = self:JournalButton(f, 236, 24)
-    lfBtn:SetPoint("TOPRIGHT", -18, -48)
+
+    -- Clear visual break between page navigation tabs and the global Loot Filter utility button
+    local utilDiv = f:CreateTexture(nil, "ARTWORK")
+    utilDiv:SetTexture("Interface\\Buttons\\WHITE8X8")
+    utilDiv:SetSize(1, 20)
+    utilDiv:SetPoint("TOPRIGHT", -254, -50)
+    utilDiv:SetVertexColor(0.56, 0.44, 0.22, 0.68)
+    self.tabUtilDiv = utilDiv
+
+    local lfBtn = self:UtilityFilterButton(f, 228, 22)
+    lfBtn:SetPoint("TOPRIGHT", -18, -49)
+    lfBtn:SetFrameLevel((f:GetFrameLevel() or 1) + 5)
     lfBtn:SetScript("OnClick", function() UI:ToggleLootFilter() end)
     self.lootFilterTabBtn = lfBtn
 end
@@ -51,8 +92,8 @@ function UI:UpdateTabs()
         end
         b:Show()
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", x, -48)
-        x = x + tab.width + 5
+        b:SetPoint("TOPLEFT", x, -47)
+        x = x + tab.width + 3
         local on = (self.active == tab.page) or (tab.also and tab.also[self.active]) or false
         if on then b:LockHighlight() else b:UnlockHighlight() end
     end
@@ -63,7 +104,7 @@ function UI:UpdateTabs()
         self.detailBack:SetText("<- " .. L["Back"])
     end
     if self.lootFilterTabBtn and DJ.LootFilter then
-        self.lootFilterTabBtn:SetText(DJ.LootFilter:ButtonSummary())
+        self.lootFilterTabBtn:SetText(FILTER_BTN_ICON .. DJ.LootFilter:ButtonSummary())
         if DJ.LootFilter:Settings().enabled then
             self.lootFilterTabBtn:LockHighlight()
         else

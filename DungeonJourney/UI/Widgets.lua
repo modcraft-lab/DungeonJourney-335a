@@ -140,6 +140,258 @@ function UI:JournalButton(parent, width, height)
     return b
 end
 
+-- Primary Folder-Tab Button for top window navigation (distinct from secondary filter pills)
+local function paintNavTab(b)
+    if b._djLocked then
+        b._djBg:SetVertexColor(0.22, 0.138, 0.046, 0.99)
+        b._djTopAccent:SetHeight(2)
+        b._djTopAccent:SetVertexColor(1.00, 0.82, 0.28, 1.0)
+        b._djLeftEdge:SetVertexColor(0.86, 0.66, 0.24, 1.0)
+        b._djRightEdge:SetVertexColor(0.86, 0.66, 0.24, 1.0)
+        b._djBottomSeam:Show()
+        b._djLabel:SetTextColor(1.00, 0.90, 0.44)
+    elseif b._djHovered then
+        b._djBg:SetVertexColor(0.14, 0.098, 0.044, 0.96)
+        b._djTopAccent:SetHeight(1)
+        b._djTopAccent:SetVertexColor(0.76, 0.58, 0.24, 0.95)
+        b._djLeftEdge:SetVertexColor(0.62, 0.47, 0.20, 0.92)
+        b._djRightEdge:SetVertexColor(0.62, 0.47, 0.20, 0.92)
+        b._djBottomSeam:Hide()
+        b._djLabel:SetTextColor(0.98, 0.88, 0.56)
+    else
+        b._djBg:SetVertexColor(0.056, 0.048, 0.040, 0.92)
+        b._djTopAccent:SetHeight(1)
+        b._djTopAccent:SetVertexColor(0.36, 0.28, 0.16, 0.72)
+        b._djLeftEdge:SetVertexColor(0.32, 0.25, 0.14, 0.68)
+        b._djRightEdge:SetVertexColor(0.32, 0.25, 0.14, 0.68)
+        b._djBottomSeam:Hide()
+        b._djLabel:SetTextColor(0.76, 0.70, 0.58)
+    end
+end
+
+function UI:NavTabButton(parent, width, height)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(width or 100, height or 28)
+    b._djLocked = false
+    b._djHovered = false
+
+    local bg = b:CreateTexture(nil, "BACKGROUND")
+    bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bg:SetPoint("TOPLEFT", 1, -1)
+    bg:SetPoint("BOTTOMRIGHT", -1, 0)
+    b._djBg = bg
+
+    local topA = b:CreateTexture(nil, "ARTWORK")
+    topA:SetTexture("Interface\\Buttons\\WHITE8X8")
+    topA:SetPoint("TOPLEFT", 0, 0)
+    topA:SetPoint("TOPRIGHT", 0, 0)
+    topA:SetHeight(1)
+    b._djTopAccent = topA
+
+    local leftE = b:CreateTexture(nil, "ARTWORK")
+    leftE:SetTexture("Interface\\Buttons\\WHITE8X8")
+    leftE:SetPoint("TOPLEFT", 0, 0)
+    leftE:SetPoint("BOTTOMLEFT", 0, 0)
+    leftE:SetWidth(1)
+    b._djLeftEdge = leftE
+
+    local rightE = b:CreateTexture(nil, "ARTWORK")
+    rightE:SetTexture("Interface\\Buttons\\WHITE8X8")
+    rightE:SetPoint("TOPRIGHT", 0, 0)
+    rightE:SetPoint("BOTTOMRIGHT", 0, 0)
+    rightE:SetWidth(1)
+    b._djRightEdge = rightE
+
+    -- Seam patch extends 2px below tab bottom when active, covering the continuous tab-rail divider
+    local seam = b:CreateTexture(nil, "OVERLAY")
+    seam:SetTexture("Interface\\Buttons\\WHITE8X8")
+    seam:SetPoint("BOTTOMLEFT", 1, -2)
+    seam:SetPoint("BOTTOMRIGHT", -1, -2)
+    seam:SetHeight(3)
+    seam:SetVertexColor(0.22, 0.138, 0.046, 1.0)
+    seam:Hide()
+    b._djBottomSeam = seam
+
+    local fs = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    fs:SetPoint("LEFT", 5, 0)
+    fs:SetPoint("RIGHT", -5, 0)
+    fs:SetHeight(14)
+    fs:SetJustifyH("CENTER")
+    b._djLabel = fs
+
+    function b:SetText(txt) self._djLabel:SetText(tostring(txt or "")) end
+    function b:GetText() return self._djLabel:GetText() end
+    function b:GetFontString() return self._djLabel end
+    function b:LockHighlight()
+        self._djLocked = true
+        self:SetFrameLevel((parent:GetFrameLevel() or 1) + 6)
+        paintNavTab(self)
+    end
+    function b:UnlockHighlight()
+        self._djLocked = false
+        self:SetFrameLevel((parent:GetFrameLevel() or 1) + 3)
+        paintNavTab(self)
+    end
+
+    b:HookScript("OnEnter", function(self) self._djHovered = true; paintNavTab(self) end)
+    b:HookScript("OnLeave", function(self) self._djHovered = false; paintNavTab(self) end)
+    paintNavTab(b)
+    return b
+end
+
+-- Compact Flat Secondary Filter/Toggle Pill (visually subordinate to primary NavTabButton)
+local function paintFilterPill(b)
+    if not b._djEnabled then
+        b._djEdge:SetVertexColor(0.22, 0.20, 0.16, 0.72)
+        b._djBg:SetVertexColor(0.042, 0.040, 0.036, 0.85)
+        b._djActiveBar:Hide()
+        b._djLabel:SetTextColor(0.45, 0.43, 0.39)
+    elseif b._djLocked then
+        b._djEdge:SetVertexColor(0.84, 0.65, 0.25, 0.96)
+        b._djBg:SetVertexColor(0.21, 0.145, 0.052, 0.96)
+        b._djActiveBar:Show()
+        b._djLabel:SetTextColor(1.00, 0.89, 0.42)
+    elseif b._djHovered then
+        b._djEdge:SetVertexColor(0.66, 0.52, 0.24, 0.94)
+        b._djBg:SetVertexColor(0.13, 0.105, 0.065, 0.96)
+        b._djActiveBar:Hide()
+        b._djLabel:SetTextColor(0.98, 0.92, 0.74)
+    else
+        b._djEdge:SetVertexColor(0.30, 0.25, 0.17, 0.80)
+        b._djBg:SetVertexColor(0.058, 0.054, 0.048, 0.92)
+        b._djActiveBar:Hide()
+        b._djLabel:SetTextColor(0.76, 0.73, 0.66)
+    end
+end
+
+function UI:FilterPill(parent, width, height)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(width or 84, height or 21)
+    b._djEnabled = true
+    b._djLocked = false
+    b._djHovered = false
+
+    local edge = b:CreateTexture(nil, "BACKGROUND")
+    edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    edge:SetAllPoints()
+    b._djEdge = edge
+
+    local bg = b:CreateTexture(nil, "BORDER")
+    bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bg:SetPoint("TOPLEFT", 1, -1)
+    bg:SetPoint("BOTTOMRIGHT", -1, 1)
+    b._djBg = bg
+
+    local bar = b:CreateTexture(nil, "ARTWORK")
+    bar:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bar:SetPoint("BOTTOMLEFT", 2, 1)
+    bar:SetPoint("BOTTOMRIGHT", -2, 1)
+    bar:SetHeight(2)
+    bar:SetVertexColor(0.96, 0.76, 0.24, 0.88)
+    bar:Hide()
+    b._djActiveBar = bar
+
+    local fs = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    fs:SetPoint("LEFT", 4, 0)
+    fs:SetPoint("RIGHT", -4, 0)
+    fs:SetHeight(14)
+    fs:SetJustifyH("CENTER")
+    b._djLabel = fs
+
+    function b:SetText(txt) self._djLabel:SetText(tostring(txt or "")) end
+    function b:GetText() return self._djLabel:GetText() end
+    function b:GetFontString() return self._djLabel end
+    function b:LockHighlight() self._djLocked = true; paintFilterPill(self) end
+    function b:UnlockHighlight() self._djLocked = false; paintFilterPill(self) end
+    local origEnable, origDisable = b.Enable, b.Disable
+    function b:Enable() self._djEnabled = true; if origEnable then origEnable(self) end; paintFilterPill(self) end
+    function b:Disable() self._djEnabled = false; if origDisable then origDisable(self) end; paintFilterPill(self) end
+
+    b:HookScript("OnEnter", function(self) self._djHovered = true; paintFilterPill(self) end)
+    b:HookScript("OnLeave", function(self) self._djHovered = false; paintFilterPill(self) end)
+    paintFilterPill(b)
+    return b
+end
+
+-- Distinct Utility Pill for the global Loot Filter action in the header strip (emerald/slate palette so it never looks like a page tab)
+local function paintUtilityPill(b)
+    if b._djLocked then
+        b._djEdge:SetVertexColor(0.36, 0.78, 0.44, 0.98)
+        b._djBg:SetVertexColor(0.085, 0.20, 0.11, 0.96)
+        b._djLabel:SetTextColor(0.76, 1.00, 0.78)
+    elseif b._djHovered then
+        b._djEdge:SetVertexColor(0.68, 0.56, 0.28, 0.96)
+        b._djBg:SetVertexColor(0.13, 0.115, 0.085, 0.96)
+        b._djLabel:SetTextColor(0.98, 0.92, 0.72)
+    else
+        b._djEdge:SetVertexColor(0.36, 0.31, 0.22, 0.88)
+        b._djBg:SetVertexColor(0.068, 0.064, 0.058, 0.95)
+        b._djLabel:SetTextColor(0.82, 0.78, 0.68)
+    end
+end
+
+function UI:UtilityFilterButton(parent, width, height)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(width or 224, height or 22)
+    b._djLocked = false
+    b._djHovered = false
+
+    local edge = b:CreateTexture(nil, "BACKGROUND")
+    edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    edge:SetAllPoints()
+    b._djEdge = edge
+
+    local bg = b:CreateTexture(nil, "BORDER")
+    bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bg:SetPoint("TOPLEFT", 1, -1)
+    bg:SetPoint("BOTTOMRIGHT", -1, 1)
+    b._djBg = bg
+
+    local fs = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    fs:SetPoint("LEFT", 6, 0)
+    fs:SetPoint("RIGHT", -6, 0)
+    fs:SetHeight(14)
+    fs:SetJustifyH("CENTER")
+    b._djLabel = fs
+
+    function b:SetText(txt) self._djLabel:SetText(tostring(txt or "")) end
+    function b:GetText() return self._djLabel:GetText() end
+    function b:GetFontString() return self._djLabel end
+    function b:LockHighlight() self._djLocked = true; paintUtilityPill(self) end
+    function b:UnlockHighlight() self._djLocked = false; paintUtilityPill(self) end
+
+    b:HookScript("OnEnter", function(self) self._djHovered = true; paintUtilityPill(self) end)
+    b:HookScript("OnLeave", function(self) self._djHovered = false; paintUtilityPill(self) end)
+    paintUtilityPill(b)
+    return b
+end
+
+-- Recessed Toolbar Strip Backdrop & Vertical Group Divider for secondary view filters
+function UI:StyleFilterToolbar(frame)
+    if frame._djToolbarStyled then return frame end
+    frame._djToolbarStyled = true
+    local edge = frame:CreateTexture(nil, "BACKGROUND")
+    edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    edge:SetAllPoints()
+    edge:SetVertexColor(0.32, 0.26, 0.16, 0.72)
+
+    local fill = frame:CreateTexture(nil, "BORDER")
+    fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+    fill:SetPoint("TOPLEFT", 1, -1)
+    fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    fill:SetVertexColor(0.048, 0.044, 0.038, 0.92)
+    return frame
+end
+
+function UI:ToolbarDivider(parent, point, x, y, height)
+    local div = parent:CreateTexture(nil, "ARTWORK")
+    div:SetTexture("Interface\\Buttons\\WHITE8X8")
+    div:SetSize(1, height or 18)
+    div:SetPoint(point or "LEFT", parent, point or "LEFT", x or 0, y or 0)
+    div:SetVertexColor(0.46, 0.36, 0.20, 0.58)
+    return div
+end
+
 function UI:IsFavourite(key)
     return DJ.db and DJ.db.favourites and DJ.db.favourites[key] == true or false
 end

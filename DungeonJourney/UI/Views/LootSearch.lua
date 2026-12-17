@@ -189,29 +189,30 @@ end
 local function ensureLootSearchLayout(page)
     if page.toolbar then return page.toolbar end
     local tb = CreateFrame("Frame", nil, page.frame)
-    tb:SetPoint("TOPLEFT", 0, 0)
+    tb:SetPoint("TOPLEFT", 4, 0)
     tb:SetPoint("TOPRIGHT", -28, 0)
     tb:SetHeight(146)
+    UI:StyleFilterToolbar(tb)
     page.toolbar = tb
 
     page.scroll:ClearAllPoints()
-    page.scroll:SetPoint("TOPLEFT", 0, -150)
+    page.scroll:SetPoint("TOPLEFT", 0, -152)
     page.scroll:SetPoint("BOTTOMRIGHT", -28, 0)
 
     tb.headerTitle = tb:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    tb.headerTitle:SetPoint("TOPLEFT", 8, -2)
+    tb.headerTitle:SetPoint("TOPLEFT", 10, -4)
     tb.headerTitle:SetTextColor(1.00, 0.86, 0.34)
 
     tb.countLabel = tb:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    tb.countLabel:SetPoint("TOPRIGHT", -4, -6)
+    tb.countLabel:SetPoint("TOPRIGHT", -10, -7)
     tb.countLabel:SetJustifyH("RIGHT")
     tb.countLabel:SetTextColor(0.84, 0.80, 0.70)
 
-    -- Row 1: Expansion & Dungeon/Raid buttons
+    -- Row 1: Expansion & Dungeon/Raid filter pills
     tb.expBtns = {}
     local x = 8
     for i, ch in ipairs(EXP_QUICK) do
-        local b = UI:JournalButton(tb, ch.width, 22)
+        local b = UI:FilterPill(tb, ch.width, 22)
         b:SetPoint("TOPLEFT", x, -26)
         b.choice = ch
         local val = ch.key
@@ -220,14 +221,14 @@ local function ensureLootSearchLayout(page)
             UI:Refresh()
         end)
         tb.expBtns[i] = b
-        x = x + ch.width + 5
+        x = x + ch.width + 3
     end
 
     tb.kindBtns = {}
-    local rx = -4
+    local rx = -8
     for i = #KIND_QUICK, 1, -1 do
         local ch = KIND_QUICK[i]
-        local b = UI:JournalButton(tb, ch.width, 22)
+        local b = UI:FilterPill(tb, ch.width, 22)
         b:SetPoint("TOPRIGHT", rx, -26)
         b.choice = ch
         local val = ch.key
@@ -236,11 +237,11 @@ local function ensureLootSearchLayout(page)
             UI:Refresh()
         end)
         tb.kindBtns[i] = b
-        rx = rx - ch.width - 5
+        rx = rx - ch.width - 3
     end
 
-    tb.catBtn = UI:JournalButton(tb, 106, 22)
-    tb.catBtn:SetPoint("TOPRIGHT", rx, -26)
+    tb.catBtn = UI:FilterPill(tb, 106, 22)
+    tb.catBtn:SetPoint("TOPRIGHT", rx - 4, -26)
     tb.catBtn:SetScript("OnClick", function()
         local db = LF:Settings()
         db.includeCatalog = not (db.includeCatalog ~= false)
@@ -306,7 +307,7 @@ local function ensureLootSearchLayout(page)
     tb.lvlBtns = {}
     local lx = 86
     for i, ch in ipairs(LVL_QUICK) do
-        local b = UI:JournalButton(tb, ch.width, 20)
+        local b = UI:FilterPill(tb, ch.width, 20)
         b:SetPoint("TOPLEFT", lx, -84)
         b.choice = ch
         b:SetScript("OnClick", function()

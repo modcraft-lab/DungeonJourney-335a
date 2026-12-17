@@ -462,7 +462,7 @@ end
 function UI:RefreshRail()
     local rail = self.rail
     local keys = {}
-    for _, key in ipairs(DJ.Data:GetDungeonOrder()) do
+    for _, key in ipairs(self.GetSortedDungeonOrder and self:GetSortedDungeonOrder() or DJ.Data:GetDungeonOrder()) do
         if self:IsDungeonVisible(key) or key == self.selectedDungeon then
             keys[#keys + 1] = key
         end
@@ -665,7 +665,7 @@ end
 function UI:Page(key)
     if self.views[key] then return self.views[key] end
     local frame = CreateFrame("Frame", nil, self.frame)
-    frame:SetPoint("TOPLEFT", 18, -78)
+    frame:SetPoint("TOPLEFT", 18, -82)
     frame:SetPoint("BOTTOMRIGHT", -18, 20)
     local page = self:BuildScrollArea(frame, 960, "DungeonJourneyScroll" .. key)
     page.frame = frame
@@ -753,7 +753,7 @@ function UI:Refresh()
 
     Compat.SetShown(self.rail, showRail)
     self.rail:ClearAllPoints()
-    self.rail:SetPoint("TOPLEFT", 18, -76)
+    self.rail:SetPoint("TOPLEFT", 18, -82)
     self.rail:SetPoint("BOTTOMLEFT", 18, bottom)
     if showRail then
         if attCategory then self:RefreshAttunementRail(attCategory) else self:RefreshRail() end
@@ -762,12 +762,12 @@ function UI:Refresh()
     local leftEdge = showRail and (18 + RAIL_WIDTH + RAIL_GAP) or 18
     page.frame:ClearAllPoints()
     page.width = (showPane and (964 - PANE_WIDTH - PANE_GAP) or 964) - (showRail and (RAIL_WIDTH + RAIL_GAP) or 0)
-    page.frame:SetPoint("TOPLEFT", leftEdge, -78)
+    page.frame:SetPoint("TOPLEFT", leftEdge, -82)
     page.frame:SetPoint("BOTTOMRIGHT", showPane and -(18 + PANE_WIDTH + PANE_GAP) or -18, bottom)
     page.content:SetWidth(page.width)
 
     self.detailPane.frame:ClearAllPoints()
-    self.detailPane.frame:SetPoint("TOPRIGHT", -18, -78)
+    self.detailPane.frame:SetPoint("TOPRIGHT", -18, -82)
     self.detailPane.frame:SetPoint("BOTTOMRIGHT", -18, bottom)
     self.detailPane.frame:SetWidth(PANE_WIDTH)
     Compat.SetShown(self.detailPane.frame, showPane)
