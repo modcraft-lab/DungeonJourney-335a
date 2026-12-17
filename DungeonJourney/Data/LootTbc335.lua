@@ -122,6 +122,12 @@ bosses[#bosses + 1] = {name="Broggok",npcID=17380,level="63",lootByMode={["norma
   {itemID=27490,name="Firebrand Battleaxe",quality=3,slot="One-Hand, Axe",dropRate="9.72%",weaponKey="AXE_1H"}
 }}}
 bosses[#bosses + 1] = {name="Keli'dan the Breaker",npcID=17377,level="63",lootByMode={["normal"]={
+  {itemID=24397,name="Raiments of Divine Authority",quality=3,slot="Chest, Cloth",dropRate="16.92%",armorKey="CLOTH"},
+  {itemID=24395,name="Mindfire Waistband",quality=3,slot="Waist, Cloth",dropRate="16.64%",armorKey="CLOTH"},
+  {itemID=24398,name="Mantle of the Dusk-Dweller",quality=3,slot="Shoulder, Leather",dropRate="14.29%",armorKey="LEATHER"},
+  {itemID=24396,name="Vest of Vengeance",quality=3,slot="Chest, Leather",dropRate="15.46%",armorKey="LEATHER"},
+  {itemID=24394,name="Warsong Howling Axe",quality=3,slot="Two-Hand, Axe",dropRate="15.52%",weaponKey="AXE_2H"}
+},["heroic"]={
   {itemID=28264,name="Wastewalker Tunic",quality=3,slot="Chest, Leather (D3)",dropRate="6.82%",armorKey="LEATHER"},
   {itemID=27497,name="Doomplate Gauntlets",quality=3,slot="Hands, Plate (D3)",dropRate="9.09%",armorKey="PLATE"},
   {itemID=27506,name="Robe of Effervescent Light",quality=3,slot="Chest, Cloth",dropRate="17.42%",armorKey="CLOTH"},
@@ -142,12 +148,7 @@ bosses[#bosses + 1] = {name="Keli'dan the Breaker",npcID=17377,level="63",lootBy
   {itemID=32080,name="Mantle of Shadowy Embrace",quality=4,slot="Shoulder, Leather",armorKey="LEATHER"},
   {itemID=29245,name="Wave-Crest Striders",quality=4,slot="Feet, Mail",dropRate="3.79%",armorKey="MAIL"},
   {itemID=29239,name="Eaglecrest Warboots",quality=4,slot="Feet, Plate",dropRate="6.82%",armorKey="PLATE"},
-  {itemID=29347,name="Talisman of the Breaker",quality=4,slot="Neck",dropRate="7.58%"},
-  {itemID=24397,name="Raiments of Divine Authority",quality=3,slot="Chest, Cloth",dropRate="16.92%",armorKey="CLOTH"},
-  {itemID=24395,name="Mindfire Waistband",quality=3,slot="Waist, Cloth",dropRate="16.64%",armorKey="CLOTH"},
-  {itemID=24398,name="Mantle of the Dusk-Dweller",quality=3,slot="Shoulder, Leather",dropRate="14.29%",armorKey="LEATHER"},
-  {itemID=24396,name="Vest of Vengeance",quality=3,slot="Chest, Leather",dropRate="15.46%",armorKey="LEATHER"},
-  {itemID=24394,name="Warsong Howling Axe",quality=3,slot="Two-Hand, Axe",dropRate="15.52%",weaponKey="AXE_2H"}
+  {itemID=29347,name="Talisman of the Breaker",quality=4,slot="Neck",dropRate="7.58%"}
 }}}
 D.companion["blood_furnace"] = {location="Hellfire Peninsula", bosses=bosses}
 end)()
@@ -192,6 +193,12 @@ bosses[#bosses + 1] = {name="Rokmar the Crackler",npcID=17991,level="64",lootByM
   {itemID=27551,name="Skeletal Necklace of Battlerage",quality=3,slot="Neck",dropRate="16.25%"}
 }}}
 bosses[#bosses + 1] = {name="Quagmirran",npcID=17942,level="64",lootByMode={["normal"]={
+  {itemID=24362,name="Spore-Soaked Vaneer",quality=3,slot="Back",dropRate="10.63%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=24365,name="Deft Handguards",quality=3,slot="Hands, Leather",dropRate="10.89%",armorKey="LEATHER"},
+  {itemID=24366,name="Scorpid-Sting Mantle",quality=3,slot="Shoulder, Mail",dropRate="11.72%",armorKey="MAIL"},
+  {itemID=24363,name="Unscarred Breastplate",quality=3,slot="Chest, Plate",dropRate="9.54%",armorKey="PLATE"},
+  {itemID=24364,name="Azureplate Greaves",quality=3,slot="Legs, Plate",dropRate="9.98%",armorKey="PLATE"}
+},["heroic"]={
   {itemID=27796,name="Mana-Etched Spaulders",quality=3,slot="Shoulder, Cloth (D3)",dropRate="5.24%",armorKey="CLOTH"},
   {itemID=27713,name="Pauldrons of Desolation",quality=3,slot="Shoulder, Mail (D3)",dropRate="10.70%",armorKey="MAIL"},
   {itemID=27742,name="Mage-Fury Girdle",quality=3,slot="Waist, Cloth",dropRate="12.00%",armorKey="CLOTH"},
@@ -212,12 +219,7 @@ bosses[#bosses + 1] = {name="Quagmirran",npcID=17942,level="64",lootByMode={["no
   {itemID=29242,name="Boots of Blasphemy",quality=4,slot="Feet, Cloth",dropRate="10.04%",armorKey="CLOTH"},
   {itemID=30538,name="Midnight Legguards",quality=4,slot="Legs, Leather",dropRate="8.95%",armorKey="LEATHER"},
   {itemID=32078,name="Pauldrons of Wild Magic",quality=4,slot="Shoulder, Mail",armorKey="MAIL"},
-  {itemID=29349,name="Adamantine Chain of the Unbroken",quality=4,slot="Neck",dropRate="1.53%"},
-  {itemID=24362,name="Spore-Soaked Vaneer",quality=3,slot="Back",dropRate="10.63%",equipLoc="INVTYPE_CLOAK"},
-  {itemID=24365,name="Deft Handguards",quality=3,slot="Hands, Leather",dropRate="10.89%",armorKey="LEATHER"},
-  {itemID=24366,name="Scorpid-Sting Mantle",quality=3,slot="Shoulder, Mail",dropRate="11.72%",armorKey="MAIL"},
-  {itemID=24363,name="Unscarred Breastplate",quality=3,slot="Chest, Plate",dropRate="9.54%",armorKey="PLATE"},
-  {itemID=24364,name="Azureplate Greaves",quality=3,slot="Legs, Plate",dropRate="9.98%",armorKey="PLATE"}
+  {itemID=29349,name="Adamantine Chain of the Unbroken",quality=4,slot="Neck",dropRate="1.53%"}
 }}}
 D.companion["slave_pens"] = {location="Zangarmarsh", bosses=bosses}
 end)()
@@ -468,7 +470,7 @@ bosses[#bosses + 1] = {name="Exarch Maladaar",npcID=18373,level="67",lootByMode=
   {itemID=27416,name="Fetish of the Fallen",quality=3,slot="Trinket",dropRate="12.81%"},
   {itemID=27412,name="Ironstaff of Regeneration",quality=3,slot="Staff",dropRate="11.95%",weaponKey="STAFF"}
 }}}
-bosses[#bosses + 1] = {name="Avatar of the Martyred",npcID=18478,level="67",lootByMode={["normal"]={
+bosses[#bosses + 1] = {name="Avatar of the Martyred",npcID=18478,level="67",lootByMode={["heroic"]={
   {itemID=27878,name="Auchenai Death Shroud",quality=3,slot="Back",dropRate="4.41%",equipLoc="INVTYPE_CLOAK"},
   {itemID=28268,name="Natural Mender's Wraps",quality=3,slot="Hands, Leather",dropRate="3.94%",armorKey="LEATHER"},
   {itemID=27876,name="Will of the Fallen Exarch",quality=3,slot="Main Hand, Mace",dropRate="5.10%",weaponKey="MACE_1H"},
@@ -600,6 +602,15 @@ bosses[#bosses + 1] = {name="Darkweaver Syth",npcID=18472,level="69",lootByMode=
   {itemID=27917,name="Libram of the Eternal Rest",quality=3,slot="Relic, Libram",dropRate="14.12%",armorKey="LIBRAM"},
   {itemID=27916,name="Sethekk Feather-Darts",quality=3,slot="Thrown",dropRate="11.34%",weaponKey="THROWN"},
   {itemID=24160,name="Design: Khorium Inferno Band",quality=3,slot="Jewelcrafting (355)",dropRate="0.29%"},
+  {itemID=27633,name="Terokk's Mask",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
+  {itemID=27919,name="Light-Woven Slippers",quality=3,slot="Feet, Cloth",dropRate="13.90%",armorKey="CLOTH"},
+  {itemID=27914,name="Moonstrider Boots",quality=3,slot="Feet, Leather",dropRate="12.26%",armorKey="LEATHER"},
+  {itemID=27915,name="Sky-Hunter Swift Boots",quality=3,slot="Feet, Mail",dropRate="11.74%",armorKey="MAIL"},
+  {itemID=27918,name="Bands of Syth",quality=3,slot="Wrist, Plate",dropRate="11.81%",armorKey="PLATE"},
+  {itemID=27917,name="Libram of the Eternal Rest",quality=3,slot="Relic, Libram",dropRate="14.12%",armorKey="LIBRAM"},
+  {itemID=27916,name="Sethekk Feather-Darts",quality=3,slot="Thrown",dropRate="11.34%",weaponKey="THROWN"},
+  {itemID=24160,name="Design: Khorium Inferno Band",quality=3,slot="Jewelcrafting (355)",dropRate="0.29%"},
   {itemID=27633,name="Terokk's Mask",quality=1,slot="Quest Item",dropRate="100%"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30553,name="Pristine Fire Opal",quality=4,slot="Gem",dropRate="15.73%"},
@@ -608,6 +619,20 @@ bosses[#bosses + 1] = {name="Darkweaver Syth",npcID=18472,level="69",lootByMode=
   {itemID=25461,name="Book of Forgotten Names",quality=1,slot="Quest Item",dropRate="100%"}
 }}}
 bosses[#bosses + 1] = {name="Talon King Ikiss",npcID=18473,level="69",lootByMode={["normal"]={
+  {itemID=27948,name="Trousers of Oblivion",quality=3,slot="Legs, Cloth (D3)",dropRate="8.89%",armorKey="CLOTH"},
+  {itemID=27838,name="Incanter's Trousers",quality=3,slot="Legs, Cloth (D3)",dropRate="9.54%",armorKey="CLOTH"},
+  {itemID=27875,name="Hallowed Trousers",quality=3,slot="Legs, Cloth (D3)",dropRate="10.28%",armorKey="CLOTH"},
+  {itemID=27776,name="Shoulderpads of Assassination",quality=3,slot="Shoulder, Leather (D3)",dropRate="10.21%",armorKey="LEATHER"},
+  {itemID=27936,name="Greaves of Desolation",quality=3,slot="Legs, Mail (D3)",dropRate="12.00%",armorKey="MAIL"},
+  {itemID=27946,name="Avian Cloak of Feathers",quality=3,slot="Back",dropRate="10.21%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=27981,name="Sethekk Oracle Cloak",quality=3,slot="Back",dropRate="10.00%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=27985,name="Deathforge Girdle",quality=3,slot="Waist, Plate",dropRate="9.24%",armorKey="PLATE"},
+  {itemID=27925,name="Ravenclaw Band",quality=3,slot="Ring",dropRate="12.79%"},
+  {itemID=27980,name="Terokk's Nightmace",quality=3,slot="One-Hand, Mace",dropRate="11.18%",weaponKey="MACE_1H"},
+  {itemID=27986,name="Crow Wing Reaper",quality=3,slot="Two-Hand, Axe",dropRate="8.50%",weaponKey="AXE_2H"},
+  {itemID=27632,name="Terokk's Quill",quality=1,slot="Quest Item",dropRate="100%"},
+  {itemID=27991,name="Shadow Labyrinth Key",quality=1,slot="Key",dropRate="100%"}
+},["heroic"]={
   {itemID=27948,name="Trousers of Oblivion",quality=3,slot="Legs, Cloth (D3)",dropRate="8.89%",armorKey="CLOTH"},
   {itemID=27838,name="Incanter's Trousers",quality=3,slot="Legs, Cloth (D3)",dropRate="9.54%",armorKey="CLOTH"},
   {itemID=27875,name="Hallowed Trousers",quality=3,slot="Legs, Cloth (D3)",dropRate="10.28%",armorKey="CLOTH"},
@@ -675,6 +700,14 @@ bosses[#bosses + 1] = {name="Hydromancer Thespia",npcID=17797,level="72",lootByM
   {itemID=27783,name="Moonrage Girdle",quality=3,slot="Waist, Leather",dropRate="18.71%",armorKey="LEATHER"},
   {itemID=27784,name="Scintillating Coral Band",quality=3,slot="Ring",dropRate="16.72%"},
   {itemID=29673,name="Pattern: Frost Armor Kit",quality=2,slot="Leatherworking (340)",dropRate="0.60%"},
+  {itemID=30828,name="Vial of Underworld Loam",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
+  {itemID=27508,name="Incanter's Gloves",quality=3,slot="Hands, Cloth (D3)",dropRate="17.09%",armorKey="CLOTH"},
+  {itemID=27789,name="Cloak of Whispering Shells",quality=3,slot="Back",dropRate="14.32%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=27787,name="Chestguard of No Remorse",quality=3,slot="Chest, Leather",dropRate="17.65%",armorKey="LEATHER"},
+  {itemID=27783,name="Moonrage Girdle",quality=3,slot="Waist, Leather",dropRate="18.71%",armorKey="LEATHER"},
+  {itemID=27784,name="Scintillating Coral Band",quality=3,slot="Ring",dropRate="16.72%"},
+  {itemID=29673,name="Pattern: Frost Armor Kit",quality=2,slot="Leatherworking (340)",dropRate="0.60%"},
   {itemID=30828,name="Vial of Underworld Loam",quality=1,slot="Quest Item",dropRate="100%"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30550,name="Sundered Chrysoprase",quality=4,slot="Gem",dropRate="8.59%"},
@@ -687,6 +720,13 @@ bosses[#bosses + 1] = {name="Mekgineer Steamrigger",npcID=17796,level="72",lootB
   {itemID=27792,name="Steam-Hinge Chain of Valor",quality=3,slot="Neck",dropRate="14.49%"},
   {itemID=27791,name="Serpentcrest Life-Staff",quality=3,slot="Staff",dropRate="17.09%",weaponKey="STAFF"},
   {itemID=27794,name="Recoilless Rocket Ripper X-54",quality=3,slot="Gun",dropRate="15.88%",weaponKey="GUN"},
+  {itemID=23887,name="Schematic: Rocket Boots Xtreme",quality=3,slot="Engineering (355)",dropRate="0.52%"}
+},["heroic"]={
+  {itemID=27793,name="Earth Mantle Handwraps",quality=3,slot="Hands, Mail",dropRate="16.92%",armorKey="MAIL"},
+  {itemID=27790,name="Mask of Pennance",quality=3,slot="Head, Plate",dropRate="16.65%",armorKey="PLATE"},
+  {itemID=27792,name="Steam-Hinge Chain of Valor",quality=3,slot="Neck",dropRate="14.49%"},
+  {itemID=27791,name="Serpentcrest Life-Staff",quality=3,slot="Staff",dropRate="17.09%",weaponKey="STAFF"},
+  {itemID=27794,name="Recoilless Rocket Ripper X-54",quality=3,slot="Gun",dropRate="15.88%",weaponKey="GUN"},
   {itemID=23887,name="Schematic: Rocket Boots Xtreme",quality=3,slot="Engineering (355)",dropRate="0.52%"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30550,name="Sundered Chrysoprase",quality=4,slot="Gem",dropRate="8.59%"},
@@ -694,6 +734,20 @@ bosses[#bosses + 1] = {name="Mekgineer Steamrigger",npcID=17796,level="72",lootB
   {itemID=30549,name="Shifting Tanzanite",quality=4,slot="Gem",dropRate="1.56%"}
 }}}
 bosses[#bosses + 1] = {name="Warlord Kalithresh",npcID=17798,level="72",lootByMode={["normal"]={
+  {itemID=24313,name="Pattern: Battlecast Hood",quality=4,slot="Tailoring (375)",dropRate="0.20%"},
+  {itemID=27738,name="Incanter's Pauldrons",quality=3,slot="Shoulder, Cloth (D3)",dropRate="12.25%",armorKey="CLOTH"},
+  {itemID=27737,name="Moonglade Shoulders",quality=3,slot="Shoulder, Leather (D3)",dropRate="12.89%",armorKey="LEATHER"},
+  {itemID=27801,name="Beast Lord Mantle",quality=3,slot="Shoulder, Mail (D3)",dropRate="10.63%",armorKey="MAIL"},
+  {itemID=27510,name="Tidefury Gauntlets",quality=3,slot="Hands, Mail (D3)",dropRate="12.45%",armorKey="MAIL"},
+  {itemID=27874,name="Beast Lord Leggings",quality=3,slot="Legs, Mail (D3)",dropRate="9.56%",armorKey="MAIL"},
+  {itemID=28203,name="Breastplate of the Righteous",quality=3,slot="Chest, Plate (D3)",dropRate="10.98%",armorKey="PLATE"},
+  {itemID=27475,name="Gauntlets of the Bold",quality=3,slot="Hands, Plate (D3)",dropRate="10.05%",armorKey="PLATE"},
+  {itemID=27804,name="Devilshark Cape",quality=3,slot="Back",dropRate="12.18%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=27799,name="Vermillion Robes of the Dominant",quality=3,slot="Chest, Cloth",dropRate="12.47%",armorKey="CLOTH"},
+  {itemID=27795,name="Sash of Serpentra",quality=3,slot="Waist, Cloth",dropRate="11.03%",armorKey="CLOTH"},
+  {itemID=27806,name="Fathomheart Gauntlets",quality=3,slot="Hands, Mail",dropRate="14.84%",armorKey="MAIL"},
+  {itemID=27805,name="Ring of the Silver Hand",quality=3,slot="Ring",dropRate="13.95%"}
+},["heroic"]={
   {itemID=24313,name="Pattern: Battlecast Hood",quality=4,slot="Tailoring (375)",dropRate="0.20%"},
   {itemID=27738,name="Incanter's Pauldrons",quality=3,slot="Shoulder, Cloth (D3)",dropRate="12.25%",armorKey="CLOTH"},
   {itemID=27737,name="Moonglade Shoulders",quality=3,slot="Shoulder, Leather (D3)",dropRate="12.89%",armorKey="LEATHER"},
@@ -741,6 +795,13 @@ bosses[#bosses + 1] = {name="Ambassador Hellmaw",npcID=18731,level="72",lootByMo
   {itemID=27884,name="Ornate Boots of the Sanctified",quality=3,slot="Feet, Plate",dropRate="13.15%",armorKey="PLATE"},
   {itemID=27886,name="Idol of the Emerald Queen",quality=3,slot="Relic, Idol",dropRate="12.94%",armorKey="IDOL"},
   {itemID=27887,name="Platinum Shield of the Valorous",quality=3,slot="Shield",dropRate="10.88%",armorKey="SHIELD"},
+  {itemID=27885,name="Soul-Wand of the Aldor",quality=3,slot="Wand",dropRate="13.34%",weaponKey="WAND"}
+},["heroic"]={
+  {itemID=27889,name="Jaedenfire Gloves of Annihilation",quality=3,slot="Hands, Cloth",dropRate="13.58%",armorKey="CLOTH"},
+  {itemID=27888,name="Dream-Wing Helm",quality=3,slot="Head, Mail",dropRate="11.81%",armorKey="MAIL"},
+  {itemID=27884,name="Ornate Boots of the Sanctified",quality=3,slot="Feet, Plate",dropRate="13.15%",armorKey="PLATE"},
+  {itemID=27886,name="Idol of the Emerald Queen",quality=3,slot="Relic, Idol",dropRate="12.94%",armorKey="IDOL"},
+  {itemID=27887,name="Platinum Shield of the Valorous",quality=3,slot="Shield",dropRate="10.88%",armorKey="SHIELD"},
   {itemID=27885,name="Soul-Wand of the Aldor",quality=3,slot="Wand",dropRate="13.34%",weaponKey="WAND"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30563,name="Regal Tanzanite",quality=4,slot="Gem",dropRate="16.67%"},
@@ -748,6 +809,15 @@ bosses[#bosses + 1] = {name="Ambassador Hellmaw",npcID=18731,level="72",lootByMo
   {itemID=30560,name="Rune Covered Chrysoprase",quality=4,slot="Gem",dropRate="15.47%"}
 }}}
 bosses[#bosses + 1] = {name="Blackheart the Inciter",npcID=18667,level="72",lootByMode={["normal"]={
+  {itemID=27468,name="Moonglade Handwraps",quality=3,slot="Hands, Leather (D3)",dropRate="6.67%",armorKey="LEATHER"},
+  {itemID=27892,name="Cloak of the Inciter",quality=3,slot="Back",dropRate="16.32%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=27893,name="Ornate Leggings of the Venerated",quality=3,slot="Legs, Plate",dropRate="13.35%",armorKey="PLATE"},
+  {itemID=28134,name="Brooch of Hightened Potential",quality=3,slot="Neck",dropRate="10.54%"},
+  {itemID=27891,name="Adamantine Figurine",quality=3,slot="Trinket",dropRate="10.93%"},
+  {itemID=27890,name="Wand of the Netherwing",quality=3,slot="Wand",dropRate="10.77%",weaponKey="WAND"},
+  {itemID=25728,name="Pattern: Stylin' Purple Hat",quality=3,slot="Leatherworking (350)",dropRate="0.94%"},
+  {itemID=30808,name="Book of Fel Names",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
   {itemID=27468,name="Moonglade Handwraps",quality=3,slot="Hands, Leather (D3)",dropRate="6.67%",armorKey="LEATHER"},
   {itemID=27892,name="Cloak of the Inciter",quality=3,slot="Back",dropRate="16.32%",equipLoc="INVTYPE_CLOAK"},
   {itemID=27893,name="Ornate Leggings of the Venerated",quality=3,slot="Legs, Plate",dropRate="13.35%",armorKey="PLATE"},
@@ -767,6 +837,13 @@ bosses[#bosses + 1] = {name="Grandmaster Vorpil",npcID=18732,level="72",lootByMo
   {itemID=27900,name="Jewel of Charismatic Mystique",quality=3,slot="Trinket",dropRate="16.64%"},
   {itemID=27901,name="Blackout Truncheon",quality=3,slot="One-Hand, Mace",dropRate="14.35%",weaponKey="MACE_1H"},
   {itemID=27898,name="Wrathfire Hand-Cannon",quality=3,slot="Gun",dropRate="14.71%",weaponKey="GUN"},
+  {itemID=30827,name="Lexicon Demonica",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
+  {itemID=27775,name="Hallowed Pauldrons",quality=3,slot="Shoulder, Cloth (D3)",dropRate="16.11%",armorKey="CLOTH"},
+  {itemID=27897,name="Breastplate of Many Graces",quality=3,slot="Chest, Plate",dropRate="12.67%",armorKey="PLATE"},
+  {itemID=27900,name="Jewel of Charismatic Mystique",quality=3,slot="Trinket",dropRate="16.64%"},
+  {itemID=27901,name="Blackout Truncheon",quality=3,slot="One-Hand, Mace",dropRate="14.35%",weaponKey="MACE_1H"},
+  {itemID=27898,name="Wrathfire Hand-Cannon",quality=3,slot="Gun",dropRate="14.71%",weaponKey="GUN"},
   {itemID=30827,name="Lexicon Demonica",quality=1,slot="Quest Item",dropRate="100%"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30563,name="Regal Tanzanite",quality=4,slot="Gem",dropRate="16.67%"},
@@ -774,6 +851,20 @@ bosses[#bosses + 1] = {name="Grandmaster Vorpil",npcID=18732,level="72",lootByMo
   {itemID=30560,name="Rune Covered Chrysoprase",quality=4,slot="Gem",dropRate="15.47%"}
 }}}
 bosses[#bosses + 1] = {name="Murmur",npcID=18708,level="72",lootByMode={["normal"]={
+  {itemID=24309,name="Pattern: Spellstrike Pants",quality=4,slot="Tailoring (375)",dropRate="0.37%"},
+  {itemID=27902,name="Silent Slippers of Meditation",quality=3,slot="Feet, Cloth",dropRate="12.28%",armorKey="CLOTH"},
+  {itemID=27912,name="Harness of the Deep Currents",quality=3,slot="Chest, Mail",dropRate="13.59%",armorKey="MAIL"},
+  {itemID=27913,name="Whispering Blade of Slaying",quality=3,slot="One-Hand, Dagger",dropRate="9.69%",weaponKey="DAGGER"},
+  {itemID=27905,name="Greatsword of Horrid Dreams",quality=3,slot="Main Hand, Sword",dropRate="9.35%",weaponKey="SWORD_1H"},
+  {itemID=27903,name="Sonic Spear",quality=3,slot="Polearm",dropRate="11.17%",weaponKey="POLEARM"},
+  {itemID=27910,name="Silvermoon Crest Shield",quality=3,slot="Shield",dropRate="12.46%",armorKey="SHIELD"},
+  {itemID=27778,name="Spaulders of Oblivion",quality=3,slot="Shoulder, Cloth (D3)",dropRate="12.28%",armorKey="CLOTH"},
+  {itemID=28232,name="Robe of Oblivion",quality=3,slot="Chest, Cloth (D3)",dropRate="10.47%",armorKey="CLOTH"},
+  {itemID=28230,name="Hallowed Garments",quality=3,slot="Chest, Cloth (D3)",dropRate="11.46%",armorKey="CLOTH"},
+  {itemID=27908,name="Leggings of Assassination",quality=3,slot="Legs, Leather (D3)",dropRate="8.76%",armorKey="LEATHER"},
+  {itemID=27909,name="Tidefury Kilt",quality=3,slot="Legs, Mail (D3)",dropRate="13.87%",armorKey="MAIL"},
+  {itemID=27803,name="Shoulderguards of the Bold",quality=3,slot="Shoulder, Plate (D3)",dropRate="9.49%",armorKey="PLATE"}
+},["heroic"]={
   {itemID=24309,name="Pattern: Spellstrike Pants",quality=4,slot="Tailoring (375)",dropRate="0.37%"},
   {itemID=27902,name="Silent Slippers of Meditation",quality=3,slot="Feet, Cloth",dropRate="12.28%",armorKey="CLOTH"},
   {itemID=27912,name="Harness of the Deep Currents",quality=3,slot="Chest, Mail",dropRate="13.59%",armorKey="MAIL"},
@@ -830,6 +921,14 @@ bosses[#bosses + 1] = {name="Grand Warlock Nethekurse",npcID=16807,level="71",lo
   {itemID=27521,name="Telaari Hunting Girdle",quality=3,slot="Waist, Mail",dropRate="16.50%",armorKey="MAIL"},
   {itemID=27520,name="Greathelm of the Unbreakable",quality=3,slot="Head, Plate",dropRate="16.47%",armorKey="PLATE"},
   {itemID=27518,name="Ivory Idol of the Moongoddess",quality=3,slot="Relic, Idol",dropRate="17.42%",armorKey="IDOL"},
+  {itemID=23735,name="Grand Warlock's Amulet",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
+  {itemID=24312,name="Pattern: Spellstrike Hood",quality=4,slot="Tailoring (375)",dropRate="0.47%"},
+  {itemID=27519,name="Cloak of Malice",quality=3,slot="Back",dropRate="17.44%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=27517,name="Bands of Nethekurse",quality=3,slot="Wrist, Cloth",dropRate="17.52%",armorKey="CLOTH"},
+  {itemID=27521,name="Telaari Hunting Girdle",quality=3,slot="Waist, Mail",dropRate="16.50%",armorKey="MAIL"},
+  {itemID=27520,name="Greathelm of the Unbreakable",quality=3,slot="Head, Plate",dropRate="16.47%",armorKey="PLATE"},
+  {itemID=27518,name="Ivory Idol of the Moongoddess",quality=3,slot="Relic, Idol",dropRate="17.42%",armorKey="IDOL"},
   {itemID=23735,name="Grand Warlock's Amulet",quality=1,slot="Quest Item",dropRate="100%"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30548,name="Polished Chrysoprase",quality=4,slot="Gem",dropRate="0.16%"},
@@ -854,6 +953,13 @@ bosses[#bosses + 1] = {name="Warbringer O'mrogg",npcID=16809,level="72",lootByMo
   {itemID=27868,name="Runesong Dagger",quality=3,slot="Main Hand, Dagger",dropRate="15.32%",weaponKey="DAGGER"},
   {itemID=27524,name="Firemaul of Destruction",quality=3,slot="Two-Hand, Mace",dropRate="17.95%",weaponKey="MACE_2H"},
   {itemID=27526,name="Skyfire Hawk-Bow",quality=3,slot="Bow",dropRate="17.31%",weaponKey="BOW"},
+  {itemID=30829,name="Tear of the Earthmother",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
+  {itemID=27802,name="Tidefury Shoulderguards",quality=3,slot="Shoulder, Mail (D3)",dropRate="17.02%",armorKey="MAIL"},
+  {itemID=27525,name="Jeweled Boots of Sanctification",quality=3,slot="Feet, Cloth",dropRate="18.26%",armorKey="CLOTH"},
+  {itemID=27868,name="Runesong Dagger",quality=3,slot="Main Hand, Dagger",dropRate="15.32%",weaponKey="DAGGER"},
+  {itemID=27524,name="Firemaul of Destruction",quality=3,slot="Two-Hand, Mace",dropRate="17.95%",weaponKey="MACE_2H"},
+  {itemID=27526,name="Skyfire Hawk-Bow",quality=3,slot="Bow",dropRate="17.31%",weaponKey="BOW"},
   {itemID=30829,name="Tear of the Earthmother",quality=1,slot="Quest Item",dropRate="100%"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30548,name="Polished Chrysoprase",quality=4,slot="Gem",dropRate="0.16%"},
@@ -861,6 +967,20 @@ bosses[#bosses + 1] = {name="Warbringer O'mrogg",npcID=16809,level="72",lootByMo
   {itemID=30546,name="Sovereign Tanzanite",quality=4,slot="Gem",dropRate="3.39%"}
 }}}
 bosses[#bosses + 1] = {name="Warchief Kargath Bladefist",npcID=16808,level="72",lootByMode={["normal"]={
+  {itemID=27536,name="Hallowed Handwraps",quality=3,slot="Hands, Cloth (D3)",dropRate="12.63%",armorKey="CLOTH"},
+  {itemID=27537,name="Gloves of Oblivion",quality=3,slot="Hands, Cloth (D3)",dropRate="12.54%",armorKey="CLOTH"},
+  {itemID=27531,name="Wastewalker Gloves",quality=3,slot="Hands, Leather (D3)",dropRate="11.03%",armorKey="LEATHER"},
+  {itemID=27474,name="Beast Lord Handguards",quality=3,slot="Hands, Mail (D3)",dropRate="10.73%",armorKey="MAIL"},
+  {itemID=27528,name="Gauntlets of Desolation",quality=3,slot="Hands, Mail (D3)",dropRate="13.86%",armorKey="MAIL"},
+  {itemID=27535,name="Gauntlets of the Righteous",quality=3,slot="Hands, Plate (D3)",dropRate="11.24%",armorKey="PLATE"},
+  {itemID=27527,name="Greaves of the Shatterer",quality=3,slot="Legs, Plate",dropRate="12.89%",armorKey="PLATE"},
+  {itemID=27529,name="Figurine of the Colossus",quality=3,slot="Trinket",dropRate="10.41%"},
+  {itemID=27534,name="Hortus' Seal of Brilliance",quality=3,slot="Held in Off-Hand",dropRate="12.98%"},
+  {itemID=27533,name="Demonblood Eviscerator",quality=3,slot="Main Hand, Fist Weapon",dropRate="12.70%",weaponKey="FIST"},
+  {itemID=27538,name="Lightsworn Hammer",quality=3,slot="Main Hand, Mace",dropRate="10.6%",weaponKey="MACE_1H"},
+  {itemID=27540,name="Nexus Torch",quality=3,slot="Wand",dropRate="13.02%",weaponKey="WAND"},
+  {itemID=23723,name="Warchief Kargath's Fist",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
   {itemID=27536,name="Hallowed Handwraps",quality=3,slot="Hands, Cloth (D3)",dropRate="12.63%",armorKey="CLOTH"},
   {itemID=27537,name="Gloves of Oblivion",quality=3,slot="Hands, Cloth (D3)",dropRate="12.54%",armorKey="CLOTH"},
   {itemID=27531,name="Wastewalker Gloves",quality=3,slot="Hands, Leather (D3)",dropRate="11.03%",armorKey="LEATHER"},
@@ -902,6 +1022,14 @@ bosses[#bosses + 1] = {name="Chrono Lord Deja",npcID=17879,level="73",lootByMode
   {itemID=27993,name="Mask of Inner Fire",quality=3,slot="Head, Mail",dropRate="13.84%",armorKey="MAIL"},
   {itemID=27996,name="Ring of Spiritual Precision",quality=3,slot="Ring",dropRate="14.45%"},
   {itemID=27987,name="Melmorta's Twilight Longbow",quality=3,slot="Bow",dropRate="11.51%",weaponKey="BOW"},
+  {itemID=29675,name="Pattern: Arcane Armor Kit",quality=2,slot="Leatherworking (340)",dropRate="0.35%"}
+},["heroic"]={
+  {itemID=27988,name="Burnoose of Shifting Ages",quality=3,slot="Back",dropRate="13.87%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=27994,name="Mantle of Three Terrors",quality=3,slot="Shoulder, Cloth",dropRate="12.30%",armorKey="CLOTH"},
+  {itemID=27995,name="Sun-Gilded Shouldercaps",quality=3,slot="Shoulder, Leather",dropRate="13.13%",armorKey="LEATHER"},
+  {itemID=27993,name="Mask of Inner Fire",quality=3,slot="Head, Mail",dropRate="13.84%",armorKey="MAIL"},
+  {itemID=27996,name="Ring of Spiritual Precision",quality=3,slot="Ring",dropRate="14.45%"},
+  {itemID=27987,name="Melmorta's Twilight Longbow",quality=3,slot="Bow",dropRate="11.51%",weaponKey="BOW"},
   {itemID=29675,name="Pattern: Arcane Armor Kit",quality=2,slot="Leatherworking (340)",dropRate="0.35%"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30558,name="Glimmering Fire Opal",quality=4,slot="Gem"},
@@ -914,6 +1042,13 @@ bosses[#bosses + 1] = {name="Temporus",npcID=17880,level="73",lootByMode={["norm
   {itemID=28034,name="Hourglass of the Unraveller",quality=3,slot="Trinket",dropRate="13.69%"},
   {itemID=28187,name="Star-Heart Lamp",quality=3,slot="Held in Off-Hand",dropRate="11.83%"},
   {itemID=28184,name="Millennium Blade",quality=3,slot="One-Hand, Sword",dropRate="11.74%",weaponKey="SWORD_1H"},
+  {itemID=28033,name="Epoch-Mender",quality=3,slot="Staff",dropRate="13.80%",weaponKey="STAFF"}
+},["heroic"]={
+  {itemID=28185,name="Khadgar's Kilt of Abjuration",quality=3,slot="Legs, Cloth",dropRate="14.26%",armorKey="CLOTH"},
+  {itemID=28186,name="Laughing Skull Battle-Harness",quality=3,slot="Chest, Mail",dropRate="13.14%",armorKey="MAIL"},
+  {itemID=28034,name="Hourglass of the Unraveller",quality=3,slot="Trinket",dropRate="13.69%"},
+  {itemID=28187,name="Star-Heart Lamp",quality=3,slot="Held in Off-Hand",dropRate="11.83%"},
+  {itemID=28184,name="Millennium Blade",quality=3,slot="One-Hand, Sword",dropRate="11.74%",weaponKey="SWORD_1H"},
   {itemID=28033,name="Epoch-Mender",quality=3,slot="Staff",dropRate="13.80%",weaponKey="STAFF"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30558,name="Glimmering Fire Opal",quality=4,slot="Gem"},
@@ -921,6 +1056,19 @@ bosses[#bosses + 1] = {name="Temporus",npcID=17880,level="73",lootByMode={["norm
   {itemID=30555,name="Glowing Tanzanite",quality=4,slot="Gem"}
 }}}
 bosses[#bosses + 1] = {name="Aeonus",npcID=17881,level="72",lootByMode={["normal"]={
+  {itemID=28193,name="Mana-Etched Crown",quality=3,slot="Head, Cloth (D3)",dropRate="11.99%",armorKey="CLOTH"},
+  {itemID=27509,name="Handgrips of Assassination",quality=3,slot="Hands, Leather (D3)",dropRate="12.84%",armorKey="LEATHER"},
+  {itemID=27873,name="Moonglade Pants",quality=3,slot="Legs, Leather (D3)",dropRate="11.28%",armorKey="LEATHER"},
+  {itemID=28192,name="Helm of Desolation",quality=3,slot="Head, Mail (D3)",dropRate="12.77%",armorKey="MAIL"},
+  {itemID=27977,name="Legplates of the Bold",quality=3,slot="Legs, Plate (D3)",dropRate="9.92%",armorKey="PLATE"},
+  {itemID=27839,name="Legplates of the Righteous",quality=3,slot="Legs, Plate (D3)",dropRate="12.10%",armorKey="PLATE"},
+  {itemID=28206,name="Cowl of the Guiltless",quality=3,slot="Head, Leather",dropRate="12.25%",armorKey="LEATHER"},
+  {itemID=28194,name="Primal Surge Bracers",quality=3,slot="Wrist, Mail",dropRate="13.51%",armorKey="MAIL"},
+  {itemID=28207,name="Pauldrons of the Crimson Flight",quality=3,slot="Shoulder, Plate",dropRate="11.11%",armorKey="PLATE"},
+  {itemID=28190,name="Scarab of the Infinite Cycle",quality=3,slot="Trinket",dropRate="11.32%"},
+  {itemID=28189,name="Latro's Shifting Sword",quality=3,slot="One-Hand, Sword",dropRate="9.70%",weaponKey="SWORD_1H"},
+  {itemID=28188,name="Bloodfire Greatstaff",quality=3,slot="Staff",dropRate="10.48%",weaponKey="STAFF"}
+},["heroic"]={
   {itemID=28193,name="Mana-Etched Crown",quality=3,slot="Head, Cloth (D3)",dropRate="11.99%",armorKey="CLOTH"},
   {itemID=27509,name="Handgrips of Assassination",quality=3,slot="Hands, Leather (D3)",dropRate="12.84%",armorKey="LEATHER"},
   {itemID=27873,name="Moonglade Pants",quality=3,slot="Legs, Leather (D3)",dropRate="11.28%",armorKey="LEATHER"},
@@ -965,6 +1113,14 @@ end)()
 ;(function()
 local bosses = {}
 bosses[#bosses + 1] = {name="Cache of the Legion",level="70",lootByMode={["normal"]={
+  {itemID=28249,name="Capacitus' Cloak of Calibration",quality=3,slot="Back",dropRate="21.16%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=28250,name="Vestia's Pauldrons of Inner Grace",quality=3,slot="Shoulder, Cloth",dropRate="17.89%",armorKey="CLOTH"},
+  {itemID=28252,name="Bloodfyre Robes of Annihilation",quality=3,slot="Chest, Cloth",dropRate="22.53%",armorKey="CLOTH"},
+  {itemID=28251,name="Boots of the Glade-Keeper",quality=3,slot="Feet, Leather",dropRate="18.74%",armorKey="LEATHER"},
+  {itemID=28248,name="Totem of the Void",quality=3,slot="Relic, Totem",dropRate="19.58%",armorKey="TOTEM"},
+  {itemID=30436,name="Jagged Blue Crystal",quality=1,slot="Key",dropRate="100%"},
+  {itemID=30437,name="Jagged Red Crystal",quality=1,slot="Key",dropRate="100%"}
+},["heroic"]={
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=28249,name="Capacitus' Cloak of Calibration",quality=3,slot="Back",dropRate="21.16%",equipLoc="INVTYPE_CLOAK"},
   {itemID=28250,name="Vestia's Pauldrons of Inner Grace",quality=3,slot="Shoulder, Cloth",dropRate="17.89%",armorKey="CLOTH"},
@@ -980,6 +1136,13 @@ bosses[#bosses + 1] = {name="Mechano-Lord Capacitus",npcID=19219,level="72",loot
   {itemID=28254,name="Warp Engineer's Prismatic Chain",quality=3,slot="Neck",dropRate="16.81%"},
   {itemID=28257,name="Hammer of the Penitent",quality=3,slot="Main Hand, Mace",dropRate="14.36%",weaponKey="MACE_1H"},
   {itemID=28253,name="Plasma Rat's Hyper-Scythe",quality=3,slot="Polearm",dropRate="17.69%",weaponKey="POLEARM"},
+  {itemID=35582,name="Schematic: Rocket Boots Xtreme Lite",quality=3,slot="Engineering (355)"}
+},["heroic"]={
+  {itemID=28256,name="Thoriumweave Cloak",quality=3,slot="Back",dropRate="14.81%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=28255,name="Lunar-Claw Pauldrons",quality=3,slot="Shoulder, Leather",dropRate="16.98%",armorKey="LEATHER"},
+  {itemID=28254,name="Warp Engineer's Prismatic Chain",quality=3,slot="Neck",dropRate="16.81%"},
+  {itemID=28257,name="Hammer of the Penitent",quality=3,slot="Main Hand, Mace",dropRate="14.36%",weaponKey="MACE_1H"},
+  {itemID=28253,name="Plasma Rat's Hyper-Scythe",quality=3,slot="Polearm",dropRate="17.69%",weaponKey="POLEARM"},
   {itemID=35582,name="Schematic: Rocket Boots Xtreme Lite",quality=3,slot="Engineering (355)"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30565,name="Assassin's Fire Opal",quality=4,slot="Gem",dropRate="18.72%"},
@@ -987,6 +1150,13 @@ bosses[#bosses + 1] = {name="Mechano-Lord Capacitus",npcID=19219,level="72",loot
   {itemID=30564,name="Shining Fire Opal",quality=4,slot="Gem",dropRate="3.45%"}
 }}}
 bosses[#bosses + 1] = {name="Nethermancer Sepethrea",npcID=19221,level="72",lootByMode={["normal"]={
+  {itemID=28262,name="Jade-Skull Breastplate",quality=3,slot="Chest, Plate",dropRate="15.37%",armorKey="PLATE"},
+  {itemID=28259,name="Cosmic Lifeband",quality=3,slot="Ring",dropRate="18.06%"},
+  {itemID=28260,name="Manual of the Nethermancer",quality=3,slot="Held in Off-Hand",dropRate="15.61%"},
+  {itemID=28263,name="Stellaris",quality=3,slot="One-Hand, Axe",dropRate="15.58%",weaponKey="AXE_1H"},
+  {itemID=28258,name="Nethershrike",quality=3,slot="Thrown",dropRate="15.88%",weaponKey="THROWN"},
+  {itemID=22920,name="Recipe: Major Fire Protection Potion",quality=2,slot="Alchemy (360) Sunseeker Astromage"}
+},["heroic"]={
   {itemID=28262,name="Jade-Skull Breastplate",quality=3,slot="Chest, Plate",dropRate="15.37%",armorKey="PLATE"},
   {itemID=28259,name="Cosmic Lifeband",quality=3,slot="Ring",dropRate="18.06%"},
   {itemID=28260,name="Manual of the Nethermancer",quality=3,slot="Held in Off-Hand",dropRate="15.61%"},
@@ -1070,6 +1240,13 @@ bosses[#bosses + 1] = {name="Commander Sarannis",npcID=17976,level="73",lootByMo
   {itemID=28306,name="Towering Mantle of the Hunt",quality=3,slot="Shoulder, Mail",dropRate="30.68%",armorKey="MAIL"},
   {itemID=28296,name="Libram of the Lightbringer",quality=3,slot="Relic, Libram",dropRate="34.10%",armorKey="LIBRAM"},
   {itemID=28311,name="Revenger",quality=3,slot="One-Hand, Sword",dropRate="26.25%",weaponKey="SWORD_1H"},
+  {itemID=28769,name="The Keystone",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
+  {itemID=28301,name="Syrannis' Mystic Sheen",quality=3,slot="Back",dropRate="28.54%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=28304,name="Prismatic Mittens of Mending",quality=3,slot="Hands, Cloth",dropRate="32.46%",armorKey="CLOTH"},
+  {itemID=28306,name="Towering Mantle of the Hunt",quality=3,slot="Shoulder, Mail",dropRate="30.68%",armorKey="MAIL"},
+  {itemID=28296,name="Libram of the Lightbringer",quality=3,slot="Relic, Libram",dropRate="34.10%",armorKey="LIBRAM"},
+  {itemID=28311,name="Revenger",quality=3,slot="One-Hand, Sword",dropRate="26.25%",weaponKey="SWORD_1H"},
   {itemID=28769,name="The Keystone",quality=1,slot="Quest Item",dropRate="100%"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30574,name="Brutal Tanzanite",quality=4,slot="Gem",dropRate="8.00%"},
@@ -1077,6 +1254,14 @@ bosses[#bosses + 1] = {name="Commander Sarannis",npcID=17976,level="73",lootByMo
   {itemID=30573,name="Mysterious Fire Opal",quality=4,slot="Gem",dropRate="8.00%"}
 }}}
 bosses[#bosses + 1] = {name="High Botanist Freywinn",npcID=17975,level="72",lootByMode={["normal"]={
+  {itemID=28317,name="Energis Armwraps",quality=3,slot="Hands, Cloth",dropRate="17.60%",armorKey="CLOTH"},
+  {itemID=28318,name="Obsidian Clodstompers",quality=3,slot="Feet, Plate",dropRate="16.48%",armorKey="PLATE"},
+  {itemID=28321,name="Enchanted Thorium Torque",quality=3,slot="Neck",dropRate="18.09%"},
+  {itemID=28315,name="Stormreaver Warblades",quality=3,slot="Off Hand, Fist Weapon",dropRate="16.75%",weaponKey="FIST"},
+  {itemID=28316,name="Aegis of the Sunbird",quality=3,slot="Shield",dropRate="14.60%",armorKey="SHIELD"},
+  {itemID=23617,name="Plans: Earthpeace Breastplate",quality=3,slot="Blacksmithing (370)",dropRate="1.07%"},
+  {itemID=31744,name="Botanist's Field Guide",quality=1,slot="Quest Item",dropRate="100%"}
+},["heroic"]={
   {itemID=28317,name="Energis Armwraps",quality=3,slot="Hands, Cloth",dropRate="17.60%",armorKey="CLOTH"},
   {itemID=28318,name="Obsidian Clodstompers",quality=3,slot="Feet, Plate",dropRate="16.48%",armorKey="PLATE"},
   {itemID=28321,name="Enchanted Thorium Torque",quality=3,slot="Neck",dropRate="18.09%"},
@@ -1095,6 +1280,13 @@ bosses[#bosses + 1] = {name="Thorngrin the Tender",npcID=17978,level="73",lootBy
   {itemID=28327,name="Arcane Netherband",quality=3,slot="Ring",dropRate="17.77%"},
   {itemID=28323,name="Ring of Umbral Doom",quality=3,slot="Ring",dropRate="16.25%"},
   {itemID=28322,name="Runed Dagger of Solace",quality=3,slot="Main Hand, Dagger",dropRate="18.16%",weaponKey="DAGGER"},
+  {itemID=28325,name="Dreamer's Dragonstaff",quality=3,slot="Staff",dropRate="15.46%",weaponKey="STAFF"}
+},["heroic"]={
+  {itemID=24310,name="Pattern: Battlecast Pants",quality=4,slot="Tailoring (375)",dropRate="0.44%"},
+  {itemID=28324,name="Gauntlets of Cruel Intention",quality=3,slot="Hands, Plate",dropRate="15.56%",armorKey="PLATE"},
+  {itemID=28327,name="Arcane Netherband",quality=3,slot="Ring",dropRate="17.77%"},
+  {itemID=28323,name="Ring of Umbral Doom",quality=3,slot="Ring",dropRate="16.25%"},
+  {itemID=28322,name="Runed Dagger of Solace",quality=3,slot="Main Hand, Dagger",dropRate="18.16%",weaponKey="DAGGER"},
   {itemID=28325,name="Dreamer's Dragonstaff",quality=3,slot="Staff",dropRate="15.46%",weaponKey="STAFF"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30574,name="Brutal Tanzanite",quality=4,slot="Gem",dropRate="8.00%"},
@@ -1102,6 +1294,12 @@ bosses[#bosses + 1] = {name="Thorngrin the Tender",npcID=17978,level="73",lootBy
   {itemID=30573,name="Mysterious Fire Opal",quality=4,slot="Gem",dropRate="8.00%"}
 }}}
 bosses[#bosses + 1] = {name="Laj",npcID=17980,level="72",lootByMode={["normal"]={
+  {itemID=27739,name="Spaulders of the Righteous",quality=3,slot="Shoulder, Plate (D3)",dropRate="18.13%",armorKey="PLATE"},
+  {itemID=28328,name="Mithril-Bark Cloak",quality=3,slot="Back",dropRate="20.88%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=28338,name="Devil-Stitched Leggings",quality=3,slot="Legs, Cloth",dropRate="18.71%",armorKey="CLOTH"},
+  {itemID=28340,name="Mantle of Autumn",quality=3,slot="Shoulder, Leather",dropRate="17.19%",armorKey="LEATHER"},
+  {itemID=28339,name="Boots of the Shifting Sands",quality=3,slot="Feet, Leather",dropRate="19.07%",armorKey="LEATHER"}
+},["heroic"]={
   {itemID=27739,name="Spaulders of the Righteous",quality=3,slot="Shoulder, Plate (D3)",dropRate="18.13%",armorKey="PLATE"},
   {itemID=28328,name="Mithril-Bark Cloak",quality=3,slot="Back",dropRate="20.88%",equipLoc="INVTYPE_CLOAK"},
   {itemID=28338,name="Devil-Stitched Leggings",quality=3,slot="Legs, Cloth",dropRate="18.71%",armorKey="CLOTH"},
@@ -1185,6 +1383,12 @@ bosses[#bosses + 1] = {name="Zereketh the Unbound",npcID=20870,level="72",lootBy
   {itemID=28374,name="Mana-Sphere Shoulderguards",quality=3,slot="Shoulder, Cloth",dropRate="20.35%",armorKey="CLOTH"},
   {itemID=28384,name="Outland Striders",quality=3,slot="Feet, Mail",dropRate="19.52%",armorKey="MAIL"},
   {itemID=28375,name="Rubium War-Girdle",quality=3,slot="Waist, Plate",dropRate="14.38%",armorKey="PLATE"},
+  {itemID=28372,name="Idol of Feral Shadows",quality=3,slot="Relic, Idol",dropRate="15.80%",armorKey="IDOL"}
+},["heroic"]={
+  {itemID=28373,name="Cloak of Scintillating Auras",quality=3,slot="Back",dropRate="17.13%",equipLoc="INVTYPE_CLOAK"},
+  {itemID=28374,name="Mana-Sphere Shoulderguards",quality=3,slot="Shoulder, Cloth",dropRate="20.35%",armorKey="CLOTH"},
+  {itemID=28384,name="Outland Striders",quality=3,slot="Feet, Mail",dropRate="19.52%",armorKey="MAIL"},
+  {itemID=28375,name="Rubium War-Girdle",quality=3,slot="Waist, Plate",dropRate="14.38%",armorKey="PLATE"},
   {itemID=28372,name="Idol of Feral Shadows",quality=3,slot="Relic, Idol",dropRate="15.80%",armorKey="IDOL"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30582,name="Deadly Fire Opal",quality=4,slot="Gem",dropRate="0.18%"},
@@ -1192,6 +1396,12 @@ bosses[#bosses + 1] = {name="Zereketh the Unbound",npcID=20870,level="72",lootBy
   {itemID=30581,name="Durable Fire Opal",quality=4,slot="Gem",dropRate="0.18%"}
 }}}
 bosses[#bosses + 1] = {name="Wrath-Scryer Soccothrates",npcID=20886,level="72",lootByMode={["normal"]={
+  {itemID=28396,name="Gloves of the Unbound",quality=3,slot="Hands, Leather",dropRate="17.80%",armorKey="LEATHER"},
+  {itemID=28398,name="The Sleeper's Cord",quality=3,slot="Waist, Leather",dropRate="16.29%",armorKey="LEATHER"},
+  {itemID=28394,name="Ryngo's Band of Ingenuity",quality=3,slot="Ring",dropRate="16.81%"},
+  {itemID=28393,name="Warmaul of Infused Light",quality=3,slot="Two-Hand, Mace",dropRate="16.14%",weaponKey="MACE_2H"},
+  {itemID=28397,name="Emberhawk Crossbow",quality=3,slot="Crossbow",dropRate="17.65%",weaponKey="CROSSBOW"}
+},["heroic"]={
   {itemID=28396,name="Gloves of the Unbound",quality=3,slot="Hands, Leather",dropRate="17.80%",armorKey="LEATHER"},
   {itemID=28398,name="The Sleeper's Cord",quality=3,slot="Waist, Leather",dropRate="16.29%",armorKey="LEATHER"},
   {itemID=28394,name="Ryngo's Band of Ingenuity",quality=3,slot="Ring",dropRate="16.81%"},
@@ -1208,6 +1418,13 @@ bosses[#bosses + 1] = {name="Dalliah the Doomsayer",npcID=20885,level="72",lootB
   {itemID=28390,name="Thatia's Self-Correcting Gauntlets",quality=3,slot="Hands, Plate",dropRate="14.80%",armorKey="PLATE"},
   {itemID=28387,name="Lamp of Peaceful Repose",quality=3,slot="Held in Off-Hand",dropRate="15.92%"},
   {itemID=28392,name="Reflex Blades",quality=3,slot="Main Hand, Fist Weapon",dropRate="18.37%",weaponKey="FIST"},
+  {itemID=28386,name="Nether Core's Control Rod",quality=3,slot="Wand",dropRate="15.29%",weaponKey="WAND"}
+},["heroic"]={
+  {itemID=24308,name="Pattern: Whitemend Pants",quality=4,slot="Tailoring (375)",dropRate="0.29%"},
+  {itemID=28391,name="Worldfire Chestguard",quality=3,slot="Chest, Mail",dropRate="18.57%",armorKey="MAIL"},
+  {itemID=28390,name="Thatia's Self-Correcting Gauntlets",quality=3,slot="Hands, Plate",dropRate="14.80%",armorKey="PLATE"},
+  {itemID=28387,name="Lamp of Peaceful Repose",quality=3,slot="Held in Off-Hand",dropRate="15.92%"},
+  {itemID=28392,name="Reflex Blades",quality=3,slot="Main Hand, Fist Weapon",dropRate="18.37%",weaponKey="FIST"},
   {itemID=28386,name="Nether Core's Control Rod",quality=3,slot="Wand",dropRate="15.29%",weaponKey="WAND"},
   {itemID=29434,name="Badge of Justice",quality=4,slot="Token",dropRate="100%"},
   {itemID=30582,name="Deadly Fire Opal",quality=4,slot="Gem",dropRate="0.18%"},
@@ -1215,6 +1432,19 @@ bosses[#bosses + 1] = {name="Dalliah the Doomsayer",npcID=20885,level="72",lootB
   {itemID=30581,name="Durable Fire Opal",quality=4,slot="Gem",dropRate="0.18%"}
 }}}
 bosses[#bosses + 1] = {name="Harbinger Skyriss",npcID=20912,level="72",lootByMode={["normal"]={
+  {itemID=28415,name="Hood of Oblivion",quality=3,slot="Head, Cloth (D3)",dropRate="12.23%",armorKey="CLOTH"},
+  {itemID=28413,name="Hallowed Crown",quality=3,slot="Head, Cloth (D3)",dropRate="12.17%",armorKey="CLOTH"},
+  {itemID=28414,name="Helm of Assassination",quality=3,slot="Head, Leather (D3)",dropRate="11.25%",armorKey="LEATHER"},
+  {itemID=28231,name="Tidefury Chestpiece",quality=3,slot="Chest, Mail (D3)",dropRate="14.98%",armorKey="MAIL"},
+  {itemID=28403,name="Doomplate Chestguard",quality=3,slot="Chest, Plate (D3)",dropRate="13.15%",armorKey="PLATE"},
+  {itemID=28205,name="Breastplate of the Bold",quality=3,slot="Chest, Plate (D3)",dropRate="11.19%",armorKey="PLATE"},
+  {itemID=28406,name="Sigil-Laced Boots",quality=3,slot="Feet, Cloth",dropRate="12.23%",armorKey="CLOTH"},
+  {itemID=28419,name="Choker of Fluid Thought",quality=3,slot="Neck",dropRate="14.92%"},
+  {itemID=28407,name="Elementium Band of the Sentry",quality=3,slot="Ring",dropRate="10.70%"},
+  {itemID=28418,name="Shiffar's Nexus-Horn",quality=3,slot="Trinket",dropRate="12.23%"},
+  {itemID=28412,name="Lamp of Peaceful Radiance",quality=3,slot="Held in Off-Hand",dropRate="13.15%"},
+  {itemID=28416,name="Hungering Spineripper",quality=3,slot="One-Hand, Dagger",dropRate="12.35%",weaponKey="DAGGER"}
+},["heroic"]={
   {itemID=28415,name="Hood of Oblivion",quality=3,slot="Head, Cloth (D3)",dropRate="12.23%",armorKey="CLOTH"},
   {itemID=28413,name="Hallowed Crown",quality=3,slot="Head, Cloth (D3)",dropRate="12.17%",armorKey="CLOTH"},
   {itemID=28414,name="Helm of Assassination",quality=3,slot="Head, Leather (D3)",dropRate="11.25%",armorKey="LEATHER"},

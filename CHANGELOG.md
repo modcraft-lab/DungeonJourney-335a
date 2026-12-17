@@ -8,6 +8,19 @@ Notable changes to **DungeonJourney (3.3.5a)**. Follows [Keep a Changelog](https
 
 ---
 
+## [3.4.4] - 2026-12-17
+
+### Fixed
+- **Identical Normal and Heroic loot in TBC dungeons** (`Data/LootTbc335.lua`): for 28 bosses the extractor had put AtlasLoot's *Additional Heroic Loot* section into the Normal list, and the Heroic tab fell back to that same list. Normal now shows only what drops on Normal; Heroic adds Badge of Justice, the heroic gems and the final-boss epics. Affected: Shadow Labyrinth, Sethekk Halls, The Steamvault, The Shattered Halls, The Black Morass, The Mechanar (including Cache of the Legion), The Botanica, The Arcatraz. In these level-70 dungeons the blue drops are the same in both modes, as on 3.3.5a.
+- Keli'dan the Breaker (Blood Furnace) and Quagmirran (Slave Pens) showed Normal and Heroic items in one list (the AtlasLoot table lacks its *Heroic Mode* header); they now have separate lists.
+- Avatar of the Martyred (Auchenai Crypts) drops its loot only on Heroic (the Normal version has no loot in AzerothCore).
+- *The Codex of Blood* (`10094`) showed as available on the World Map, but Field Commander Mahfuun offers it only after *Trouble at Auchindoun* (`10177`, Spymistress Mehlisah Highcrown, Terrace of Light in Shattrath) is handed in to him. `10177` is added as a chain step (1,125 quests) and `10094` now requires it, so the map shows the `!` at the Spymistress first.
+
+### Added
+- `audit_heroic_loot_343.mjs` (fails on any boss whose Normal list contains heroic-only items) and `patch_v343_heroic_loot.mjs` (idempotent split, cross-checked with AzerothCore loot of the normal and heroic NPC entries); regression tests 20–21 in `verify_v310_maps.mjs`; `patch_v344_quest_chains.mjs` (idempotent).
+
+---
+
 ## [3.4.3] - 2026-12-17
 
 ### Fixed
