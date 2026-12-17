@@ -1285,53 +1285,94 @@ function LF:ItemCoreSignature()
     }, "|")
 end
 
+-- One rule for "which loot list does this boss show on this difficulty tab", shared by the
+-- boss pane (UI:BossEntry) and the per-difficulty match counts, so the badges always agree with the tabs.
+local NORMAL_MODES = {normal = true, ["10N"] = true, ["25N"] = true}
+function LF.ResolveBossLoot(boss, mode)
+    if not boss then return nil end
+    local loot = (boss.lootByMode and boss.lootByMode[mode]) or boss.loot
+    if boss.heroicOnly and NORMAL_MODES[mode] and (not loot or #loot == 0) then return nil end
+    if (not loot or #loot == 0) and boss.lootByMode and boss.lootByMode.normal and not boss.heroicOnly then
+        loot = boss.lootByMode.normal
+    end
+    if not loot or #loot == 0 then return nil end
+    return loot
+end
+
 function LF:DungeonMatchCounts()
     local sig = self:ItemCoreSignature()
     if self._cachedCountsSig == sig and self._cachedDungeonCounts then
-        return self._cachedDungeonCounts
+        return self._cachedDungeonCounts, self._cachedDungeonModeCounts
     end
-    local counts = {}
+    local counts, modeCounts = {}, {}
     local faction = DJ.Engine and DJ.Engine.Faction and DJ.Engine:Faction()
     local db = self:Settings()
     local ctx = self:BuildMatchContext(db, true)
     local compMap = DJ.Data.companion
     for _, dKey in ipairs(DJ.Data:GetDungeonOrder()) do
+        local verdict = {}
         local d = DJ.Data:GetDungeon(dKey)
         local comp = compMap and compMap[dKey]
-        local n = 0
+        local n, perMode = 0, {}
         if d and comp and comp.bosses then
             local seen = {}
             for _, mode in ipairs(d.modes or {"normal"}) do
+                local seenMode, m = {}, 0
                 for _, boss in ipairs(comp.bosses) do
-                    local list = (boss.lootByMode and boss.lootByMode[mode]) or (mode == "normal" and boss.loot)
+                    local list = LF.ResolveBossLoot(boss, mode)
                     if list then
                         for i = 1, #list do
                             local item = list[i]
                             local id = item.itemID
-                            if id and id > 0 and not seen[id] then
+                            if id and id > 0 and not seenMode[id] then
                                 if not (item.faction and faction and item.faction ~= faction) then
-                                    if self:MatchesWithCtx(id, item, ctx, scratchInfo) then
-                                        seen[id] = true
-                                        n = n + 1
+                                    local ok = verdict[id]
+                                    if ok == nil then
+                                        ok = self:MatchesWithCtx(id, item, ctx, scratchInfo) and true or false
+                                        verdict[id] = ok
+                                    end
+                                    if ok then
+                                        seenMode[id] = true
+                                        m = m + 1
+                                        if not seen[id] then
+                                            seen[id] = true
+                                            n = n + 1
+                                        end
                                     end
                                 end
                             end
                         end
                     end
                 end
+                perMode[mode] = m
             end
         end
         counts[dKey] = n
+        modeCounts[dKey] = perMode
     end
     self._cachedCountsSig = sig
     self._cachedDungeonCounts = counts
-    return counts
+    self._cachedDungeonModeCounts = modeCounts
+    return counts, modeCounts
 end
 
 function LF:GetDungeonMatchCount(dKey)
     if not dKey then return 0 end
     local counts = self:DungeonMatchCounts()
     return counts[dKey] or 0
+end
+
+-- Matching items per difficulty, in the dungeon's own mode order: { {mode = "normal", count = 0}, ... }
+function LF:GetDungeonModeMatchCounts(dKey)
+    local out = {}
+    local d = dKey and DJ.Data:GetDungeon(dKey)
+    if not d then return out end
+    local _, modeCounts = self:DungeonMatchCounts()
+    local perMode = modeCounts and modeCounts[dKey] or {}
+    for _, mode in ipairs(d.modes or {"normal"}) do
+        out[#out + 1] = {mode = mode, count = perMode[mode] or 0}
+    end
+    return out
 end
 
 local catalogItemScratch = {}

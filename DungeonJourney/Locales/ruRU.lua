@@ -475,6 +475,7 @@ DJ:AddStrings("ruRU", {
     ["Best to farm:"] = "Фармить:",
     ["Matching drops: {1}"] = "Подходящих предметов: {1}",
     ["Loot: {1}"] = "Добыча: {1}",
+    ["Matching loot by difficulty:"] = "Подходящая добыча по сложности:",
     ["With Loot"] = "С добычей",
     ["Show only instances that drop items matching your active Loot Filter (Class, Spec & Equip Level)."] = "Показывать только те подземелья и рейды, где падает добыча по активному фильтру (класс, спек и уровень экипировки).",
     ["Hide instances without matching loot on Overview"] = "Скрывать в обзоре инсты без подходящей добычи",

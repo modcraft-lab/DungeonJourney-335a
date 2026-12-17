@@ -66,8 +66,9 @@ Warmane disconnects clients that send rapid uncached `GameTooltip:SetHyperlink("
 4. **List rows & scroll pools**:
    - Repeated rows in `Widgets.lua`, `LootSearch.lua`, `Catalog.lua`, and `Wishlist.lua` use two flat `WHITE8X8` textures (`edge` + `fill`) instead of `SetBackdrop`.
    - Virtualized lists (`LootSearch`, `Catalog`, `Wishlist`) bind scripts once at row creation and swap data fields (`row._djResult`, etc.) on scroll.
-5. **Loot Filter cache keys**: any new filter field must be added to `LF:Settings()`, `LF:Reset()`, `LF:FilterSignature()`, and `LF:ItemCoreSignature()`.
-6. **Interface Options panel (`UI/Settings.lua`)**:
+5. **Loot per difficulty, one rule**: `LF.ResolveBossLoot(boss, mode)` decides which list a boss shows on a difficulty tab (own list, fallback to Normal, nothing for heroic-only bosses on Normal). `UI:BossEntry` and `LF:DungeonMatchCounts()` (card badges, tab counts) both use it, so a badge always equals what the tab shows.
+6. **Loot Filter cache keys**: any new filter field must be added to `LF:Settings()`, `LF:Reset()`, `LF:FilterSignature()`, and `LF:ItemCoreSignature()`.
+7. **Interface Options panel (`UI/Settings.lua`)**:
    - Container size can be as small as ~`390×422 px` under ElvUI skins.
    - Layout uses a fixed header, a `UIPanelScrollFrameTemplate` body (`top -52`, `bottom +64`), and the 3-line stacked `Lib/RaemasFooter.lua` (`VERSION = 3`) at the bottom.
    - Dropdown popups are parented to `UIParent` at `TOOLTIP` strata with opaque backgrounds so lower controls and footer links do not draw over them.

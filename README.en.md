@@ -65,6 +65,8 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 | **Total** | **58** | **23** | **81 instances, 572 bosses** |
 
 - **Overview, filters & sorting**: filter by expansion, type (`All Types / 5-Player Dungeons / Raids`), level range, favourites (`★`), completed state, and `With Loot` (instances dropping items that match the active Loot Filter), plus a level/difficulty sort toggle (ascending or descending). Instances can be starred either from Overview cards or inside the open instance banner.
+- **Matching loot per difficulty**: with the Loot Filter on, each instance card shows one badge per difficulty (`Normal 0` / `Heroic 3`, raids `10N` / `25N` / `10H` / `25H`). The same counts appear on the difficulty tabs of the boss pane and in the card tooltip.
+- **Named rail thumbnails**: the square thumbnails on the left of an open instance carry the instance name in the journal's display font at the bottom; long names wrap onto several lines in a smaller size.
 - **Resizable windows**: bottom-right corner grip scales the Main Journal (`65%–125%`), Loot Filter (`65%–125%`), and Dungeon Map (`65%–135%`) proportionally and saves scale/position per character (right-click grip to reset, `/dj position` to reset all).
 - **Auto-select current instance** (Settings option): opening the journal inside a dungeon or raid opens that instance and its active difficulty, including subzone wing detection for Scarlet Monastery, Dire Maul, Blackrock Spire, and Stratholme.
 - **Clear tracking**: reads 3.3.5a achievements and boss-kill statistics (`GetAchievementCriteriaInfo`, `GetStatistic`) plus `UNIT_DIED` on final bosses.

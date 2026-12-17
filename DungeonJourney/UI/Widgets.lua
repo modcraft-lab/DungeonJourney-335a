@@ -767,14 +767,9 @@ local function onBossRowLeave()
 end
 
 function UI:BossEntry(page, boss, activeMode, dungeonKey)
-    local loot = (boss.lootByMode and boss.lootByMode[activeMode]) or boss.loot
-    if boss.heroicOnly and (activeMode == "normal" or activeMode == "10N" or activeMode == "25N") and (not loot or #loot == 0) then
+    local loot = DJ.LootFilter.ResolveBossLoot(boss, activeMode)
+    if not loot and boss.heroicOnly and (activeMode == "normal" or activeMode == "10N" or activeMode == "25N") then
         return
-    end
-    if not loot or #loot == 0 then
-        if boss.lootByMode and boss.lootByMode.normal and not boss.heroicOnly then
-            loot = boss.lootByMode.normal
-        end
     end
 
     page.snapRows[#page.snapRows + 1] = page.y
@@ -940,7 +935,7 @@ function UI:RenderBossSection(page, key)
             end)
             b:SetSize(btnW, 22)
             b:SetPoint("TOPLEFT", x, -page.y)
-            b:SetText(L[MODE_LABELS[m] or m])
+            b:SetText(UI:ModeTabLabel(key, m))
             if m == activeMode then b:LockHighlight() else b:UnlockHighlight() end
             local modeVal = m
             b:SetScript("OnClick", function() UI:SetLootMode(key, modeVal) end)
@@ -1221,6 +1216,94 @@ function UI:FormatLevelLine(d)
 end
 
 -- ForeverDungeonJournal-inspired Vivid Panoramic Instance Card (`122px` tall!)
+-- Per-difficulty matching-loot badges (loot filter ON): one pill per mode, in the dungeon's own mode order.
+local MODE_COUNT_ON, MODE_COUNT_OFF = "|cff58f078", "|cff8a8a8a"
+
+function UI:LootModeCounts(key)
+    if not (DJ.LootFilter and DJ.LootFilter:Settings().enabled) then return nil end
+    return DJ.LootFilter:GetDungeonModeMatchCounts(key)
+end
+
+function UI:ModeTabLabel(key, mode)
+    local label = L[MODE_LABELS[mode] or mode]
+    local counts = self:LootModeCounts(key)
+    if counts then
+        for _, c in ipairs(counts) do
+            if c.mode == mode then
+                return label .. "  " .. (c.count > 0 and MODE_COUNT_ON or MODE_COUNT_OFF) .. c.count .. "|r"
+            end
+        end
+    end
+    return label
+end
+
+local function takeModePill(card, i)
+    card.modePills = card.modePills or {}
+    local p = card.modePills[i]
+    if p then return p end
+    p = CreateFrame("Frame", nil, card)
+    p:SetHeight(16)
+    p.edge = p:CreateTexture(nil, "BACKGROUND")
+    p.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    p.edge:SetAllPoints()
+    p.fill = p:CreateTexture(nil, "BORDER")
+    p.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+    p.fill:SetPoint("TOPLEFT", 1, -1)
+    p.fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    p.fill:SetVertexColor(0.04, 0.03, 0.02, 0.86)
+    p.text = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    p.text:SetPoint("CENTER", 0, 0)
+    p.text:SetShadowColor(0, 0, 0, 1)
+    p.text:SetShadowOffset(1, -1)
+    card.modePills[i] = p
+    return p
+end
+
+function UI:UpdateCardLootBadges(card, key)
+    local counts = self:LootModeCounts(key)
+    local shown = counts and #counts or 0
+    if shown > 0 then
+        if not card.lootBag then
+            card.lootBag = card:CreateTexture(nil, "OVERLAY")
+            card.lootBag:SetSize(16, 16)
+            card.lootBag:SetTexture(MEDIA .. "LootBags")
+        end
+        card.lootBag:ClearAllPoints()
+        card.lootBag:SetPoint("BOTTOMLEFT", card, "BOTTOMLEFT", 12, 30)
+        card.lootBag:Show()
+    elseif card.lootBag then
+        card.lootBag:Hide()
+    end
+    local prev = card.lootBag
+    for i = 1, shown do
+        local c = counts[i]
+        local p = takeModePill(card, i)
+        p:SetFrameLevel(card:GetFrameLevel() + 3)
+        p.text:SetText("|cffefe2bf" .. L[MODE_LABELS[c.mode] or c.mode] .. "|r " .. (c.count > 0 and MODE_COUNT_ON or MODE_COUNT_OFF) .. c.count .. "|r")
+        p:SetWidth(math.floor((p.text:GetStringWidth() or 40) + 12.5))
+        if c.count > 0 then
+            p.edge:SetVertexColor(0.30, 0.70, 0.36, 0.95)
+        else
+            p.edge:SetVertexColor(0.40, 0.36, 0.30, 0.85)
+        end
+        p:ClearAllPoints()
+        p:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+        p:Show()
+        prev = p
+    end
+    for i = shown + 1, #(card.modePills or {}) do card.modePills[i]:Hide() end
+    return counts
+end
+
+function UI:LootModeTooltipLine(counts)
+    if not counts or #counts == 0 then return nil end
+    local parts = {}
+    for _, c in ipairs(counts) do
+        parts[#parts + 1] = L[MODE_LABELS[c.mode] or c.mode] .. ": " .. (c.count > 0 and MODE_COUNT_ON or MODE_COUNT_OFF) .. c.count .. "|r"
+    end
+    return "|cffffd100" .. L["Matching loot by difficulty:"] .. "|r " .. table.concat(parts, ", ")
+end
+
 function UI:DungeonCard(page, key, layout)
     local d = DJ.Data:GetDungeon(key)
     local summary = DJ.Engine:Summary(key)
@@ -1383,15 +1466,8 @@ function UI:DungeonCard(page, key, layout)
 
     local lvlRange = (d.minLevel == d.maxLevel) and tostring(d.minLevel) or (d.minLevel .. "–" .. d.maxLevel)
     local raidPrefix = (d.instanceKind == "raid") and ("|cffff9933" .. DJ:F("RAID {1}", d.raidSize or "10/25") .. "|r  •  ") or ""
+    local lootCounts = self:UpdateCardLootBadges(card, key)
     local lootSuffix = ""
-    if DJ.LootFilter and DJ.LootFilter:Settings().enabled then
-        local mCount = DJ.LootFilter:GetDungeonMatchCount(key)
-        if mCount > 0 then
-            lootSuffix = "  •  |cff58f078" .. DJ:F("Loot: {1}", mCount) .. "|r"
-        else
-            lootSuffix = "  •  |cff888888" .. DJ:F("Loot: {1}", 0) .. "|r"
-        end
-    end
     local wishSuffix = (wlCount > 0) and ("  •  |T" .. MEDIA .. "FavouriteStar:11:11:0:0|t |cffffd85c" .. wlCount .. "|r") or ""
     card.level:SetWidth(width - (hasBoss and 86 or 28))
     card.level:SetText(raidPrefix .. DJ:F("LV {1}", lvlRange) .. "  •  " .. Tr(d.zone or "") .. lootSuffix .. wishSuffix)
@@ -1399,6 +1475,8 @@ function UI:DungeonCard(page, key, layout)
 
     card:SetScript("OnClick", function() UI:Prepare(key) end)
     local cardTip = self:FormatLevelLine(d) .. "\n" .. DJ.Engine:SummaryText(key, summary)
+    local lootTipLine = self:LootModeTooltipLine(lootCounts)
+    if lootTipLine then cardTip = cardTip .. "\n" .. lootTipLine end
     if wlCount > 0 then
         local wlItems = DJ.Wishlist:GetDungeonItems(key)
         local wlLines = {"|cffffd100" .. DJ:F("Wishlist items here ({1}):", wlCount) .. "|r"}
