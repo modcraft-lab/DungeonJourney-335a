@@ -41,9 +41,9 @@
 | :---: | :---: |
 | ![Огляд з плашками здобичі](screenshots/overview-loot-badges.jpg) | ![Всередині інсту](screenshots/instance-preparation.jpg) |
 
-| Огляд підземель WotLK | Ключі підземель |
+| Усі квести зі статусами | Ключі підземель |
 | :---: | :---: |
-| ![Огляд WotLK](screenshots/overview-wotlk.jpg) | ![Ключі підземель](screenshots/dungeon-keys.jpg) |
+| ![Усі квести](screenshots/all-quests.jpg) | ![Ключі підземель](screenshots/dungeon-keys.jpg) |
 
 | Пошук здобичі: BiS під спек, рейди 80 рівня | Пошук здобичі: підземелля WotLK, «Де фармити» |
 | :---: | :---: |
@@ -57,10 +57,9 @@
 | :---: | :---: |
 | ![Квести на карті світу](screenshots/worldmap-quest-pins.jpg) | ![Піни на карті інсту](screenshots/dungeon-map-pins.jpg) |
 
-<p align="center">
-  <strong>Список бажаного</strong><br/><br/>
-  <img src="screenshots/wishlist.jpg" alt="Wishlist" width="720" />
-</p>
+| Огляд підземель WotLK | Список бажаного |
+| :---: | :---: |
+| ![Огляд WotLK](screenshots/overview-wotlk.jpg) | ![Список бажаного](screenshots/wishlist.jpg) |
 
 <p align="center">
   <strong>Вікно фільтра здобичі (класи, 32 спеки, BiS, діапазони рівнів, 18 статів)</strong><br/><br/>

@@ -41,9 +41,9 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 | :---: | :---: |
 | ![Overview with loot badges](screenshots/overview-loot-badges.jpg) | ![Inside an instance](screenshots/instance-preparation.jpg) |
 
-| WotLK Dungeons Overview | Dungeon Keys |
+| All Quests with statuses | Dungeon Keys |
 | :---: | :---: |
-| ![WotLK overview](screenshots/overview-wotlk.jpg) | ![Dungeon keys](screenshots/dungeon-keys.jpg) |
+| ![All Quests](screenshots/all-quests.jpg) | ![Dungeon keys](screenshots/dungeon-keys.jpg) |
 
 | Loot Search: spec BiS from level-80 raids | Loot Search: WotLK dungeons and Best to farm |
 | :---: | :---: |
@@ -57,10 +57,9 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 | :---: | :---: |
 | ![World Map quest pins](screenshots/worldmap-quest-pins.jpg) | ![Instance map pins](screenshots/dungeon-map-pins.jpg) |
 
-<p align="center">
-  <strong>Wishlist</strong><br/><br/>
-  <img src="screenshots/wishlist.jpg" alt="Wishlist" width="720" />
-</p>
+| WotLK Dungeons Overview | Wishlist |
+| :---: | :---: |
+| ![WotLK overview](screenshots/overview-wotlk.jpg) | ![Wishlist](screenshots/wishlist.jpg) |
 
 <p align="center">
   <strong>Loot Filter Window (Classes, 32 Specs, BiS, Equip Level Brackets, 18 Stats)</strong><br/><br/>
