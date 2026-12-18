@@ -280,13 +280,7 @@ function UI:RefreshAttunementRail(category)
         slot:ClearAllPoints()
         if i <= count then slot:SetPoint("TOP", rail.content, "TOP", 0, -(i - 1) * 68) end
     end
-    local maxOffset = math.max(0, rail.content:GetHeight() - rail.scroll:GetHeight())
-    rail.scroll:SetVerticalScroll(math.floor(math.min(rail.scroll:GetVerticalScroll(), maxOffset) + 0.5))
-    local canScroll = maxOffset > 0
-    Compat.SetShown(rail.up, canScroll)
-    Compat.SetShown(rail.down, canScroll)
-    Compat.SetEnabled(rail.up, canScroll)
-    Compat.SetEnabled(rail.down, canScroll)
+    self:UpdateRailScroll()
 
     for i, slot in ipairs(rail.slotPool) do
         local def = defs[i]
