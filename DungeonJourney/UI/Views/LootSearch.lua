@@ -5,10 +5,10 @@ local LF = DJ.LootFilter
 local Compat = DJ.Compat
 local function Tr(text) return DJ:Tr(text) end
 
--- True Virtualized Loot Search & Leveling Gear Finder View for WoW 3.3.5a:
---  * Pinned top toolbar with Expansion, Type, Search, Quick Equip-Level Brackets (1-80),
---    and Top-5 "Best Instances to Farm" one-click jump buttons!
---  * Fixed pool of ONLY 14 lightweight flat-texture row frames (zero SetBackdrop lag!)
+-- Virtualized Loot Search and leveling gear finder for WoW 3.3.5a:
+--  * Top toolbar with Expansion, Type, Search, equip-level brackets (1-80)
+--    and Top-5 "Best Instances to Farm" jump buttons
+--  * Fixed pool of 14 flat-texture row frames (no SetBackdrop)
 
 local ROW_H = 44
 local POOL_SIZE = 14
@@ -349,7 +349,7 @@ local function ensureLootSearchLayout(page)
         tb.farmBtns[i] = fb
     end
 
-    -- Create fixed pool of 14 virtual row frames once!
+    -- Fixed pool of 14 virtual row frames, created once
     page.pool = page.pool or {}
     page.pool.lootResultRow = {}
     for i = 1, POOL_SIZE do

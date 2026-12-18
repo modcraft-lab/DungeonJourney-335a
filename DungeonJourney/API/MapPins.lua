@@ -69,7 +69,7 @@ function M:EnsurePinVisuals(f, size)
     f.ring:SetSize(math.floor(size * 1.36 + 0.5), math.floor(size * 1.36 + 0.5))
     f.ring:SetPoint("CENTER")
 
-    -- Glossy rounded Warcraft/Questie-style ! and ? icon (rendered on OVERLAY above any frame)
+    -- Rounded ! and ? quest icon in the Questie style (drawn on OVERLAY above other frames)
     f.icon = f:CreateTexture(nil, "OVERLAY")
     f.icon:SetSize(size, size)
     f.icon:SetPoint("CENTER")
@@ -105,7 +105,7 @@ function M:ApplyPinStyle(f, styleKey, isFinish)
         f.icon:SetSize(math.max(16, size - 4), math.max(16, size - 4))
         f.icon:Show()
     else
-        -- Clean no-background glossy rounded ! / ? (purple_icon, blue_icon, classic_icon)
+        -- Rounded ! / ? without background (purple_icon, blue_icon, classic_icon)
         f.icon:SetSize(size, size)
         f.icon:Show()
     end
@@ -199,7 +199,7 @@ function M:Entries(mapFile)
     for _, id in ipairs(DJ.Data:GetQuestOrder()) do
         local q = DJ.Data:GetQuest(id)
         if q then
-            -- Fast zone pre-filter BEFORE expensive Engine:Status() evaluation (~97% faster on WORLD_MAP_UPDATE!)
+            -- Cheap zone check before Engine:Status(), which is expensive on every WORLD_MAP_UPDATE
             local startMatch = q.startZone and DJ.ZoneMap:MapIDForZone(q.startZone) == mapFile
             local finishMatch = q.finishZone and DJ.ZoneMap:MapIDForZone(q.finishZone) == mapFile
             if (startMatch or finishMatch) and DJ.Client:IsQuestAvailable(id) then

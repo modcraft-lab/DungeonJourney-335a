@@ -114,7 +114,8 @@ function UI:RenderQuestDetails(page)
                     end
                 end
             end
-            self:Text(page, DJ:F("Requires one of: {1}", table.concat(choices, " / ")))
+            -- one listed choice left (the others are variants the addon does not list): the chain view already shows it
+            if #choices > 1 then self:Text(page, DJ:F("Requires one of: {1}", table.concat(choices, " / "))) end
         end
     end
 

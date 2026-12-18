@@ -159,7 +159,7 @@ function S:Build()
     topRule:SetPoint("TOPLEFT", panel, "TOPLEFT", 16, -46)
     topRule:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -16, -46)
 
-    -- Scrollable Middle Area (never overlaps top header or bottom RaemasFooter on stock UI OR ElvUI!)
+    -- Scrollable middle area (does not overlap the header or the RaemasFooter on the stock UI or ElvUI)
     local scroll = CreateFrame("ScrollFrame", "DungeonJourneySettingsScroll", panel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -52)
     scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -30, 64)
@@ -248,7 +248,7 @@ function S:BuildMarkerStyleDropdown(parent, y)
     end)
     button:HookScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 
-    -- Live WYSIWYG preview of Available (!) and Turn-in (?) markers right beside the dropdown
+    -- Preview of the Available (!) and Turn-in (?) markers next to the dropdown
     local prevAvail = CreateFrame("Frame", nil, parent)
     prevAvail:SetSize(24, 24)
     prevAvail:SetPoint("LEFT", button, "RIGHT", 10, 0)

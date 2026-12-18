@@ -304,7 +304,7 @@ DJ.frame:SetScript("OnEvent", function(_, event, ...)
     end
     if not DJ.db then return end
     if event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
-        -- Update character key once UnitGUID("player") is guaranteed available, preserving legacy tables!
+        -- Update the character key once UnitGUID("player") is available, keeping legacy tables
         local characterKey = DJ.API.Player:GetCharacterKey()
         local dataset = DJ.Client:GetDataset()
         DJ.global.characters[characterKey] = type(DJ.global.characters[characterKey]) == "table" and DJ.global.characters[characterKey] or {}
@@ -319,7 +319,7 @@ DJ.frame:SetScript("OnEvent", function(_, event, ...)
             prog.legacyOverride = type(prog.legacyOverride) == "table" and prog.legacyOverride or {}
         end
         DJ.progress = prog
-        -- Only query server quest history once per session (avoid Warmane spam on portals/zones/BGs!)
+        -- Query the server quest history once per session (not on every portal, zone change or battleground)
         if event == "PLAYER_LOGIN" or not DJ.API.Quest.historyLoaded then
             DJ.API.Quest:RequestHistory(event == "PLAYER_LOGIN")
         end

@@ -66,7 +66,7 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 
 - **Overview, filters & sorting**: filter by expansion, type (`All Types / 5-Player Dungeons / Raids`), level range, favourites (`★`), completed state, and `With Loot` (instances dropping items that match the active Loot Filter), plus a level/difficulty sort toggle (ascending or descending). Instances can be starred either from Overview cards or inside the open instance banner.
 - **Matching loot per difficulty**: with the Loot Filter on, each instance card shows one badge per difficulty (`Normal 0` / `Heroic 3`, raids `10N` / `25N` / `10H` / `25H`). The same counts appear on the difficulty tabs of the boss pane and in the card tooltip.
-- **Named rail thumbnails**: the square thumbnails on the left of an open instance carry the instance name in the journal's display font at the bottom; long names wrap onto several lines in a smaller size.
+- **Named rail thumbnails**: the square thumbnails on the left of an open instance and of the attunement tabs show the instance name at the bottom in the journal's display font; long names wrap onto several lines in a smaller size.
 - **Resizable windows**: bottom-right corner grip scales the Main Journal (`65%–125%`), Loot Filter (`65%–125%`), and Dungeon Map (`65%–135%`) proportionally and saves scale/position per character (right-click grip to reset, `/dj position` to reset all).
 - **Auto-select current instance** (Settings option): opening the journal inside a dungeon or raid opens that instance and its active difficulty, including subzone wing detection for Scarlet Monastery, Dire Maul, Blackrock Spire, and Stratholme.
 - **Clear tracking**: reads 3.3.5a achievements and boss-kill statistics (`GetAchievementCriteriaInfo`, `GetStatistic`) plus `UNIT_DIED` on final bosses.
@@ -101,7 +101,7 @@ Automatic `GameTooltip:SetHyperlink` calls on uncached item IDs cause disconnect
 - `Query Server` button: `Left-click` toggles hover caching (~3 items/sec), `Right-click` on the dungeon button caches the open instance sequentially, `Right-click` on an item queries that ID, `Shift+Left-click` links cached items in chat, and `Ctrl+Left-click` opens Dressing Room for cached items.
 
 ### 5. Quests, Keys & Raid Attunements
-- **1,315 3.3.5a dungeon and raid quests** from `Questie-335` and AzerothCore (excluding removed Classic Naxxramas 60 quests and unrelated open-world turn-ins) with prerequisite chains, log/history status checks, next-step hints, and NPC coordinates.
+- **1,315 3.3.5a dungeon and raid quests** from `Questie-335` and AzerothCore (excluding removed Classic Naxxramas 60 quests and unrelated open-world turn-ins) with prerequisite chains, log/history status checks, next-step hints, and NPC coordinates. Every quest's prerequisites are checked against AzerothCore (previous quests, extra conditions, reputation).
 - **World Map `!` / `?` quest pins**: grouped by NPC, with dungeon names in tooltips and click-to-open. Settings include 5 icon styles with preview (Purple/Blue/Gold without background, Round Medallion, Purple Square) or an off toggle.
 - **19 dungeon keys & 7 raid attunements** with bag/bank key checks (including Alliance/Horde Hellfire Citadel Heroic keys, Frozen Halls chains, Algalon 10/25, and Karazhan).
 

@@ -3,7 +3,7 @@ local _, DJ = ...
 --  * Filters by Class (all 10 WotLK classes + Auto Player Class)
 --  * Filters by Specialization (all 32 WotLK specs, with BiS & ClassLoot curation + role stat rules)
 --  * Filters by Armor Type, Equipment Slot, Weapon Type, 18 WotLK Stats (AND / OR), Min iLvl, Recipes, BiS-only
---  * 100% Warmane-safe: uses pre-extracted Data/ItemMeta335.lua + cache-only GetItemStats(link),
+--  * Warmane-safe: uses pre-extracted Data/ItemMeta335.lua + cache-only GetItemStats(link),
 --    plus an optional user-triggered throttled (3 items/sec) cache warmer via DungeonJourneyQueryTooltip.
 
 DJ.LootFilter = {}
@@ -202,7 +202,7 @@ LF.CLASS_CAN_SHIELD = {WARRIOR = true, PALADIN = true, SHAMAN = true}
 local ARMOR_RANK = {CLOTH = 1, LEATHER = 2, MAIL = 3, PLATE = 4}
 
 -- ---------------------------------------------------------------------------
--- 2. All 32 WotLK 3.3.5a Specializations (exact bit indices 0..31!)
+-- 2. All 32 WotLK 3.3.5a specializations (bit indices 0..31)
 -- ---------------------------------------------------------------------------
 local SB = LF.STAT_BITS
 local FORBID_MELEE  = sumBits({"INT", "SPI", "SP", "MP5", "DEF", "PARRY", "BLOCK"}, SB)
@@ -553,7 +553,7 @@ function LF:ResolvedClass(db)
 end
 
 -- ---------------------------------------------------------------------------
--- 4. Metadata & Cache-Only Live Stat Reader (Zero Warmane Uncached Queries!)
+-- 4. Metadata and cache-only stat reader (never queries uncached items)
 -- ---------------------------------------------------------------------------
 local INVLOC_TO_SLOT = {
     INVTYPE_HEAD = "HEAD", INVTYPE_NECK = "NECK", INVTYPE_SHOULDER = "SHOULDER",
@@ -601,7 +601,7 @@ function LF:GetItemStatMask(itemID, tuple)
         mask = learned
     end
 
-    -- Check client local cache ONLY (GetItemInfo never sends a server packet!)
+    -- Client cache only (GetItemInfo does not send a server packet)
     local name, link = GetItemInfo(itemID)
     if name and link and type(GetItemStats) == "function" then
         local ok, stats = pcall(GetItemStats, link)
@@ -915,7 +915,7 @@ function LF:MatchesWithCtx(itemID, itemEntry, ctx, outInfo)
     -- 5. Spec or Class usability & role rules
     if specDef then
         if isSpecBiS then
-            -- BiS always passes spec check (including off-tier Warmane BiS!)
+            -- BiS items always pass the spec check (including off-tier Warmane BiS)
         elseif info.hasMeta then
             local activeSpecMask = db.strictArmor and info.specMask or info.flexMask
             if not hasBit(activeSpecMask, specDef.bit) then
@@ -1136,7 +1136,7 @@ function LF:ButtonSummary()
 end
 
 -- ---------------------------------------------------------------------------
--- 6. Warmane-Safe Throttled Cache Warmer (3 items/sec, user-triggered ONLY!)
+-- 6. Throttled cache warmer (3 items/sec, started only by the user)
 -- ---------------------------------------------------------------------------
 LF.warmer = {running = false, queue = {}, total = 0, done = 0, ticker = nil}
 
