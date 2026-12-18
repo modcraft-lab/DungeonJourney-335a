@@ -111,13 +111,20 @@ function M:ApplyPinStyle(f, styleKey, isFinish)
     end
 end
 
+-- Red pin: a quest whose prerequisites are done but that can't be taken yet
+function M:TintBlocked(f)
+    f.icon:SetVertexColor(1, 0.30, 0.26, 1)
+    if f.disc:IsShown() then f.disc:SetVertexColor(0.42, 0.08, 0.06, 0.96) end
+    if f.fill:IsShown() then f.fill:SetVertexColor(0.42, 0.08, 0.06, 1) end
+end
+
 local function onPinEnter(self)
     local group = self.group
     if not group or #group.items == 0 then return end
     local L = DJ.L
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     for idx, item in ipairs(group.items) do
-        local prefix = item.finish and "|cff58f078?|r " or "|cffffd100!|r "
+        local prefix = item.finish and "|cff58f078?|r " or (item.blocked and "|cffff4d40!|r " or "|cffffd100!|r ")
         if idx == 1 then
             GameTooltip:SetText(prefix .. item.questName, 1, 0.88, 0.42)
         else
@@ -128,6 +135,9 @@ local function onPinEnter(self)
             GameTooltip:AddLine(item.dungeonName, 0.68, 0.82, 1.0)
         end
         GameTooltip:AddLine(item.npcName, 0.94, 0.92, 0.86)
+        if item.blocked and item.reason then
+            GameTooltip:AddLine(DJ:F("Not available yet: {1}", item.reason), 1, 0.38, 0.32, true)
+        end
     end
     GameTooltip:AddLine(string.format("%.1f, %.1f", group.x, group.y), 0.65, 0.65, 0.65)
     if group.items[1] and group.items[1].dungeonKey then
@@ -192,9 +202,13 @@ function M:ReleaseAll()
     end
 end
 
+local LOCKED_LEVEL_WINDOW = 3
+M.LOCKED_LEVEL_WINDOW = LOCKED_LEVEL_WINDOW
+
 function M:Entries(mapFile)
     local out = {}
     if not mapFile then return out end
+    local showLocked = DJ.global and DJ.global.filters and DJ.global.filters.showLockedQuestMarkers ~= false
     if DJ.Tracker and DJ.Tracker.EnsureFresh then DJ.Tracker:EnsureFresh() end
     for _, id in ipairs(DJ.Data:GetQuestOrder()) do
         local q = DJ.Data:GetQuest(id)
@@ -203,8 +217,21 @@ function M:Entries(mapFile)
             local startMatch = q.startZone and DJ.ZoneMap:MapIDForZone(q.startZone) == mapFile
             local finishMatch = q.finishZone and DJ.ZoneMap:MapIDForZone(q.finishZone) == mapFile
             if (startMatch or finishMatch) and DJ.Client:IsQuestAvailable(id) then
-                local status = DJ.Engine:Status(id)
-                if status == "available" or status == "objective_complete" then
+                local status, reason, kind = DJ.Engine:Status(id)
+                -- Not yet available (red): all prerequisite quests done, but reputation, the quest giver's faction,
+                -- a profession, an item or a level up to LOCKED_LEVEL_WINDOW above the player's still blocks it
+                local blocked = false
+                if showLocked and (status == "locked" and kind == "condition"
+                    or status == "level" and (q.minLevel or 0) - DJ.Engine:Level() <= LOCKED_LEVEL_WINDOW)
+                    and DJ.Engine:PrerequisitesMet(id) then
+                    blocked = true
+                    if status == "level" then
+                        -- also name a reputation/quest-giver condition that will still block it at that level
+                        local ok, extra = DJ.API.Player:QuestRestrictionState(q)
+                        if ok == false and extra then reason = reason .. "; " .. extra end
+                    end
+                end
+                if status == "available" or status == "objective_complete" or blocked then
                     local isFinish = status == "objective_complete"
                     local name = isFinish and q.finish or q.start
                     local zone = isFinish and q.finishZone or q.startZone
@@ -221,6 +248,8 @@ function M:Entries(mapFile)
                             x = loc.x,
                             y = loc.y,
                             finish = isFinish,
+                            blocked = blocked,
+                            reason = blocked and reason or nil,
                         }
                     end
                 end
@@ -243,10 +272,11 @@ local function groupEntries(entries)
             end
         end
         if not target then
-            target = { x = e.x, y = e.y, anyFinish = e.finish, items = {e} }
+            target = { x = e.x, y = e.y, anyFinish = e.finish, allBlocked = e.blocked, items = {e} }
             groups[#groups + 1] = target
         else
             if e.finish then target.anyFinish = true end
+            if not e.blocked then target.allBlocked = false end
             target.items[#target.items + 1] = e
         end
     end
@@ -273,6 +303,11 @@ function M:Refresh()
     local baseLevel = math.max((canvas:GetFrameLevel() or 0) + 20, (WORLDMAP_POI_FRAMELEVEL or 0) + 15)
     local styleKey = self:StyleKey()
     local groups = groupEntries(self:Entries(mapFile))
+    -- quests that can't be taken yet go under the available ones
+    table.sort(groups, function(a, b)
+        if (a.allBlocked and 1 or 0) ~= (b.allBlocked and 1 or 0) then return a.allBlocked and true or false end
+        return a.items[1].questID < b.items[1].questID
+    end)
     for i, group in ipairs(groups) do
         local pin = self:AcquirePin(canvas)
         pin.group = group
@@ -280,6 +315,7 @@ function M:Refresh()
         pin:SetFrameStrata(strata)
         pin:SetFrameLevel(baseLevel + i)
         self:ApplyPinStyle(pin, styleKey, group.anyFinish)
+        if group.allBlocked then self:TintBlocked(pin) end
         pin:ClearAllPoints()
         pin:SetPoint("CENTER", canvas, "TOPLEFT", (group.x / 100) * w, -(group.y / 100) * h)
         pin:Show()

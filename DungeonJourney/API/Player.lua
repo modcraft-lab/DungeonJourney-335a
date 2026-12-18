@@ -58,6 +58,26 @@ function P:GetProfessionRank(skillID)
     return 0
 end
 
+local STANDING_KEYS = {"Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted"}
+-- raw reputation points -> standingID (Neutral starts at 0, Friendly at 3000, ...)
+local function standingForValue(v)
+    if v >= 42000 then return 8 elseif v >= 21000 then return 7 elseif v >= 9000 then return 6
+    elseif v >= 3000 then return 5 elseif v >= 0 then return 4 elseif v >= -3000 then return 3
+    elseif v >= -6000 then return 2 end
+    return 1
+end
+P.STANDING_KEYS = STANDING_KEYS
+P.StandingForValue = standingForValue
+
+-- Faction name in the addon language (Data/Factions335.lua + DJ:Tr), never the client's
+function P:FactionName(id, clientName)
+    local en = DJ.Data.factionNames and DJ.Data.factionNames[id]
+    if en then return DJ:Tr(en) end
+    return clientName or tostring(id)
+end
+
+-- Every availability condition that is not a quest: profession, spell, reputation, items, quest giver's faction.
+-- Returns eligible (true / false / nil = unknown), reason, and kind "skipped" when the quest is simply not needed.
 function P:QuestRestrictionState(q)
     if q.profession then
         local rank = self:GetProfessionRank(q.profession.id)
@@ -83,8 +103,38 @@ function P:QuestRestrictionState(q)
             -- Quest data stores raw rep points (0=Neutral, 3000=Friendly, 9000=Honored, 21000=Revered, 42000=Exalted);
             -- values 1..8 are standingIDs; anything else, including 0 (Neutral), is raw points
             local current = (requirement.value >= 1 and requirement.value <= 8) and standingID or (tonumber(barValue) or 0)
-            if field == "minReputation" and current < requirement.value then return false, L["Reputation too low"] end
-            if field == "maxReputation" and current >= requirement.value then return false, L["Reputation limit reached"] end
+            local standing = L[STANDING_KEYS[(requirement.value >= 1 and requirement.value <= 8) and requirement.value or standingForValue(requirement.value)]]
+            if field == "minReputation" and current < requirement.value then
+                return false, DJ:F("Requires {1} with {2}", standing, self:FactionName(requirement.id))
+            end
+            if field == "maxReputation" and current >= requirement.value then
+                return false, DJ:F("Only below {1} with {2}", standing, self:FactionName(requirement.id))
+            end
+        end
+    end
+    -- CONDITION_ITEM: an upgrade quest needs the previous ring; a replacement quest only while the item is lost.
+    -- GetItemCount counts bags, equipped items and the bank once the bank was opened this session.
+    if q.requiresItem and type(GetItemCount) == "function" and (GetItemCount(q.requiresItem.id, true) or 0) == 0 then
+        return false, DJ:F("Requires {1}", DJ:ItemName(q.requiresItem.id, q.requiresItem.name))
+    end
+    if q.forbidsItem and type(GetItemCount) == "function" and (GetItemCount(q.forbidsItem.id, true) or 0) > 0 then
+        return false, DJ:F("Not needed while you have {1}", DJ:ItemName(q.forbidsItem.id, q.forbidsItem.name)), "skipped"
+    end
+    -- A quest giver of a reputation faction talks only at Neutral or better (Unfriendly NPCs refuse to talk).
+    -- With several givers, one that talks is enough. Unknown standing never blocks.
+    if q.giverFactions and type(GetFactionInfoByID) == "function" then
+        local blockedID, blockedStanding, blockedName
+        for _, fid in ipairs(q.giverFactions) do
+            local ok, name, _, standingID = pcall(GetFactionInfoByID, fid)
+            if not ok or type(standingID) ~= "number" or standingID >= 4 then
+                blockedID = nil
+                break
+            end
+            blockedID, blockedStanding, blockedName = fid, standingID, name
+        end
+        if blockedID then
+            return false, DJ:F("Quest giver will not talk to you: {1} with {2} (needs {3})",
+                L[STANDING_KEYS[blockedStanding] or "Hostile"], self:FactionName(blockedID, blockedName), L["Neutral"])
         end
     end
     return true
