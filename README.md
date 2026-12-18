@@ -35,17 +35,32 @@
 
 ## Скріншоти
 
-| Огляд підземель і рейдів | Всередині інсту: квести, преквести та дроп босів |
-| :---: | :---: |
-| ![Overview](screenshots/overview.jpg) | ![Preparation](screenshots/preparation.jpg) |
+> Скріншоти зроблено на HD-клієнті 3.3.5a з MPQ-патчем, який додає карти підземель, і з аддоном [Mapster](https://www.curseforge.com/wow/addons/mapster) для карти світу. На стандартному клієнті без цього патча піни всередині інстів Classic і TBC не показуються (див. розділ про карту світу нижче), решта інтерфейсу виглядає так само.
 
-| Усі квести з координатами NPC та статусами | Ключі підземель та рейдові доступи |
+| Огляд TBC: підхожа здобич за складністю (фільтр увімкнено) | Всередині інсту: мініатюри з назвами, квести й дроп босів |
 | :---: | :---: |
-| ![All Quests](screenshots/quests.jpg) | ![Dungeon Keys](screenshots/keys.jpg) |
+| ![Огляд з плашками здобичі](screenshots/overview-loot-badges.jpg) | ![Всередині інсту](screenshots/instance-preparation.jpg) |
 
-| Пошук луту по спеках, рівнях і BiS | Каталог (репутації, PvP, сети, емблеми, професії) |
+| Огляд підземель WotLK | Ключі підземель |
 | :---: | :---: |
-| ![Loot Search](screenshots/loot-search.jpg) | ![Catalog](screenshots/catalog.jpg) |
+| ![Огляд WotLK](screenshots/overview-wotlk.jpg) | ![Ключі підземель](screenshots/dungeon-keys.jpg) |
+
+| Пошук здобичі: BiS під спек, рейди 80 рівня | Пошук здобичі: підземелля WotLK, «Де фармити» |
+| :---: | :---: |
+| ![Пошук здобичі BiS](screenshots/loot-search-bis.jpg) | ![Пошук здобичі в підземеллях](screenshots/loot-search-dungeons.jpg) |
+
+| Каталог: сети й емблеми з вибором класу | Каталог: репутації з поточним рівнем |
+| :---: | :---: |
+| ![Каталог: сети](screenshots/catalog-sets.jpg) | ![Каталог: репутації](screenshots/catalog-reputations.jpg) |
+
+| Квести на карті світу (Mapster) | Піни цілей квестів на карті інсту |
+| :---: | :---: |
+| ![Квести на карті світу](screenshots/worldmap-quest-pins.jpg) | ![Піни на карті інсту](screenshots/dungeon-map-pins.jpg) |
+
+<p align="center">
+  <strong>Список бажаного</strong><br/><br/>
+  <img src="screenshots/wishlist.jpg" alt="Wishlist" width="720" />
+</p>
 
 <p align="center">
   <strong>Вікно фільтра здобичі (класи, 32 спеки, BiS, діапазони рівнів, 18 статів)</strong><br/><br/>
