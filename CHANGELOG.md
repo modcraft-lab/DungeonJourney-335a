@@ -8,6 +8,20 @@ Notable changes to **DungeonJourney (3.3.5a)**. Follows [Keep a Changelog](https
 
 ---
 
+## [3.4.5] - 2026-12-18
+
+### Fixed
+- **World Map showed quests whose quest giver won't talk to you** (`API/Player.lua`, `Data/Quests*335.lua`). Quest givers of a reputation faction refuse to talk at Unfriendly or worse, and the addon did not check that. Example: a level 69 Horde character saw *The Totem of Kar'dash* (Mag'har Captive) and *He Called Himself Altruis...* (Matron Celestine) on the Nagrand map for Auchenai Crypts, but the Mag'har start at Unfriendly for the Horde until the Hellfire Peninsula chain. The giver's faction now comes from AzerothCore (`creature_template` → `FactionTemplate.dbc` → `Faction.dbc`) for 683 quests, and the quest is available only at Neutral or better.
+- All quests were checked against AzerothCore for every availability condition, not only prerequisites (list in `ARCHITECTURE.md`). Fixed: the Quel'Delar purification quests (by race and class), the Shadowmourne chain (Warrior, Paladin, Death Knight only), *Mor'zul Bloodbringer* (races that can be Warlocks), *Choose Your Path* (Ashen Verdict Friendly, was Honored), *Gaining Acceptance* and *Nexus-Prince Shaffar's Personal Chamber* (only below Honored / Exalted), *The Spectral Chalice* (Mining 230).
+- Quests that need an item: the Ashen Verdict ring upgrades need the previous ring; the replacement quests for a lost item (*A Taste of Flame* and others) are skipped while you still have it. 38 quests.
+
+### Added
+- **Red `!` on the World Map for quests you can't take yet**: all earlier quests are done, but reputation, the quest giver's faction, a profession, an item, or a level up to 3 above yours still blocks it. The tooltip says what is missing (*Not available yet: Quest giver will not talk to you: Unfriendly with The Mag'har (needs Neutral)*). Setting *Show quests you can't take yet (red !)*, on by default.
+- Reputation reasons name the faction and the standing in the addon language (`Data/Factions335.lua`, 48 factions) instead of *Reputation too low*.
+- Checks: `audit_quest_availability_345.mjs` (fails on any availability condition that differs from AzerothCore), regression test 24 in `verify_v310_maps.mjs`. Data patch: `patch_v345_availability.mjs` (idempotent).
+
+---
+
 ## [3.4.4] - 2026-12-18
 
 ### Fixed

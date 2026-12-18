@@ -1,6 +1,6 @@
 # DungeonJourney (3.3.5a)
 
-[![Version](https://img.shields.io/badge/Version-3.4.4-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.4.5-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
 [![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
@@ -115,8 +115,8 @@ Automatic `GameTooltip:SetHyperlink` calls on uncached item IDs cause disconnect
 - `Query Server` button: `Left-click` toggles hover caching (~3 items/sec), `Right-click` on the dungeon button caches the open instance sequentially, `Right-click` on an item queries that ID, `Shift+Left-click` links cached items in chat, and `Ctrl+Left-click` opens Dressing Room for cached items.
 
 ### 5. Quests, Keys & Raid Attunements
-- **1,315 3.3.5a dungeon and raid quests** from `Questie-335` and AzerothCore (excluding removed Classic Naxxramas 60 quests and unrelated open-world turn-ins) with prerequisite chains, log/history status checks, next-step hints, and NPC coordinates. Every quest's prerequisites are checked against AzerothCore (previous quests, extra conditions, reputation).
-- **World Map `!` / `?` quest pins**: grouped by NPC, with dungeon names in tooltips and click-to-open. Settings include 5 icon styles with preview (Purple/Blue/Gold without background, Round Medallion, Purple Square) or an off toggle.
+- **1,315 3.3.5a dungeon and raid quests** from `Questie-335` and AzerothCore (excluding removed Classic Naxxramas 60 quests and unrelated open-world turn-ins) with prerequisite chains, log/history status checks, next-step hints, and NPC coordinates. Every availability condition is checked against AzerothCore: side, race, class, level, previous quests, reputation, profession, required items, and whether the quest giver will talk to you at all (Unfriendly faction NPCs won't).
+- **World Map `!` / `?` quest pins**: grouped by NPC, with dungeon names in tooltips and click-to-open. A quest whose earlier steps are done but that still needs reputation, a profession, an item or a few more levels gets a red `!`, and the tooltip says what is missing (can be turned off in Settings). Settings include 5 icon styles with preview (Purple/Blue/Gold without background, Round Medallion, Purple Square) or an off toggle.
 - **19 dungeon keys & 7 raid attunements** with bag/bank key checks (including Alliance/Horde Hellfire Citadel Heroic keys, Frozen Halls chains, Algalon 10/25, and Karazhan).
 
 ### 6. Localization
@@ -129,7 +129,7 @@ Automatic `GameTooltip:SetHyperlink` calls on uncached item IDs cause disconnect
 ## Architecture & Performance
 
 - **No external dependencies**: no `Dependencies` or `OptionalDeps` in `DungeonJourney.toc`.
-- **32-bit memory usage**: ~14.5 MB on `enUS`/`enGB` (`ruRU*.lua` files return early on non-Russian clients) and ~18.5 MB on `ruRU` via string-packed tooltips across 64 Lua files.
+- **32-bit memory usage**: ~14.5 MB on `enUS`/`enGB` (`ruRU*.lua` files return early on non-Russian clients) and ~18.5 MB on `ruRU` via string-packed tooltips across 65 Lua files.
 - **No idle `OnUpdate`**: timer frame hides when empty; corner resizer runs `OnUpdate` only during drag; `COMBAT_LOG_EVENT_UNFILTERED` checks only `UNIT_DIED`; bag/quest events defer redraws while the window is closed.
 - **Virtualized lists**: `LootSearch`, `Catalog`, and `Wishlist` reuse fixed pools of flat-texture rows without `SetBackdrop`, and dungeon/boss views cull off-screen items.
 

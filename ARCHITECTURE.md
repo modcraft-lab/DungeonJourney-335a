@@ -36,6 +36,25 @@ Technical reference for **DungeonJourney (3.3.5a)** (`Interface 30300`, build `1
 - **`QUEST_ACCEPTED` args**: in 3.3.5a, `QUEST_ACCEPTED` passes `(questLogIndex)` only. Read `questID` from return `#9` of `GetQuestLogTitle(questLogIndex)`.
 - **Boss loot per difficulty**: `Data/Loot*335.lua` stores `lootByMode[mode]` (`normal`, `heroic`, `10N`, `25N`, `10H`, `25H`); a mode without its own list falls back to `normal`. TBC level-70 heroics share the blue drops with Normal, while Badge of Justice, the heroic gems and final-boss epics drop only on Heroic, so both lists must exist. AtlasLoot marks those items with an `Additional Heroic Loot` (`#j27#`) header; `audit_heroic_loot_343.mjs` must report `0` bosses whose normal list contains them.
 - **Quest gates**: `requirements` come from AzerothCore and Questie. In `quest_template_addon`, a quest's own PrevQuestID and every quest whose NextQuestID points to it are alternatives: any one of them opens the quest. In `conditions` (source 19), rows in one ElseGroup must all hold, and separate ElseGroups are alternatives. Questie adds `preQuestSingle` (any) and `preQuestGroup` (all). The lead `id` of every requirement is a quest the addon lists; missing earlier steps are added as `chainStep` quests. An `anyOf` may also name variants the addon does not list, and those are checked against the server's completed-quest history. `minReputation` is in raw points (3000 Friendly, 9000 Honored). `optionalFor` marks a breadcrumb, which is skipped once its target quest is taken. `audit_quest_prereqs_344.mjs` must report 0 missing gates before a release. Warmane can be stricter than both sources (*The Codex of Blood* needs *Trouble at Auchindoun* there); such gates come from in-game reports.
+- **Quest availability (mandatory)**: a quest gets a normal `!` only when every condition below holds. Each one is a field on the quest line, generated from AzerothCore and checked by `audit_quest_availability_345.mjs`; a new condition from AzerothCore or from an in-game report goes into this list, the audit and `JourneyEngine:Status` together. Do not fix one quest by hand without checking the same condition for all quests.
+
+  | # | Condition | AzerothCore source | DungeonJourney field | Status when unmet |
+  | :--- | :--- | :--- | :--- | :--- |
+  | 1 | Side | `AllowableRaces` (Alliance/Horde mask) | `faction` | `faction` (hidden) |
+  | 2 | Race | `AllowableRaces` (other masks) | `races` | `faction` (hidden) |
+  | 3 | Class | `AllowableClasses` | `class` / `classes` | `faction` (hidden) |
+  | 4 | Minimum level | `MinLevel` | `minLevel` | `level` |
+  | 5 | Maximum level | `MaxLevel` | `maxLevel` | `skipped` |
+  | 6 | Earlier quests | `PrevQuestID`, `NextQuestID`, conditions type 8/9/14/28/47 | `requirements` | `locked`, kind `chain` |
+  | 7 | Alternative quest or breadcrumb taken | `ExclusiveGroup`, `BreadcrumbForQuestId` | `exclusiveTo`, `optionalFor` | `skipped` |
+  | 8 | Minimum / maximum reputation | `RequiredMinRep*`, `RequiredMaxRep*` | `minReputation`, `maxReputation` | `locked`, kind `condition` |
+  | 9 | Quest giver talks to you | giver's `creature_template.faction` → `FactionTemplate.dbc` → `Faction.dbc` with a reputation index; NPCs at Unfriendly or worse refuse to talk | `giverFactions` (any one at Neutral or better is enough) | `locked`, kind `condition` |
+  | 10 | Profession | `RequiredSkillID`, `RequiredSkillPoints` | `profession` | `locked`, kind `condition` |
+  | 11 | Item owned / not owned | conditions type 2 | `requiresItem`, `forbidsItem` | `locked` / `skipped` |
+  | 12 | Holiday | `QuestSortID` of a seasonal event | `holiday` | not in the data |
+  | 13 | Raid size / difficulty | conditions type 19 | none: these weeklies are taken outside the raid | always shown |
+
+  The audit fails on any difference in rows 1–12 and lists conditions it cannot map. World Map pins (`API/MapPins.lua`): a normal `!` for `available`; a red `!` with *Not available yet: reason* in the tooltip when all earlier quests are done but row 8–11 blocks the quest, or row 4 with the level at most 3 above the player's (setting *Show quests you can't take yet*, on by default); nothing for `chain` locks, hidden quests or `skipped`. Unknown reputation (`GetFactionInfoByID` returns nothing) never blocks.
 - **Client-language strings**: the addon language can differ from the game client (`ruRU` client with DungeonJourney set to English). Quest log titles, leaderboard text, `GetItemInfo` / `GetSpellInfo` names and the client's own item tooltip are always in the client's language. Show them only when `DJ:ClientMatchesLanguage()` is true, otherwise use the bundled data for the active language (`DJ.Tracker:Title`, `DJ:ItemName`, `DJ:SpellName`, offline item tooltips). To match live client text (leaderboards), translate with `DJ:ClientTr(text)`, not `DJ:Tr(text)`.
 - **Cyrillic fonts**: `MORPHEUS.TTF` and `SKURRI.TTF` lack Cyrillic glyphs on some clients. Wrap custom fonts with `DJ:Font(path)`, which falls back to `STANDARD_TEXT_FONT` (`FRIZQT__.TTF`) on non-Latin locales.
 - **No `PlayerModel` boss previews**: 3.3.5a has no `SetDisplayInfo()`, and `SetCreature()` renders uncached NPCs blank and `Character\*.m2` bosses untextured white. Use portraits/icons only.
@@ -77,13 +96,13 @@ Warmane disconnects clients that send rapid uncached `GameTooltip:SetHyperlink("
 
 ---
 
-## 4. Load Order (`DungeonJourney.toc`, 64 files)
+## 4. Load Order (`DungeonJourney.toc`, 65 files)
 
 | Layer | Files | Purpose |
 | :--- | :--- | :--- |
 | 1. Localization | `Locales\Locale.lua`, `ruRU.lua`, `ruRU_World.lua`, `ruRU_Quests.lua`, `ruRU_Items.lua`, `ruRU_Catalog.lua` | String tables, `DJ.L`, `DJ:F`, `DJ:Tr`, `DJ:Lower`, quest/item/spell/catalog lookups, live language switch |
 | 2. Core & Compat | `API\Compat335.lua`, `Core.lua`, `Features.lua`, `API\Client.lua`, `ClientDebug.lua`, `Player.lua`, `Quest.lua`, `Encounter.lua` | Timers, offline tooltips, query throttle, SavedVariables init, slash commands, events |
-| 3. Data | `Data\DataCore335.lua`, `Instances335.lua`, `ArtOverrides335.lua`, `Quests*335.lua`, `Loot*335.lua`, `DungeonMaps335.lua`, `Locales\ruRU_Maps.lua`, `Catalog*335.lua`, `ItemMeta335.lua`, `ItemTooltips335.lua`, `Locales\*_ItemTips.lua`, `Data\Finalize335.lua`, `Attunements335.lua` | 81 instances, 572 bosses, 9,282 drops, 1,148 quests, 74 WMA tables + 104 map legends, catalog items/spells, item metadata & tooltips, 26 keys/attunements |
+| 3. Data | `Data\DataCore335.lua`, `Instances335.lua`, `ArtOverrides335.lua`, `Quests*335.lua`, `Factions335.lua`, `Loot*335.lua`, `DungeonMaps335.lua`, `Locales\ruRU_Maps.lua`, `Catalog*335.lua`, `ItemMeta335.lua`, `ItemTooltips335.lua`, `Locales\*_ItemTips.lua`, `Data\Finalize335.lua`, `Attunements335.lua` | 81 instances, 572 bosses, 9,282 drops, 1,148 quests, 74 WMA tables + 104 map legends, catalog items/spells, item metadata & tooltips, 26 keys/attunements |
 | 4. Logic & Map Pins | `API\Legacy.lua`, `BossArt.lua`, `ZoneMap.lua`, `QuestLocationRecorder.lua`, `MapPins.lua`, `DungeonMapPins.lua`, `Lib\RaemasFooter.lua`, `API\LootFilter.lua`, `API\Wishlist.lua`, `ClassFilter.lua`, `QuestTracker.lua`, `JourneyEngine.lua`, `Completion.lua`, `Attunement.lua`, `Demo.lua`, `Discovery.lua`, `MinimapButton.lua` | World & dungeon map pins, 32-spec filter & BiS variants, character wishlist & auto-favourites, quest chain evaluation, clear tracking, minimap button |
 | 5. UI | `UI\Widgets.lua`, `LootFilterWindow.lua`, `BossPortrait.lua`, `Settings.lua`, `Window.lua`, `UI\Views\Overview.lua`, `Preparation.lua`, `Dungeons.lua`, `Quests.lua`, `Attunements.lua`, `LootSearch.lua`, `Catalog.lua`, `Wishlist.lua` | Main window, map viewer, filter window, settings panel, and 7 views |
 
@@ -148,7 +167,7 @@ Initialize any new field with a fallback in `Core.lua:Initialize()` or `LF:Setti
 ## 8. Release Checklist
 
 1. Bump version in `DungeonJourney/DungeonJourney.toc`, `DungeonJourney/Core.lua`, `README.md`, `README.en.md`, and `CHANGELOG.md`.
-2. Run verification scripts: Lua 5.1 parse of all `.toc` files, `enUS`/`enGB`/`ruRU` + live language switch, a `ruRU` client with the addon in English drawing `0` Cyrillic strings (`verify_locale_leaks_342.mjs`), `0` missing `ruRU` keys, quest/map/BiS assertions, and MPQ/`Media/` texture existence checks.
+2. Run the quest audits (`audit_quest_prereqs_344.mjs`, `audit_quest_availability_345.mjs`; both must pass) and the verification scripts: Lua 5.1 parse of all `.toc` files, `enUS`/`enGB`/`ruRU` + live language switch, a `ruRU` client with the addon in English drawing `0` Cyrillic strings (`verify_locale_leaks_342.mjs`), `0` missing `ruRU` keys, quest/map/BiS assertions, and MPQ/`Media/` texture existence checks.
 3. Mirror `Interface\AddOns\DungeonJourney` to `<repo>\DungeonJourney` (`robocopy /MIR`) and verify matching file count and MD5 hashes.
 4. Package `DungeonJourney-vX.Y.Z.zip` with `DungeonJourney/` at the archive root.
 5. Data regeneration order after changing quest data: `patch_v342_data.mjs` (endpoints, removed quests, `finalBossNpcs`) -> `build_dungeon_map_data.mjs` (`DungeonMaps335.lua` + `ruRU_Maps.lua`) -> `deep_audit_342.mjs` (writes `deep_audit_342_lua.json`) -> `patch_v342_locale.mjs` (ruRU items, `ItemMeta335` quest items, turn-in objectives) -> `deep_audit_342.mjs` again (expect `0` in every section).

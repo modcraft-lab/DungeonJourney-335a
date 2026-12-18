@@ -149,15 +149,7 @@ function E:Status(id, seen)
         return raw, self.labels[raw]
     end
     if not self:IsRelevant(id) then return "faction", F("{1} only", L[q.faction]) end
-    if q.minLevel and q.minLevel > 0 and self:Level() < q.minLevel then
-        return "level", F("Requires level {1}", q.minLevel)
-    end
-    if q.maxLevel and q.maxLevel > 0 and self:Level() > q.maxLevel then
-        return "skipped", L["Maximum level exceeded"]
-    end
-    local eligible, restriction = DJ.API.Player:QuestRestrictionState(q)
-    if eligible == nil then return "unknown", restriction
-    elseif not eligible then return "locked", restriction end
+    -- not needed any more beats every other reason
     for _, other in ipairs(q.exclusiveTo or {}) do
         local state = self:Raw(other)
         if state == "accepted" or state == "objective_complete" or state == "completed" then
@@ -170,13 +162,23 @@ function E:Status(id, seen)
             return "skipped", L["Follow-up already picked up"]
         end
     end
+    if q.maxLevel and q.maxLevel > 0 and self:Level() > q.maxLevel then
+        return "skipped", L["Maximum level exceeded"]
+    end
+    if q.minLevel and q.minLevel > 0 and self:Level() < q.minLevel then
+        return "level", F("Requires level {1}", q.minLevel), "level"
+    end
+    -- third value says why a quest is locked: "condition" (reputation, quest giver, profession, item) or "chain"
+    local eligible, restriction, kind = DJ.API.Player:QuestRestrictionState(q)
+    if eligible == nil then return "unknown", restriction
+    elseif not eligible then return kind == "skipped" and "skipped" or "locked", restriction, "condition" end
     seen = seen or {}
     if seen[id] then return "unknown", L["Invalid quest chain"] end
     seen[id] = true
     for _, r in ipairs(q.requirements or {}) do
         if not self:GetRequirementState(r) then
             seen[id] = nil
-            return "locked", L["Complete the prerequisite chain"]
+            return "locked", L["Complete the prerequisite chain"], "chain"
         end
     end
     seen[id] = nil
@@ -185,6 +187,16 @@ function E:Status(id, seen)
 end
 
 function E:Chain(id) return self:GetPrerequisiteChain(id) end
+
+-- All prerequisite quests done (level, reputation and other conditions not checked)
+function E:PrerequisitesMet(id)
+    local q = DJ.Data:GetQuest(id)
+    if not q then return false end
+    for _, r in ipairs(q.requirements or {}) do
+        if not self:GetRequirementState(r) then return false end
+    end
+    return true
+end
 
 function E:FirstStep(id, seen)
     seen = seen or {}

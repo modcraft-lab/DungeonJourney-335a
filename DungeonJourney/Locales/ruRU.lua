@@ -43,6 +43,13 @@ DJ:AddStrings("ruRU", {
     ["Reputation status unavailable"] = "Репутация недоступна",
     ["Reputation too low"] = "Недостаточная репутация",
     ["Reputation limit reached"] = "Предел репутации достигнут",
+    ["Only below {1} with {2}"] = "Только ниже уровня «{1}» у фракции «{2}»",
+    ["Requires {1}"] = "Требуется: {1}",
+    ["Not needed while you have {1}"] = "Не нужно, пока у вас есть {1}",
+    ["Quest giver will not talk to you: {1} with {2} (needs {3})"] = "Квестодатель не станет с вами говорить: {1} у фракции «{2}» (нужно {3})",
+    ["Not available yet: {1}"] = "Пока недоступно: {1}",
+    ["Show quests you can't take yet (red !)"] = "Показывать квесты, которые пока нельзя взять (красный !)",
+    ["Also shows quests whose earlier steps are done but that are still blocked by reputation, an unfriendly quest giver, a profession, an item or a level up to 3 above yours. The tooltip says what is missing."] = "Показывает также квесты, у которых пройдены предыдущие шаги, но которые пока закрыты репутацией, недружелюбным квестодателем, профессией, предметом или уровнем (не выше вашего на 3). В подсказке написано, чего не хватает.",
     ["Requires {1} with {2}"] = "Требуется {1} у фракции «{2}»",
     ["Eligible to purchase key"] = "Можно купить ключ у интенданта",
 

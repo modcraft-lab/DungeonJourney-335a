@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.4.4"
+DJ.version = "3.4.5"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -29,6 +29,8 @@ function DJ:Initialize()
         or not (self.MapPins and self.MapPins.STYLE_BY_KEY and self.MapPins.STYLE_BY_KEY[DungeonJourneyDB.filters.questMarkerStyle]) then
         DungeonJourneyDB.filters.questMarkerStyle = "purple_icon"
     end
+    if DungeonJourneyDB.filters.showLockedQuestMarkers == nil then DungeonJourneyDB.filters.showLockedQuestMarkers = true end
+    DungeonJourneyDB.filters.showLockedQuestMarkers = DungeonJourneyDB.filters.showLockedQuestMarkers == true
     if DungeonJourneyDB.filters.showDungeonMapBosses == nil then DungeonJourneyDB.filters.showDungeonMapBosses = true end
     DungeonJourneyDB.filters.showDungeonMapBosses = DungeonJourneyDB.filters.showDungeonMapBosses == true
     if DungeonJourneyDB.filters.showDungeonMapQuests == nil then DungeonJourneyDB.filters.showDungeonMapQuests = true end

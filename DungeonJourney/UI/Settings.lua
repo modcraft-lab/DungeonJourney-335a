@@ -19,6 +19,8 @@ S.options = {
         tooltip = "Marks a defeated boss's portrait as slain (dims it, adds the Slain ribbon)."},
     {key = "showQuestMarkers", label = "Show quest marker on world map",
         tooltip = "Shows available (!) and turn-in (?) quest markers on the world map."},
+    {key = "showLockedQuestMarkers", default = true, label = "Show quests you can't take yet (red !)",
+        tooltip = "Also shows quests whose earlier steps are done but that are still blocked by reputation, an unfriendly quest giver, a profession, an item or a level up to 3 above yours. The tooltip says what is missing."},
     {key = "showDungeonMapBosses", label = "Show bosses on dungeon maps",
         tooltip = "Shows clickable boss portrait pins with spec-filtered loot tooltips on the World Map (M) inside dungeons and raids."},
     {key = "showDungeonMapQuests", label = "Show quests inside dungeon maps",
@@ -66,7 +68,7 @@ function S:Apply(opt, checked)
         if UI.RefreshLootFilterWindow then UI:RefreshLootFilterWindow() end
     end
     DJ:Refresh()
-    if opt.key == "showQuestMarkers" and DJ.MapPins then DJ.MapPins:Refresh() end
+    if (opt.key == "showQuestMarkers" or opt.key == "showLockedQuestMarkers") and DJ.MapPins then DJ.MapPins:Refresh() end
     if (opt.key == "showDungeonMapBosses" or opt.key == "showDungeonMapQuests") and DJ.DungeonMapPins then
         DJ.DungeonMapPins:Refresh()
     end
