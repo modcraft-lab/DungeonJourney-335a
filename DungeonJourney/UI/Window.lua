@@ -438,15 +438,39 @@ function UI:CreateRail(f)
     rail.content:SetSize(RAIL_WIDTH, 1)
     rail.scroll:SetScrollChild(rail.content)
     self:EnableSmoothScroll(rail.scroll, rail.content)
+    -- The rail gets its real height one frame after it is first shown: redo scroll limits and culling then
+    rail.scroll:SetScript("OnSizeChanged", function()
+        UI:UpdateRailScroll()
+        UI:CullRail()
+    end)
     rail:EnableMouseWheel(true)
     rail:SetScript("OnMouseWheel", function(_, delta) UI:ScrollBy(rail.scroll, rail.content, -delta * 42) end)
+end
+
+function UI:UpdateRailScroll()
+    local rail = self.rail
+    if not rail or not rail.scroll then return end
+    local viewH = rail.scroll:GetHeight() or 0
+    local maxOffset = math.max(0, (rail.content:GetHeight() or 0) - viewH)
+    if viewH >= 1 then
+        rail.scroll:SetVerticalScroll(math.floor(math.min(rail.scroll:GetVerticalScroll(), maxOffset) + 0.5))
+    end
+    local canScroll = maxOffset > 0
+    Compat.SetShown(rail.up, canScroll)
+    Compat.SetShown(rail.down, canScroll)
+    Compat.SetEnabled(rail.up, canScroll)
+    Compat.SetEnabled(rail.down, canScroll)
 end
 
 function UI:CullRail()
     local rail = self.rail
     if not rail or not rail.scroll or not rail.slotPool then return end
     local vTop = rail.scroll:GetVerticalScroll() - 70
-    local vBot = vTop + (rail.scroll:GetHeight() or 500) + 140
+    -- Before the first layout pass GetHeight() is 0: assume the whole window height instead of culling all but two slots
+    local viewH = rail.scroll:GetHeight() or 0
+    if viewH < 1 then viewH = (self.frame and self.frame:GetHeight() or 0) end
+    if viewH < 1 then viewH = 656 end
+    local vBot = vTop + viewH + 140
     local count = rail.activeCount or 0
     for i, slot in ipairs(rail.slotPool) do
         if i <= count then
@@ -540,13 +564,7 @@ function UI:RefreshRail()
         slot:ClearAllPoints()
         if i <= slotCount then slot:SetPoint("TOP", rail.content, "TOP", 0, -(i - 1) * (RAIL_SLOT + 6)) end
     end
-    local maxOffset = math.max(0, rail.content:GetHeight() - rail.scroll:GetHeight())
-    rail.scroll:SetVerticalScroll(math.floor(math.min(rail.scroll:GetVerticalScroll(), maxOffset) + 0.5))
-    local canScroll = maxOffset > 0
-    Compat.SetShown(rail.up, canScroll)
-    Compat.SetShown(rail.down, canScroll)
-    Compat.SetEnabled(rail.up, canScroll)
-    Compat.SetEnabled(rail.down, canScroll)
+    self:UpdateRailScroll()
 
     for i, slot in ipairs(rail.slotPool) do
         local key = i <= slotCount and keys[i]
