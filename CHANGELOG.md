@@ -28,7 +28,7 @@ Notable changes to **DungeonJourney (3.3.5a)**. Follows [Keep a Changelog](https
 
 ### Changed
 - Code comments rewritten in plain language (no behaviour change).
-- README screenshots replaced with 12 new ones of the current interface (per-difficulty loot badges, named thumbnails, Wishlist, World Map and instance map pins); the old ones are removed. The README notes that they were taken on an HD client with an MPQ patch that adds dungeon maps, and with Mapster.
+- README screenshots replaced with 13 new ones of the current interface (per-difficulty loot badges, named thumbnails, All Quests, Wishlist, World Map and instance map pins); the old ones are removed. The README notes that they were taken on an HD client with an MPQ patch that adds dungeon maps, and with Mapster.
 
 ---
 
