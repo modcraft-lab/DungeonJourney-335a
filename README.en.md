@@ -53,9 +53,14 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 | :---: | :---: |
 | ![Catalog sets](screenshots/catalog-sets.jpg) | ![Catalog reputations](screenshots/catalog-reputations.jpg) |
 
-| Quest givers on the World Map (Mapster) | Quest objective pins on an instance map |
+| World Map: a purple `!` can be taken now | A red `!`: the tooltip says what is missing |
 | :---: | :---: |
-| ![World Map quest pins](screenshots/worldmap-quest-pins.jpg) | ![Instance map pins](screenshots/dungeon-map-pins.jpg) |
+| ![World Map quest pins](screenshots/worldmap-quest-available.jpg) | ![Quest that can't be taken yet](screenshots/worldmap-quest-locked.jpg) |
+
+<p align="center">
+  <strong>Quest objective pins on an instance map</strong><br/><br/>
+  <img src="screenshots/dungeon-map-pins.jpg" alt="Instance map pins" width="640" />
+</p>
 
 | WotLK Dungeons Overview | Wishlist |
 | :---: | :---: |
