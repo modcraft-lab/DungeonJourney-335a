@@ -363,7 +363,7 @@ function UI:CreateLootFilterWindow()
         notifyFilterChanged()
     end)
 
-    -- Row 5: Character Equipment Level Range (1-80) + Leveling Brackets!
+    -- Row 5: equipment level range (1-80) and leveling brackets
     local function makeSmallEditBox(parent, width, height)
         local wrap = CreateFrame("Frame", nil, parent)
         wrap:SetSize(width, height)
@@ -757,7 +757,7 @@ function UI:PopulateSpecMenu()
             end)
         end
     else
-        -- All 32 specs in 2 columns so user can pick any spec directly!
+        -- All 32 specs in 2 columns, so any spec can be picked directly
         local rows = math.ceil((#LF.SPECS + 1) / 2)
         specMenu:SetSize(420, rows * 21 + 12)
         local rAll = takeRow(1)

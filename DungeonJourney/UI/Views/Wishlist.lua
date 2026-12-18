@@ -4,8 +4,8 @@ local L = DJ.L
 local Compat = DJ.Compat
 local function Tr(text) return DJ:Tr(text) end
 
--- Dedicated Per-Character Wishlist Tab for WoW 3.3.5a:
---  * Virtualized 14-row flat-texture list (60 FPS, zero SetBackdrop, zero idle OnUpdate)
+-- Per-character Wishlist tab for WoW 3.3.5a:
+--  * Virtualized 14-row flat-texture list (no SetBackdrop, no idle OnUpdate)
 --  * Unified view of both Dungeon/Raid drops and Catalog rewards (Reputations, PvP, Sets, Professions, Collections, Events)
 --  * Live Reputation standing badge, local Equipped/Bags/Bank ownership status, 1-click Boss/Catalog jump,
 --    and quick-jump strip of all wishlisted instances.

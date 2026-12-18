@@ -36,7 +36,7 @@ for key, d in pairs(D.dungeons) do
         d.railTexCoord = {0.20, 0.80, 0.08, 0.92}
         d.artwork = {texture = d.homeArt, verified = true, aspect = 2.0, texCoord = d.homeTexCoord}
     elseif d.loadScreen then
-        -- Crop completely below the WotLK/TBC/Classic WoW expansion logo & above the loading bar!
+        -- Crop below the expansion logo and above the loading bar
         d.isHomeCard = false
         d.homeArt = d.loadScreen
         d.homeTexCoord = {0.02, 0.98, 0.275, 0.815}

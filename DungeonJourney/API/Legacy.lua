@@ -2,7 +2,7 @@ local _, DJ = ...
 -- WotLK 3.3.5a Achievement & Boss-Kill Statistics scanner:
 --  * In 3.3.5a, achievements and statistics are PER-CHARACTER natively.
 --  * Every Dungeon & Raid clear achievement and "<Boss> kills" statistic has criteria whose
---    assetID (return #8 of GetAchievementCriteriaInfo in 3.3.5a!) equals the boss's npcID.
+--    assetID (return #8 of GetAchievementCriteriaInfo in 3.3.5a) equals the boss's npcID.
 --  * Indexing both Dungeons & Raids achievements and Statistics once lazily gives us:
 --      1. Automatic per-character clear status for every Classic, TBC, and WotLK dungeon & raid;
 --      2. Real 3.3.5a boss/dungeon icon paths straight from Achievement.dbc (return #10 of GetAchievementInfo).

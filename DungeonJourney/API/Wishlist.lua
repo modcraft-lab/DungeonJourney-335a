@@ -1,11 +1,11 @@
 local _, DJ = ...
 -- Per-character Item Wishlist & Recursive Dungeon Favourites for WotLK 3.3.5a:
 --  * Stores wishlisted items per character in DungeonJourneyCharacterDB.wishlist
---  * Zero startup RAM: resolves dungeon & catalog sources lazily ONLY for wishlisted itemIDs
+--  * Resolves dungeon and catalog sources lazily, only for wishlisted itemIDs (nothing at startup)
 --  * Recursively stars source dungeons in DungeonJourneyCharacterDB.favourites (and tracks
 --    auto-starred instances in autoFavourites so removing the last wishlisted item cleanly
 --    unstars auto-starred dungeons without ever touching manually starred favourites)
---  * 100% Warmane-safe: local GetItemCount / IsEquippedItem ownership detection, zero auto queries
+--  * Warmane-safe: ownership via local GetItemCount / IsEquippedItem, no automatic queries
 
 DJ.Wishlist = {}
 local WL = DJ.Wishlist
@@ -46,7 +46,7 @@ function WL:Count()
     return n
 end
 
--- 100% local ownership check (never sends a server packet on Warmane!)
+-- Local ownership check (no server packet)
 function WL:IsOwned(itemID)
     if not itemID or itemID <= 0 then return false, nil end
     if IsEquippedItem and IsEquippedItem(itemID) then
@@ -313,7 +313,7 @@ local function refreshAfterChange()
     end
 end
 
--- Add item to wishlist and recursively mark its source dungeon(s) as Favourite!
+-- Add an item to the wishlist and star its source dungeon(s) in Favourites
 function WL:Add(itemID, hint, silent)
     itemID = tonumber(itemID)
     if not itemID or itemID <= 0 then return false end

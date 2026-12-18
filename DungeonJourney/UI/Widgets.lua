@@ -71,7 +71,7 @@ function UI:Backdrop(frame, inset)
     end
 end
 
--- Custom Dark-Bronze & Gold Encounter-Journal Button (replaces red vanilla UIPanelButtonTemplate!)
+-- Dark bronze and gold button in the Encounter Journal style (replaces the red UIPanelButtonTemplate)
 local function paintJournalButton(b)
     if not b._djEnabled then
         b:SetBackdropColor(0.05, 0.048, 0.044, 0.85)
@@ -586,7 +586,7 @@ local function onBossLootWishClick(self)
     })
 end
 
--- Encounter-Journal Rich Item Plates (Ultra-lightweight 2-texture flat plates: zero 9-slice SetBackdrop lag!)
+-- Item plates in the Encounter Journal style: two flat textures instead of a 9-slice SetBackdrop
 function UI:LootIcons(page, list, lootCtx)
     if not list or #list == 0 then return end
     local faction = DJ.Engine and DJ.Engine.Faction and DJ.Engine:Faction()
@@ -603,7 +603,7 @@ function UI:LootIcons(page, list, lootCtx)
             if not (hideUnmatched and not matched) then
                 local btn = self:Take(page, "lootIcon", function(parent)
                     local b = CreateFrame("Button", nil, parent)
-                    -- Flat 2-texture bronze card (9x fewer C++ quads than SetBackdrop!)
+                    -- Flat 2-texture bronze card (far fewer quads than SetBackdrop)
                     b.edge = b:CreateTexture(nil, "BACKGROUND")
                     b.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
                     b.edge:SetAllPoints()
@@ -1215,7 +1215,6 @@ function UI:FormatLevelLine(d)
     return kindTag .. Tr(d.zone or "") .. " • " .. recText
 end
 
--- ForeverDungeonJournal-inspired Vivid Panoramic Instance Card (`122px` tall!)
 -- Per-difficulty matching-loot badges (loot filter ON): one pill per mode, in the dungeon's own mode order.
 local MODE_COUNT_ON, MODE_COUNT_OFF = "|cff58f078", "|cff8a8a8a"
 
@@ -1304,6 +1303,7 @@ function UI:LootModeTooltipLine(counts)
     return "|cffffd100" .. L["Matching loot by difficulty:"] .. "|r " .. table.concat(parts, ", ")
 end
 
+-- Instance card, 122 px tall (layout follows ForeverDungeonJournal)
 function UI:DungeonCard(page, key, layout)
     local d = DJ.Data:GetDungeon(key)
     local summary = DJ.Engine:Summary(key)
@@ -1322,12 +1322,12 @@ function UI:DungeonCard(page, key, layout)
         })
         b:SetBackdropColor(0.02, 0.02, 0.02, 0.92)
 
-        -- Vivid full-color dungeon artwork on BORDER layer!
+        -- Full-colour dungeon artwork on the BORDER layer
         b.background = b:CreateTexture(nil, "BORDER")
         b.background:SetPoint("TOPLEFT", 4, -4)
         b.background:SetPoint("BOTTOMRIGHT", -4, 4)
 
-        -- Subtle top & bottom dark gradients on ARTWORK so text is razor-sharp while painting shines!
+        -- Dark gradients at the top and bottom (ARTWORK) keep the text readable over the artwork
         b.topShade = b:CreateTexture(nil, "ARTWORK")
         b.topShade:SetTexture("Interface\\Buttons\\WHITE8X8")
         b.topShade:SetPoint("TOPLEFT", 4, -4)
@@ -1438,7 +1438,7 @@ function UI:DungeonCard(page, key, layout)
     local hasBoss = showPortraits and card.boss and self:SetBossPortrait(card.boss, key, slain) or false
     if card.boss and not showPortraits then card.boss:Hide() end
 
-    -- Quest count badge next to Favourite star (ForeverDungeonJournal style!)
+    -- Quest count badge next to the Favourite star (as in ForeverDungeonJournal)
     card.questBadge:ClearAllPoints()
     card.questBadge:SetPoint("RIGHT", card.favBtn, "LEFT", -6, 0)
     if summary.total > 0 then

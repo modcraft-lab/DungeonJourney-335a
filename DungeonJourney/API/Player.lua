@@ -81,7 +81,7 @@ function P:QuestRestrictionState(q)
             local ok, _, _, standingID, _, _, barValue = pcall(GetFactionInfoByID, requirement.id)
             if not ok or type(standingID) ~= "number" then return nil, L["Reputation status unavailable"] end
             -- Quest data stores raw rep points (0=Neutral, 3000=Friendly, 9000=Honored, 21000=Revered, 42000=Exalted);
-            -- only treat strictly positive 1..8 as standingIDs, NEVER 0 (which means Neutral = 0 raw rep / standing >= 4)!
+            -- values 1..8 are standingIDs; anything else, including 0 (Neutral), is raw points
             local current = (requirement.value >= 1 and requirement.value <= 8) and standingID or (tonumber(barValue) or 0)
             if field == "minReputation" and current < requirement.value then return false, L["Reputation too low"] end
             if field == "maxReputation" and current >= requirement.value then return false, L["Reputation limit reached"] end

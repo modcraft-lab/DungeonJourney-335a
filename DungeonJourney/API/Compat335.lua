@@ -1,7 +1,7 @@
 local _, DJ = ...
--- Zero-taint 3.3.5a (Interface 30300) compatibility helpers:
+-- Taint-free 3.3.5a (Interface 30300) compatibility helpers:
 --  * DJ.Timer: C_Timer-compatible After() and NewTicker() driven by a single OnUpdate frame
---    that hides itself when no timers are active (zero idle CPU).
+--    that hides itself when no timers are active (no idle CPU).
 --  * DJ.Compat: safe 3.3.5a UI helpers + Warmane-safe item tooltips (never calls SetHyperlink
 --    on uncached items automatically; Right-Click queries server on demand).
 
@@ -156,7 +156,7 @@ local function fireSingleServerQuery(itemID, onLoaded)
             failedQuerySession[itemID] = nil
             if onLoaded then onLoaded() end
         else
-            -- Realm returned not-found (or timed out): blacklist for this session so Warmane never sees repeat misses!
+            -- Realm returned not-found (or timed out): skip this ID for the rest of the session so Warmane is not asked again
             failedQuerySession[itemID] = true
         end
     end)
@@ -200,7 +200,7 @@ local function drainQueryQueue()
     end
 end
 
--- Unified throttled query entry point (used by Right-Click, Hover Query, AND Dungeon Warmer!)
+-- Single throttled query entry point (used by right-click, hover query and the dungeon cache warmer)
 function Compat.QueueQuery(itemID, onLoaded, priority)
     if not itemID or itemID <= 0 then return false end
     if GetItemInfo and GetItemInfo(itemID) then
@@ -266,7 +266,7 @@ function Compat.QueueHoverQuery(itemID, onLoaded)
     return Compat.QueueQuery(itemID, onLoaded, false)
 end
 
--- Full Blizzard-style WotLK 3.3.5a offline item tooltip tables (zero server queries on hover!)
+-- Offline item tooltip tables in Blizzard 3.3.5a layout (no server queries on hover)
 local BONDING_KEYS = {
     [1] = "Binds when picked up",
     [2] = "Binds when equipped",
@@ -408,7 +408,7 @@ local function hasBitMask(mask, bitVal)
     return math.floor(mask / bitVal) % 2 == 1
 end
 
--- Lightweight on-hover parser for string-packed ItemTooltips335.lua (saves ~6.1 MB 32-bit Lua RAM!)
+-- On-hover parser for the string-packed ItemTooltips335.lua (keeps ~6.1 MB out of the 32-bit Lua heap)
 local tipDecodeCache = {}
 local tipDecodeOrder = {}
 local function parseNumList(str)
@@ -643,7 +643,7 @@ local function renderOfflineTooltip(id, item, extras)
     end
 end
 
--- Module-level reusable handlers for BindItemButton & BindSpellButton (ZERO SetScript / closure churn on virtual scroll!)
+-- Shared handlers for BindItemButton and BindSpellButton (no SetScript or new closures while virtual rows scroll)
 local function showBoundItemTip(btn)
     local item = btn._djItem
     if not item then return end
@@ -664,7 +664,7 @@ local function showBoundItemTip(btn)
         if not link and id and id > 0 and Compat.IsAutoQueryEnabled() and not failedQuerySession[id] then
             Compat.QueueHoverQuery(id, function()
                 if DJ.LootFilter then DJ.LootFilter:InvalidateItemCache(id) end
-                -- Guard against stale callbacks on recycled virtual rows!
+                -- Ignore stale callbacks on recycled virtual rows
                 if GameTooltip:GetOwner() == btn and btn._djItemID == id then
                     showBoundItemTip(btn)
                 end
@@ -727,7 +727,7 @@ local function onBoundItemClick(btn, mouseButton)
         if link then
             ChatEdit_InsertLink(link)
         elseif not failedQuerySession[id] then
-            -- Never fabricate a malformed 8-field link on Warmane; safely query once so next Shift-click inserts the authentic server link!
+            -- Never build a malformed 8-field link on Warmane: query once, so the next Shift-click inserts the server link
             Compat.QueryItemFromServer(id, function()
                 if GameTooltip:GetOwner() == btn and btn._djItemID == id then showBoundItemTip(btn) end
             end)
@@ -737,7 +737,7 @@ local function onBoundItemClick(btn, mouseButton)
         if link then
             DressUpItemLink(link)
         elseif not failedQuerySession[id] then
-            -- Avoid unthrottled DressUpModel:TryOn server packet on uncached item; query safely first!
+            -- DressUpModel:TryOn on an uncached item sends an unthrottled server packet: query through the queue first
             Compat.QueryItemFromServer(id, function()
                 local _, cachedLink = GetItemInfo(id)
                 if cachedLink then DressUpItemLink(cachedLink) end
@@ -825,7 +825,7 @@ function Compat.BindItemButton(btn, item)
     ensureBoundHandlers(btn)
 end
 
--- 100% local Spell.dbc tooltip + Shift-click spell link (for Enchanting & pure profession spells; zero server queries!)
+-- Local Spell.dbc tooltip and Shift-click spell link for enchants and profession spells (no server queries)
 function Compat.BindSpellButton(btn, spellEntry)
     if not btn or not spellEntry then return end
     btn._djSpell = spellEntry

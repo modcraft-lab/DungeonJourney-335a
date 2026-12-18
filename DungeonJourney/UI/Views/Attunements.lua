@@ -31,7 +31,7 @@ function UI:CreateTabs(f)
     tabShelf:SetVertexColor(0.022, 0.019, 0.016, 0.96)
     self.tabShelf = tabShelf
 
-    -- Continuous bronze-gold tab-rail rule at y = -74 (inactive tabs sit behind it, active tab seamlessly covers it)
+    -- Bronze-gold rule under the tabs at y = -74 (inactive tabs sit behind it, the active tab covers it)
     local railFrame = CreateFrame("Frame", nil, f)
     railFrame:SetPoint("TOPLEFT", 14, -74)
     railFrame:SetPoint("TOPRIGHT", -14, -74)
@@ -321,6 +321,8 @@ function UI:RefreshAttunementRail(category)
                 slot.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             end
             local current = selected and def.id == selected.id
+            -- the slots are shared with the instance rail: always replace its name label
+            self:SetRailLabel(slot, {name = def.instanceName}, current)
             slot.bg:SetVertexColor(current and style.border[1] or 0.34, current and style.border[2] or 0.28, current and style.border[3] or 0.18, 1)
             local defID = def.id
             slot:SetScript("OnClick", function() UI:SelectAttunement(category, defID) end)

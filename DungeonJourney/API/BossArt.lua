@@ -1,5 +1,5 @@
 local _, DJ = ...
--- 3.3.5a Boss Portraits & Icons (100% MPQ-verified across all 81 instances & 511 bosses):
+-- 3.3.5a boss portraits and icons (checked against the client MPQs for all 81 instances and 511 bosses):
 --  * Priority 1: Explicit council / event / chest icon (`B.BOSS_NAME_ICON[boss.name]`)
 --  * Priority 2: Pre-rendered circular 3D portraits (`Media\Portraits\<displayID>`) from ForeverDungeonJournal
 --  * Priority 3: Curated & MPQ-verified WotLK `Interface\Icons\*` portrait icons (`B.NPC_ICON_OVERRIDE[npcID]`)

@@ -10,7 +10,7 @@ local RAIL_SLOT = 62
 local GOLD = {0.84, 0.68, 0.30}
 local MORPHEUS = "Fonts\\MORPHEUS.TTF"
 
--- Reusable WIM-style proportional bottom-right corner resizer (zero idle OnUpdate,
+-- Proportional bottom-right corner resizer (no idle OnUpdate,
 -- pins TOPLEFT during drag, clamps to screen bounds, Right-click resets scale).
 function UI:AttachCornerResizer(f, opts)
     opts = opts or {}
@@ -185,7 +185,7 @@ function UI:Create()
     headerBand:SetHeight(40)
     headerBand:SetVertexColor(0.14, 0.10, 0.055, 0.92)
 
-    -- Instant Global Search Box in top-left (like ForeverDungeonJournal!)
+    -- Global search box in the top-left corner (as in ForeverDungeonJournal)
     local searchWrap = CreateFrame("Frame", nil, f)
     searchWrap:SetSize(256, 24)
     searchWrap:SetPoint("TOPLEFT", 18, -12)
@@ -265,7 +265,7 @@ function UI:Create()
             UI.lootQuery = txt
             UI:Show("LootSearch")
         elseif txt ~= "" then
-            -- If 0 dungeons matched on Overview, jump straight to global item search!
+            -- No dungeon matched on Overview: switch to the global item search
             local anyDungeon = false
             for _, k in ipairs(DJ.Data:GetDungeonOrder()) do
                 if UI:IsDungeonVisible(k) then anyDungeon = true; break end
@@ -654,7 +654,7 @@ function UI:ResetPosition()
     end
 end
 
--- Zero-OnUpdate, integer pixel-snapped native 3.3.5a scrolling + automatic viewport culling!
+-- Native 3.3.5a scrolling snapped to whole pixels, with culling of rows outside the viewport
 function UI:EnableSmoothScroll(scroll, content, area)
     scroll:EnableMouseWheel(true)
     scroll:SetScript("OnMouseWheel", function(self, delta)
@@ -1104,7 +1104,7 @@ function UI:ShowMap(key, pageIdx)
             return row
         end
 
-        -- 1. Active & Ready Dungeon Quests (including ground quest items/objects & trash targets!)
+        -- 1. Active and ready dungeon quests (including ground items/objects and trash targets)
         if #qIndex.activeList > 0 then
             local hdr = nextLegendRow()
             hdr.fs:SetWidth(rowW - 8)

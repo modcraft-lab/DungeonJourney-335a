@@ -4,11 +4,11 @@ local L = DJ.L
 local LF = DJ.LootFilter
 local Compat = DJ.Compat
 
--- Full Standalone WotLK 3.3.5a Catalog View (Reputations, PvP, Sets & Emblems, Professions, Collections, World Events):
---  * Zero AtlasLoot dependency, zero idle OnUpdate frames
---  * Dual TRUE virtualized fixed-pool lists (16 sidebar buttons + 15 item/header rows) -> 60 FPS scrolling
---  * Live Reputation Standing badges (GetFactionInfoByID), Player Class quick filter, Expansion filter,
---    live search across entries & items, Warmane BiS badges, Loot Filter integration, and 100% local Spell.dbc tooltips.
+-- Catalog view for WotLK 3.3.5a (Reputations, PvP, Sets & Emblems, Professions, Collections, World Events):
+--  * No AtlasLoot dependency, no idle OnUpdate frames
+--  * Two virtualized fixed-pool lists (16 sidebar buttons + 15 item/header rows)
+--  * Reputation standing (GetFactionInfoByID), player class and expansion filters,
+--    search across entries and items, Warmane BiS badges, Loot Filter integration, local Spell.dbc tooltips.
 
 local SIDEBAR_W = 266
 local SIDEBAR_ROW_H = 36
@@ -191,7 +191,7 @@ local function switchCatalogClass(page, targetSetting)
     end
 end
 
--- Helper: jump straight to a specific Catalog category/entry/page (e.g. from Loot Search!)
+-- Open a specific Catalog category/entry/page (used by Loot Search)
 function UI:OpenCatalogEntry(catKey, entryId, pageIdx)
     self.catalogCat = catKey or self.catalogCat or "reputations"
     self.catalogExp = "all"
@@ -249,7 +249,7 @@ local function onSidebarRowLeave()
     GameTooltip:Hide()
 end
 
--- Create a lightweight flat-texture sidebar row button (zero SetBackdrop, static handlers!)
+-- Flat-texture sidebar row button (no SetBackdrop, static handlers)
 local function createSidebarRow(parent, page)
     local b = CreateFrame("Button", nil, parent)
     b._djPage = page
@@ -298,7 +298,7 @@ local function onCatalogWishClick(self)
     })
 end
 
--- Create a lightweight flat-texture item/header row button (zero SetBackdrop!)
+-- Flat-texture item/header row button (no SetBackdrop)
 local function createItemRow(parent)
     local b = CreateFrame("Button", nil, parent)
     b.edge = b:CreateTexture(nil, "BACKGROUND")
@@ -836,7 +836,7 @@ local function ensureCatalogLayout(page)
 
     ui.subTabPool = {}
 
-    -- Right Item List Frame (reuses page.scroll!)
+    -- Right item list frame (reuses page.scroll)
     local listBox = CreateFrame("Frame", nil, page.frame)
     listBox:SetPoint("TOPLEFT", hdrBox, "BOTTOMLEFT", 0, -6)
     listBox:SetPoint("BOTTOMRIGHT", -4, 2)
@@ -864,7 +864,7 @@ local function ensureCatalogLayout(page)
     return ui
 end
 
--- Check whether an entry matches the current search query (by entry name/sub OR any contained item/spell name!)
+-- Does an entry match the search query (entry name/sub, or any item/spell name in it)
 local function entryMatchesQuery(entry, q)
     if q == "" then return true end
     local en = entry.n
@@ -1014,7 +1014,7 @@ function UI:RenderCatalog(page)
         end
     end
 
-    -- Build filtered sidebar entry list & cache faction standings once per render (not per scroll tick!)
+    -- Build the filtered sidebar list and read faction standings once per render, not per scroll tick
     ui.myCls = activeCls or myCls
     local standingCache = {}
     local filteredEntries = {}
@@ -1075,7 +1075,7 @@ function UI:RenderCatalog(page)
         return
     end
 
-    -- Resolve active page inside selected entry (auto-picking player's faction page on first visit!)
+    -- Active page of the selected entry (the player's faction page on first visit)
     local pages = selectedEntry.pages or {}
     local activePIdx = self.catalogPageIdx[selectedEntry.id]
     if not activePIdx or activePIdx < 1 or activePIdx > #pages then
@@ -1146,8 +1146,8 @@ function UI:RenderCatalog(page)
     end
     ui.hdrBox:SetHeight(subTabRows > 0 and (52 + subTabRows * 24) or 52)
 
-    -- Build display rows for active page (respecting search query + active Loot Filter!)
-    -- If the user explicitly browses another class's locked tier/PvP set, bypass Loot Filter hiding so the set isn't blank!
+    -- Display rows for the active page (search query and Loot Filter applied)
+    -- When the user opens another class's tier/PvP set, skip Loot Filter hiding so the set is not empty
     local lfResolvedCls = (lfDb.enabled and LF) and LF:ResolvedClass(lfDb) or nil
     local crossClassSet = (lfDb.enabled == true)
         and selectedEntry.cls and selectedEntry.cls ~= ""
@@ -1263,7 +1263,7 @@ function UI:RenderCatalog(page)
     else
         ui.emptyText:Hide()
         page.y = #displayRows * ITEM_ROW_H
-        -- Defer virtual populate after Finish sets scroll height; call once now too!
+        -- Populate the virtual rows after Finish sets the scroll height; also once now
         updateCatalogItemsVirtual(page, true)
     end
 end

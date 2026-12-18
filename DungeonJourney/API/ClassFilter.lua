@@ -1,8 +1,8 @@
 local _, DJ = ...
 -- WotLK 3.3.5a Class Suitability Filter (including Death Knight):
---  * NEVER calls SetHyperlink on uncached items (zero Warmane server packet spam / zero disconnect risk).
---  * Evaluates static item metadata (`armorType`, `weaponType`, `equipLoc`, `classes`) first so even
---    completely uncached items filter accurately out of the box!
+--  * Never calls SetHyperlink on uncached items (no server queries, no Warmane disconnect risk).
+--  * Checks static item metadata (`armorType`, `weaponType`, `equipLoc`, `classes`) first, so
+--    items that are not in the client cache are filtered correctly too.
 --  * Refines with GetItemInfo + GetItemStats when the item is already in the client's local cache.
 
 DJ.ClassFilter = {}

@@ -89,7 +89,7 @@ function UI:SetBossPortrait(h, key, slain)
         Compat.SetShown(h.bg, not isRound)
     end
     if isRound then
-        -- Pre-rendered circular 3D portrait TGA already has an exact round alpha mask!
+        -- The pre-rendered round portrait TGA already has a round alpha mask
         h.portrait:ClearAllPoints()
         h.portrait:SetAllPoints()
         h.portrait:SetTexCoord(0, 1, 0, 1)
