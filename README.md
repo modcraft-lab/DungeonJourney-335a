@@ -53,9 +53,14 @@
 | :---: | :---: |
 | ![Каталог: сети](screenshots/catalog-sets.jpg) | ![Каталог: репутації](screenshots/catalog-reputations.jpg) |
 
-| Квести на карті світу (Mapster) | Піни цілей квестів на карті інсту |
+| Квести на карті світу: фіолетовий `!` можна взяти зараз | Червоний `!`: у підказці написано, чого бракує |
 | :---: | :---: |
-| ![Квести на карті світу](screenshots/worldmap-quest-pins.jpg) | ![Піни на карті інсту](screenshots/dungeon-map-pins.jpg) |
+| ![Квести на карті світу](screenshots/worldmap-quest-available.jpg) | ![Квест, який ще не можна взяти](screenshots/worldmap-quest-locked.jpg) |
+
+<p align="center">
+  <strong>Піни цілей квестів на карті інсту</strong><br/><br/>
+  <img src="screenshots/dungeon-map-pins.jpg" alt="Instance map pins" width="640" />
+</p>
 
 | Огляд підземель WotLK | Список бажаного |
 | :---: | :---: |
