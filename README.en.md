@@ -35,17 +35,32 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 
 ## Screenshots
 
-| Dungeons & Raids Overview | Inside an Instance: Quests, Pre-quests & Boss Loot |
-| :---: | :---: |
-| ![Overview](screenshots/overview.jpg) | ![Preparation](screenshots/preparation.jpg) |
+> Screenshots were taken on an HD 3.3.5a client with an MPQ patch that adds dungeon maps, and with [Mapster](https://www.curseforge.com/wow/addons/mapster) for the World Map. On a stock client without that patch, pins inside Classic and TBC instances are not shown (see the World Map section below); the rest of the interface looks the same.
 
-| All Quests with NPC Coordinates & Statuses | Dungeon Keys & Raid Attunements |
+| TBC Overview: matching loot per difficulty (Loot Filter on) | Inside an Instance: named thumbnails, quests and boss loot |
 | :---: | :---: |
-| ![All Quests](screenshots/quests.jpg) | ![Dungeon Keys](screenshots/keys.jpg) |
+| ![Overview with loot badges](screenshots/overview-loot-badges.jpg) | ![Inside an instance](screenshots/instance-preparation.jpg) |
 
-| Global Loot Search by Spec, Level & Warmane BiS | Catalog (Reputations, PvP, Sets, Emblems, Professions) |
+| WotLK Dungeons Overview | Dungeon Keys |
 | :---: | :---: |
-| ![Loot Search](screenshots/loot-search.jpg) | ![Catalog](screenshots/catalog.jpg) |
+| ![WotLK overview](screenshots/overview-wotlk.jpg) | ![Dungeon keys](screenshots/dungeon-keys.jpg) |
+
+| Loot Search: spec BiS from level-80 raids | Loot Search: WotLK dungeons and Best to farm |
+| :---: | :---: |
+| ![Loot Search BiS](screenshots/loot-search-bis.jpg) | ![Loot Search dungeons](screenshots/loot-search-dungeons.jpg) |
+
+| Catalog: sets and emblems with class bar | Catalog: reputations with current standing |
+| :---: | :---: |
+| ![Catalog sets](screenshots/catalog-sets.jpg) | ![Catalog reputations](screenshots/catalog-reputations.jpg) |
+
+| Quest givers on the World Map (Mapster) | Quest objective pins on an instance map |
+| :---: | :---: |
+| ![World Map quest pins](screenshots/worldmap-quest-pins.jpg) | ![Instance map pins](screenshots/dungeon-map-pins.jpg) |
+
+<p align="center">
+  <strong>Wishlist</strong><br/><br/>
+  <img src="screenshots/wishlist.jpg" alt="Wishlist" width="720" />
+</p>
 
 <p align="center">
   <strong>Loot Filter Window (Classes, 32 Specs, BiS, Equip Level Brackets, 18 Stats)</strong><br/><br/>
