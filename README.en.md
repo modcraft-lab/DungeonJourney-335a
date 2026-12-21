@@ -1,6 +1,6 @@
 # DungeonJourney (3.3.5a)
 
-[![Version](https://img.shields.io/badge/Version-3.4.5-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.5.0-D49B35.svg?style=for-the-badge)](CHANGELOG.md)
 [![WoW](https://img.shields.io/badge/WoW-3.3.5a_(12340)-1E6FA8.svg?style=for-the-badge)](https://www.warmane.com/)
 [![Interface](https://img.shields.io/badge/Interface-30300-2D8A4E.svg?style=for-the-badge)](#installation)
 [![Locales](https://img.shields.io/badge/Locales-enUS_%7C_enGB_%7C_ruRU-C4932E.svg?style=for-the-badge)](#6-localization)
@@ -37,9 +37,13 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 
 > Screenshots were taken on an HD 3.3.5a client with an MPQ patch that adds dungeon maps, and with [Mapster](https://www.curseforge.com/wow/addons/mapster) for the World Map. On a stock client without that patch, pins inside Classic and TBC instances are not shown (see the World Map section below); the rest of the interface looks the same.
 
-| TBC Overview: matching loot per difficulty (Loot Filter on) | Inside an Instance: named thumbnails, quests and boss loot |
+| TBC Overview: matching loot per difficulty (Loot Filter on) | Inside an Instance: quests, vertical boss rail and pinned difficulty tabs |
 | :---: | :---: |
 | ![Overview with loot badges](screenshots/overview-loot-badges.jpg) | ![Inside an instance](screenshots/instance-preparation.jpg) |
+
+| Wide 2-column loot view: boss list and 2-column drop grid | Wide 2-column loot view with Loot Filter: matches per boss |
+| :---: | :---: |
+| ![Wide 2-column loot view](screenshots/wide-loot-mode.jpg) | ![Wide 2-column loot view filtered](screenshots/wide-loot-filtered.jpg) |
 
 | All Quests with statuses | Dungeon Keys |
 | :---: | :---: |
@@ -85,6 +89,7 @@ Ported to `Interface 30300` (Lua 5.1) and cross-checked against AzerothCore 3.3.
 
 - **Overview, filters & sorting**: filter by expansion, type (`All Types / 5-Player Dungeons / Raids`), level range, favourites (`★`), completed state, and `With Loot` (instances dropping items that match the active Loot Filter), plus a level/difficulty sort toggle (ascending or descending). Instances can be starred either from Overview cards or inside the open instance banner.
 - **Matching loot per difficulty**: with the Loot Filter on, each instance card shows one badge per difficulty (`Normal 0` / `Heroic 3`, raids `10N` / `25N` / `10H` / `25H`). The same counts appear on the difficulty tabs of the boss pane and in the card tooltip.
+- **Vertical boss rail, pinned difficulty tabs and 2-column loot view**: a vertical column of boss portraits sits along the left edge of the Bosses & Loot pane (scrollable in raids with 15+ bosses) for 1-click selection. Difficulty tabs, filters and `Collapse All` / `Expand All` stay pinned above the drop list, and `2 Columns` expands loot to full width: boss list with drop/BiS/wishlist counts on the left, 2-column item grid on the right (saved per character).
 - **Named rail thumbnails**: the square thumbnails on the left of an open instance and of the attunement tabs show the instance name at the bottom in the journal's display font; long names wrap onto several lines in a smaller size.
 - **Resizable windows**: bottom-right corner grip scales the Main Journal (`65%–125%`), Loot Filter (`65%–125%`), and Dungeon Map (`65%–135%`) proportionally and saves scale/position per character (right-click grip to reset, `/dj position` to reset all).
 - **Auto-select current instance** (Settings option): opening the journal inside a dungeon or raid opens that instance and its active difficulty, including subzone wing detection for Scarlet Monastery, Dire Maul, Blackrock Spire, and Stratholme.

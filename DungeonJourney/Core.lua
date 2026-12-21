@@ -1,6 +1,6 @@
 local addonName, DJ = ...
 _G.DungeonJourney = DJ
-DJ.version = "3.4.5"
+DJ.version = "3.5.0"
 DJ.events = {}
 DJ.frame = CreateFrame("Frame")
 
@@ -68,6 +68,7 @@ function DJ:Initialize()
     if self.db.filters.sortOrder ~= "asc" and self.db.filters.sortOrder ~= "desc" then
         self.db.filters.sortOrder = "asc"
     end
+    self.db.filters.wideLoot = self.db.filters.wideLoot == true
     self.db.favourites = type(self.db.favourites) == "table" and self.db.favourites or {}
     self.db.autoFavourites = type(self.db.autoFavourites) == "table" and self.db.autoFavourites or {}
     self.db.wishlist = type(self.db.wishlist) == "table" and self.db.wishlist or {}

@@ -8,6 +8,20 @@ Notable changes to **DungeonJourney (3.3.5a)**. Follows [Keep a Changelog](https
 
 ---
 
+## [3.5.0] - 2026-12-21
+
+### Added
+- **Vertical boss portrait rail and pinned controls** (`UI/Widgets.lua`, `UI/Views/Preparation.lua`, `UI/Window.lua`, `Locales/ruRU.lua`): instances with two or more bosses show a vertical column of boss portraits (`All` at the top, `28×28` portraits below, mouse-wheel scroll and up/down buttons when there are 15 or more bosses) along the left edge of the `Bosses & Loot` panel. Difficulty tabs (`Normal`/`Heroic`, `10N`/`10H`/`25N`/`25H`), `Loot Filter`, `Query Server`, `2 Columns`, and `Collapse All` / `Show All` stay pinned above the loot scroll area. Clicking a portrait shows only that boss; in `All` mode each boss header expands or collapses on click and shows its drop count (or filter matches).
+- **Wide 2-column loot view** (`UI/Window.lua`, `UI/Views/Preparation.lua`, `UI/Widgets.lua`, `Core.lua`): the `2 Columns` button next to `Bosses & Loot` expands loot to the full width right of the instance rail (saved per character in `DungeonJourneyCharacterDB.filters.wideLoot`). Shows the dungeon banner, difficulty tabs and filter controls on top, a scrollable boss list with drop/filter/BiS counts and Wishlist stars on the left, and a 2-column drop grid on the right. `Quests + Loot` returns to the split view, and opening any quest switches back to quest details until closed.
+- **Boss focus from map and Wishlist** (`UI/Widgets.lua`): `UI:PrepareBoss(key, bossIndex)` selects and expands the clicked boss in both split and wide views, scrolling the boss rail or sidebar to it.
+- Regression test 25 in `verify_v310_maps.mjs` covering the vertical boss rail (including scrolling in Naxxramas), pinned header, collapsible boss headers, 2-column grid layout, Wishlist updates, `PrepareBoss`, single-boss raids, quest fallback, and language switching in wide view.
+
+### Changed
+- **Native 3.3.5a UI icons instead of text arrows and checkmarks** (`UI/Widgets.lua`, `UI/Window.lua`, `UI/Settings.lua`, `UI/LootFilterWindow.lua`, `UI/Views/Preparation.lua`, `UI/Views/Attunements.lua`, `UI/Views/LootSearch.lua`): replaced ASCII symbols (`v`, `>`, `<`, `>>`, `<-`, `> `, `×`, `+`/`-`) in dropdowns, Back/Map buttons, `2 Columns` / `Quests + Loot`, boss headers, expandable quest chains, search clear, and filter +/- controls with stock 3.3.5a textures (`UI-SortArrow`, `ChatFrameExpandArrow`, `Arrow-Left-Up`, `Arrow-Right-Up`, `UI-PlusButton-Up`, `UI-MinusButton-Up`, `ReadyCheck-Ready`, `UI-GroupLoot-Pass-Up`).
+- README updated with screenshots of the vertical boss rail and the 2-column loot view (default and with Loot Filter enabled).
+
+---
+
 ## [3.4.5] - 2026-12-18
 
 ### Fixed

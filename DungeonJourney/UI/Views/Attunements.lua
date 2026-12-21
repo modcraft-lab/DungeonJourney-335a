@@ -101,7 +101,7 @@ function UI:UpdateTabs()
         self.headerSearchPlaceholder:SetText(L["Search dungeons or items..."])
     end
     if self.detailBack then
-        self.detailBack:SetText("<- " .. L["Back"])
+        self.detailBack:SetText(L["Back"])
     end
     if self.lootFilterTabBtn and DJ.LootFilter then
         self.lootFilterTabBtn:SetText(FILTER_BTN_ICON .. DJ.LootFilter:ButtonSummary())

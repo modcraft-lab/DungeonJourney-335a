@@ -239,7 +239,8 @@ function S:BuildMarkerStyleDropdown(parent, y)
     local button = UI:JournalButton(parent, 248, 24)
     button:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -5)
     local curKey = DJ.MapPins and DJ.MapPins:StyleKey() or "purple_icon"
-    button:SetText(self:MarkerStyleLabel(curKey) .. "  v")
+    button:SetText(self:MarkerStyleLabel(curKey))
+    UI:SetButtonIcon(button, "RIGHT", "Interface\\Buttons\\UI-SortArrow", 9, 8, {0, 0.5625, 0, 1.0}, 0.95, 0.82, 0.42, 0.95, 8)
     self.markerStyleButton = button
     button:HookScript("OnEnter", function(btn)
         if not GameTooltip then return end
@@ -279,8 +280,12 @@ function S:BuildMarkerStyleDropdown(parent, y)
                 row = CreateFrame("Button", nil, list)
                 row:SetHeight(24)
                 row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+                row.check = row:CreateTexture(nil, "OVERLAY")
+                row.check:SetSize(12, 12)
+                row.check:SetPoint("LEFT", 7, 0)
+                row.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
                 row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-                row.text:SetPoint("LEFT", 10, 0)
+                row.text:SetPoint("LEFT", 24, 0)
                 row.text:SetPoint("RIGHT", -10, 0)
                 row.text:SetJustifyH("LEFT")
                 row:SetScript("OnClick", function(self) list:Hide(); S:SetMarkerStyle(self.styleKey) end)
@@ -291,7 +296,8 @@ function S:BuildMarkerStyleDropdown(parent, y)
             row:SetPoint("TOPLEFT", list, "TOPLEFT", 5, -6 - (i - 1) * 24)
             row:SetPoint("TOPRIGHT", list, "TOPRIGHT", -5, -6 - (i - 1) * 24)
             local current = (active == st.key)
-            row.text:SetText((current and "|cff40ff40> |r|cffffd100" or "   ") .. L[st.label] .. (current and "|r" or ""))
+            Compat.SetShown(row.check, current)
+            row.text:SetText(current and ("|cffffd100" .. L[st.label] .. "|r") or L[st.label])
             row:Show()
         end
         for i = #styles + 1, #list.rows do list.rows[i]:Hide() end
@@ -334,7 +340,8 @@ function S:BuildLanguageDropdown(parent, y)
 
     local button = UI:JournalButton(parent, 248, 24)
     button:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 0, -5)
-    button:SetText(self:LanguageLabel(DJ.global.language or "auto") .. "  v")
+    button:SetText(self:LanguageLabel(DJ.global.language or "auto"))
+    UI:SetButtonIcon(button, "RIGHT", "Interface\\Buttons\\UI-SortArrow", 9, 8, {0, 0.5625, 0, 1.0}, 0.95, 0.82, 0.42, 0.95, 8)
     self.languageButton = button
     button:HookScript("OnEnter", function(btn)
         if not GameTooltip then return end
@@ -358,8 +365,12 @@ function S:BuildLanguageDropdown(parent, y)
                 row = CreateFrame("Button", nil, list)
                 row:SetHeight(24)
                 row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+                row.check = row:CreateTexture(nil, "OVERLAY")
+                row.check:SetSize(12, 12)
+                row.check:SetPoint("LEFT", 7, 0)
+                row.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
                 row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-                row.text:SetPoint("LEFT", 10, 0)
+                row.text:SetPoint("LEFT", 24, 0)
                 row.text:SetPoint("RIGHT", -10, 0)
                 row.text:SetJustifyH("LEFT")
                 row:SetScript("OnClick", function(self) list:Hide(); S:SetLanguage(self.setting) end)
@@ -370,7 +381,9 @@ function S:BuildLanguageDropdown(parent, y)
             row:SetPoint("TOPLEFT", list, "TOPLEFT", 5, -6 - (i - 1) * 24)
             row:SetPoint("TOPRIGHT", list, "TOPRIGHT", -5, -6 - (i - 1) * 24)
             local current = (DJ.global.language or "auto") == entry.setting
-            row.text:SetText((current and "|cff40ff40> |r|cffffd100" or "   ") .. S:LanguageLabel(entry.setting) .. (current and "|r" or ""))
+            local lbl = S:LanguageLabel(entry.setting)
+            Compat.SetShown(row.check, current)
+            row.text:SetText(current and ("|cffffd100" .. lbl .. "|r") or lbl)
             row:Show()
         end
         for i = #entries + 1, #list.rows do list.rows[i]:Hide() end
@@ -398,14 +411,14 @@ function S:Refresh()
     end
     local curStyle = DJ.MapPins and DJ.MapPins:StyleKey() or "purple_icon"
     if self.markerStyleButton then
-        self.markerStyleButton:SetText(self:MarkerStyleLabel(curStyle) .. "  v")
+        self.markerStyleButton:SetText(self:MarkerStyleLabel(curStyle))
     end
     if DJ.MapPins and DJ.MapPins.ApplyPinStyle then
         if self.markerPreviewAvail then DJ.MapPins:ApplyPinStyle(self.markerPreviewAvail, curStyle, false) end
         if self.markerPreviewTurn then DJ.MapPins:ApplyPinStyle(self.markerPreviewTurn, curStyle, true) end
     end
     if self.languageButton then
-        self.languageButton:SetText(self:LanguageLabel(DJ.global.language or "auto") .. "  v")
+        self.languageButton:SetText(self:LanguageLabel(DJ.global.language or "auto"))
     end
     self:SyncScrollLayout()
 end

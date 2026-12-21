@@ -471,7 +471,9 @@ function UI:RenderLootSearch(page)
     end
     if tb.catBtn then
         local incCat = (db.includeCatalog ~= false)
-        tb.catBtn:SetText(incCat and ("|cff88d8ff+ " .. L["Catalog"] .. "|r") or ("+ " .. L["Catalog"]))
+        tb.catBtn:SetText(incCat and ("|cff88d8ff" .. L["Catalog"] .. "|r") or L["Catalog"])
+        UI:SetButtonIcon(tb.catBtn, "LEFT", "Interface\\Buttons\\UI-PlusButton-Up", 11, 11, nil,
+            incCat and 0.55 or 0.78, incCat and 0.86 or 0.74, incCat and 1.00 or 0.64, 0.95, 5)
         if incCat then tb.catBtn:LockHighlight() else tb.catBtn:UnlockHighlight() end
         UI:Tooltip(tb.catBtn, L["Include Catalog"], L["Include Reputations, PvP, Tier/Emblem Sets, Professions, Collections & World Events in search results (including Tier 10 277 & Ashen Verdict BiS)."])
     end

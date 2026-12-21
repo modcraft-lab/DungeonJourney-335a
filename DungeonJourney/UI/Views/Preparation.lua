@@ -95,7 +95,7 @@ function UI:RenderDefiasBlock(page)
             row.icon:SetTexture(UI.textures.available)
         end
     end
-    self:Text(page, DJ:F("{1}/6 shared Defias pre-quests completed", completed) .. (open and "  v" or "  >"), "GameFontHighlightSmall")
+    self:Text(page, DJ:F("{1}/6 shared Defias pre-quests completed", completed) .. "  " .. (open and UI.icons.minus or UI.icons.plus), "GameFontHighlightSmall")
     local block = self:Take(page, "defiasSharedHit", function(parent)
         local button = CreateFrame("Button", nil, parent)
         button:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
@@ -177,7 +177,7 @@ function UI:RenderPreparation(page)
     end
 
     local headerPage = page.dungeonHeader
-    headerPage.width = page.frame:GetWidth() + 4
+    headerPage.width = (page.frameWidth or page.frame:GetWidth()) + 4
     self:Begin(headerPage)
     local header = self:Header(headerPage, Tr(d.name), headerLines, 92)
     if not header.background then
@@ -291,7 +291,7 @@ function UI:RenderPreparation(page)
                 self:Text(page, L[groupLabels[group]], "GameFontNormal")
                 for _, id in ipairs(groups[group]) do
                     local chained = DJ.Engine:HasPrerequisiteChain(id)
-                    local body = DJ.Engine:QuestLine(id) .. (chained and (self.expandedChains and self.expandedChains[id] and "  v" or "  >") or "")
+                    local body = DJ.Engine:QuestLine(id) .. (chained and ("  " .. (self.expandedChains and self.expandedChains[id] and UI.icons.minus or UI.icons.plus)) or "")
                     self:Row(page, id, body, chained and function() UI:TogglePrerequisites(id) end or function() UI:Quest(id) end)
                     if chained and self.expandedChains and self.expandedChains[id] then
                         self:RenderInlineChain(page, id)
@@ -307,10 +307,506 @@ end
 
 function UI:RenderBossPane(page, key)
     local d = key and DJ.Data:GetDungeon(key)
-    self:Text(page, L["Bosses & Loot"], "GameFontNormalLarge"):SetFont(DJ:Font("Fonts\\MORPHEUS.TTF"), 19, "OUTLINE")
+    local ctrlPage = page
+    local hf
+    local hasRail = (page.hasBossRail == true) and d and DJ.Client:IsContentAvailable(d) and not d.hidden
+    local paneW = page.paneWidth or ((page.frame and page.frame.GetWidth and page.frame:GetWidth()) or 436)
+    if paneW < 200 then paneW = 436 end
+    if page.frame then
+        if not page.bossHeaderFrame then
+            hf = CreateFrame("Frame", nil, page.frame)
+            hf.bg = hf:CreateTexture(nil, "BACKGROUND")
+            hf.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+            hf.bg:SetAllPoints()
+            hf.bg:SetVertexColor(0.075, 0.060, 0.042, 0.60)
+            hf.rule = hf:CreateTexture(nil, "OVERLAY")
+            hf.rule:SetTexture("Interface\\Buttons\\WHITE8X8")
+            hf.rule:SetHeight(1)
+            hf.rule:SetPoint("BOTTOMLEFT", 6, 0)
+            hf.rule:SetPoint("BOTTOMRIGHT", -6, 0)
+            hf.rule:SetVertexColor(0.55, 0.42, 0.20, 0.85)
+            page.bossHeaderFrame = hf
+            page.bossHeader = { content = hf }
+        end
+        hf = page.bossHeaderFrame
+        ctrlPage = page.bossHeader
+        local hdrLeft = hasRail and 45 or 4
+        hf:ClearAllPoints()
+        hf:SetPoint("TOPLEFT", hdrLeft, -4)
+        hf:SetPoint("TOPRIGHT", -4, -4)
+        ctrlPage.width = paneW - hdrLeft - 4
+        hf:SetFrameLevel(page.frame:GetFrameLevel() + 10)
+        hf:Show()
+        self:Begin(ctrlPage)
+        ctrlPage.y = 6
+    end
+
+    local hdrY = ctrlPage.y
+    local fs = self:Text(ctrlPage, L["Bosses & Loot"], "GameFontNormalLarge")
+    fs:SetFont(DJ:Font("Fonts\\MORPHEUS.TTF"), 19, "OUTLINE")
+    if ctrlPage.y < hdrY + 26 then ctrlPage.y = hdrY + 26 end
+    if d and DJ.Client:IsContentAvailable(d) and not d.hidden then
+        local wideBtn = self:Take(ctrlPage, "wideLootToggleBtn", function(parent)
+            local b = UI:FilterPill(parent, 114, 22)
+            UI:SetButtonIcon(b, "RIGHT", "Interface\\ChatFrame\\ChatFrameExpandArrow", 13, 13, nil, 1.00, 0.86, 0.36, 0.95, 6)
+            return b
+        end)
+        wideBtn:SetSize(114, 22)
+        wideBtn:SetPoint("TOPLEFT", ctrlPage.width - 10 - 114, -(hdrY - 1))
+        wideBtn:SetText(L["2 Columns"])
+        wideBtn:UnlockHighlight()
+        wideBtn:SetScript("OnClick", function() UI:SetWideLootMode(true) end)
+        self:Tooltip(wideBtn, L["Wide Loot View"], L["Expand Bosses & Loot to full width with a boss list on the left and a 2-column loot grid on the right."])
+        fs:SetWidth(math.max(120, ctrlPage.width - 140))
+    end
+    local scrollLeft = hasRail and 44 or 0
     if not d or not DJ.Client:IsContentAvailable(d) or d.hidden then
+        if page.bossRail then page.bossRail:Hide() end
+        if hf then
+            local headerH = math.max(34, ctrlPage.y + 4)
+            hf:SetHeight(headerH)
+            page.scroll:ClearAllPoints()
+            page.scroll:SetPoint("TOPLEFT", 0, -(4 + headerH + 2))
+            page.scroll:SetPoint("BOTTOMRIGHT", -28, 14)
+        end
         self:Text(page, L["No dungeon selected"])
         return
     end
-    self:RenderBossSection(page, key)
+    self:RenderBossSection(page, key, hf and ctrlPage or nil)
+    if hf then
+        local headerH = math.max(36, ctrlPage.y + 3)
+        hf:SetHeight(headerH)
+        page.scroll:ClearAllPoints()
+        page.scroll:SetPoint("TOPLEFT", scrollLeft, -(4 + headerH + 2))
+        page.scroll:SetPoint("BOTTOMRIGHT", -28, 14)
+    end
+end
+
+local function onWideBossRowEnter(self)
+    if self._djIsAll then
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(DJ:F("All Bosses ({1})", self._djBossCount or 0), 1, 0.84, 0.28)
+        GameTooltip:AddLine(L["Click: Show all bosses"], 0.35, 0.95, 0.48)
+        GameTooltip:Show()
+        return
+    end
+    if self._djBoss then
+        UI:ShowBossTooltip(self, self._djBoss, self._djStats, L["Click: Show only this boss"])
+    end
+end
+
+local function onWideBossRowLeave()
+    GameTooltip:Hide()
+end
+
+function UI:RenderWideLoot(wf, key)
+    if not wf then return end
+    local d = key and DJ.Data:GetDungeon(key)
+    local banner = wf.banner
+
+    banner.title:SetFont(DJ:Font("Fonts\\MORPHEUS.TTF"), 19, "OUTLINE")
+    wf.splitBtn:SetText(L["Quests + Loot"])
+    if not wf.splitBtn.iconTex then
+        self:SetButtonIcon(wf.splitBtn, "LEFT", "Interface\\MoneyFrame\\Arrow-Left-Up", 12, 12, nil, 1.00, 0.86, 0.36, 1.0, 7)
+    end
+    self:Tooltip(wf.splitBtn, L["Quests + Loot"], L["Return to split Quests + Loot view."])
+
+    if not d or not DJ.Client:IsContentAvailable(d) or d.hidden then
+        banner.title:SetText(L["No dungeon selected"])
+        banner.sub:SetText("")
+        banner.background:Hide()
+        banner.shade:Hide()
+        Compat.SetShown(wf.mapBtn, false)
+        Compat.SetShown(wf.favBtn, false)
+        Compat.SetShown(wf.lfBtn, false)
+        Compat.SetShown(wf.qsBtn, false)
+        for i = 1, #wf.modeBtns do wf.modeBtns[i]:Hide() end
+        for i = 1, #wf.bossRows do wf.bossRows[i]:Hide() end
+        wf.bossContent:SetHeight(1)
+        wf.bossScroll:SetVerticalScroll(0)
+        self:UpdateScrollVisibility({ scroll = wf.bossScroll, content = wf.bossContent })
+        self:Begin(wf.lootArea)
+        self:Text(wf.lootArea, L["No dungeon selected"])
+        self:Finish(wf.lootArea)
+        return
+    end
+
+    -- Top dungeon banner (artwork + title + map/fav/split buttons)
+    banner.title:SetWidth(576)
+    banner.title:SetText(Tr(d.name))
+    banner.sub:SetWidth(576)
+    banner.sub:SetText(self:FormatLevelLine(d))
+
+    banner.customTexCoord = nil
+    banner.backgroundAspect = nil
+    banner.background:Hide()
+    banner.shade:Hide()
+    banner.background:SetTexture(nil)
+    local artTex = d.homeArt or (d.artwork and d.artwork.texture)
+    if DJ.Features.artwork and artTex then
+        local ok, loaded = pcall(banner.background.SetTexture, banner.background, artTex)
+        if ok and loaded then
+            banner.customTexCoord = d.homeTexCoord or (d.artwork and d.artwork.texCoord)
+            banner.backgroundAspect = (d.artwork and d.artwork.aspect) or (4 / 3)
+            self:CropDungeonBackground(banner)
+            banner.background:Show()
+            banner.shade:Show()
+        end
+    end
+
+    local isFav = self:IsFavourite(key)
+    Compat.SetShown(wf.favBtn, true)
+    if isFav then
+        wf.favBtn.tex:SetVertexColor(1.0, 0.85, 0.20, 1.0)
+        wf.favBtn:SetAlpha(1.0)
+    else
+        wf.favBtn.tex:SetVertexColor(0.85, 0.78, 0.60, 0.42)
+        wf.favBtn:SetAlpha(0.80)
+    end
+    local favKey = key
+    wf.favBtn:SetScript("OnClick", function() UI:ToggleFavourite(favKey) end)
+    local favTipTitle, favTipBody = self:FavouriteTooltipInfo(key)
+    self:Tooltip(wf.favBtn, favTipTitle, favTipBody)
+
+    local hasMap = d.atlasMaps and #d.atlasMaps > 0
+    Compat.SetShown(wf.mapBtn, hasMap)
+    if hasMap then
+        wf.mapBtn:SetText(L["Dungeon Map"])
+        wf.mapBtn:SetScript("OnClick", function() UI:ShowMap(key, 1) end)
+    end
+
+    -- Control toolbar: Difficulty tabs (left) + Loot Filter & Query Server (right)
+    local activeMode, modes = self:ActiveLootMode(key)
+    local mx = 6
+    for i, m in ipairs(modes) do
+        local b = wf.modeBtns[i]
+        if not b then
+            b = self:FilterPill(wf.toolbar, 86, 22)
+            wf.modeBtns[i] = b
+        end
+        local btnW = (#modes <= 2) and 112 or 96
+        b:ClearAllPoints()
+        b:SetSize(btnW, 22)
+        b:SetPoint("LEFT", mx, 0)
+        b:SetText(self:ModeTabLabel(key, m))
+        if m == activeMode then b:LockHighlight() else b:UnlockHighlight() end
+        local modeVal = m
+        b:SetScript("OnClick", function() UI:SetLootMode(key, modeVal) end)
+        b:Show()
+        mx = mx + btnW + 4
+    end
+    for i = #modes + 1, #wf.modeBtns do
+        wf.modeBtns[i]:Hide()
+    end
+
+    if DJ.LootFilter then
+        Compat.SetShown(wf.lfBtn, true)
+        Compat.SetShown(wf.qsBtn, true)
+        wf.lfBtn:SetText(DJ.LootFilter:ButtonSummary())
+        if DJ.LootFilter:Settings().enabled then wf.lfBtn:LockHighlight() else wf.lfBtn:UnlockHighlight() end
+
+        local queryOn = Compat.IsAutoQueryEnabled()
+        local warmerOn = DJ.LootFilter.warmer and DJ.LootFilter.warmer.running
+        if warmerOn then
+            local w = DJ.LootFilter.warmer
+            wf.qsBtn:SetText("|cffffd100" .. DJ:F("Caching {1}/{2}...", w.done or 0, w.total or 0) .. "|r")
+            wf.qsBtn:LockHighlight()
+        elseif queryOn then
+            wf.qsBtn:SetText("|cff58f078" .. L["Query: ON"] .. "|r")
+            wf.qsBtn:LockHighlight()
+        else
+            wf.qsBtn:SetText(L["Query Server"])
+            wf.qsBtn:UnlockHighlight()
+        end
+        local dKey = key
+        wf.qsBtn:SetScript("OnClick", function(_, mouseButton)
+            if mouseButton == "RightButton" then
+                if DJ.LootFilter.warmer and DJ.LootFilter.warmer.running then
+                    DJ.LootFilter:StopWarmer()
+                    UI:Refresh()
+                else
+                    DJ.LootFilter:StartDungeonWarmer(dKey, function()
+                        if UI.frame and UI.frame:IsShown() then UI:Refresh() end
+                    end)
+                    UI:Refresh()
+                end
+            else
+                Compat.ToggleAutoQueryServer()
+            end
+        end)
+        self:Tooltip(wf.qsBtn, L["Query Server"], L["Left-click: Toggle safe hover server query (like AtlasLoot). Right-click: Cache all items of this dungeon (~3 items/sec)."])
+    else
+        Compat.SetShown(wf.lfBtn, false)
+        Compat.SetShown(wf.qsBtn, false)
+    end
+
+    -- Resolve visible bosses and active boss selection (defaults to 1st boss in wide mode)
+    local visible = self:VisibleBossEntries(key, activeMode)
+    local selBoss = self:ResolveSelectedBoss(key, visible, true)
+
+    -- Populate left scrollable boss sidebar
+    local bossRowW = 214
+    local by = 4
+    local rowIdx = 0
+    wf.bossRowOffsets = {}
+
+    local function acquireBossRow()
+        rowIdx = rowIdx + 1
+        local row = wf.bossRows[rowIdx]
+        if not row then
+            row = CreateFrame("Button", nil, wf.bossContent)
+            row.edge = row:CreateTexture(nil, "BACKGROUND")
+            row.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+            row.edge:SetAllPoints()
+            row.fill = row:CreateTexture(nil, "BORDER")
+            row.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+            row.fill:SetPoint("TOPLEFT", 1, -1)
+            row.fill:SetPoint("BOTTOMRIGHT", -1, 1)
+
+            row.iconBorder = row:CreateTexture(nil, "ARTWORK")
+            row.iconBorder:SetTexture("Interface\\Buttons\\WHITE8X8")
+            row.iconBorder:SetSize(28, 28)
+            row.iconBorder:SetPoint("LEFT", 6, 0)
+
+            row.icon = row:CreateTexture(nil, "OVERLAY")
+            row.icon:SetPoint("TOPLEFT", row.iconBorder, "TOPLEFT", 1, -1)
+            row.icon:SetPoint("BOTTOMRIGHT", row.iconBorder, "BOTTOMRIGHT", -1, 1)
+
+            row.title = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            row.title:SetJustifyH("LEFT")
+            row.title:SetHeight(14)
+
+            row.sub = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            row.sub:SetJustifyH("LEFT")
+            row.sub:SetHeight(12)
+
+            row.wishPip = row:CreateTexture(nil, "OVERLAY")
+            row.wishPip:SetSize(13, 13)
+            row.wishPip:SetPoint("RIGHT", -6, 0)
+            row.wishPip:SetTexture("Interface\\AddOns\\DungeonJourney\\Media\\FavouriteStar")
+            row.wishPip:SetVertexColor(1.0, 0.85, 0.20, 1.0)
+
+            row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+            row:EnableMouseWheel(true)
+            row:SetScript("OnMouseWheel", function(_, delta) UI:ScrollBy(wf.bossScroll, wf.bossContent, -delta * 44) end)
+            row:SetScript("OnEnter", onWideBossRowEnter)
+            row:SetScript("OnLeave", onWideBossRowLeave)
+            wf.bossRows[rowIdx] = row
+        end
+        row:ClearAllPoints()
+        row:Show()
+        return row
+    end
+
+    if #visible >= 2 then
+        local allRow = acquireBossRow()
+        local isAll = (selBoss == 0)
+        allRow:SetPoint("TOPLEFT", 2, -by)
+        allRow:SetSize(bossRowW, 28)
+        allRow.iconBorder:Hide()
+        allRow.icon:Hide()
+        allRow.sub:Hide()
+        allRow.wishPip:Hide()
+        allRow.title:ClearAllPoints()
+        allRow.title:SetPoint("LEFT", 10, 0)
+        allRow.title:SetWidth(bossRowW - 20)
+        allRow.title:SetText(DJ:F("All Bosses ({1})", #visible))
+        if isAll then
+            allRow.edge:SetVertexColor(0.95, 0.78, 0.28, 1.0)
+            allRow.fill:SetVertexColor(0.20, 0.145, 0.06, 0.96)
+            allRow.title:SetTextColor(1.00, 0.88, 0.36)
+        else
+            allRow.edge:SetVertexColor(0.38, 0.29, 0.16, 0.85)
+            allRow.fill:SetVertexColor(0.095, 0.078, 0.056, 0.94)
+            allRow.title:SetTextColor(0.86, 0.82, 0.72)
+        end
+        allRow._djIsAll = true
+        allRow._djBoss = nil
+        allRow._djStats = nil
+        allRow._djBossCount = #visible
+        allRow:SetScript("OnClick", function()
+            UI.selectedBoss = UI.selectedBoss or {}
+            UI.selectedBoss[key] = 0
+            UI:Refresh()
+        end)
+        by = by + 33
+    end
+
+    for _, entry in ipairs(visible) do
+        local row = acquireBossRow()
+        local isSel = (selBoss == entry.bi)
+        local st = entry.stats
+        wf.bossRowOffsets[entry.bi] = by
+
+        row:SetPoint("TOPLEFT", 2, -by)
+        row:SetSize(bossRowW, 38)
+        row.iconBorder:Show()
+        row.icon:Show()
+        row.sub:Show()
+
+        local iconPath, isRound = DJ.BossArt:IconForBoss(entry.boss)
+        row.icon:SetTexture(iconPath)
+        if isRound then
+            row.icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
+        else
+            row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
+
+        local muted = (not isSel) and st.filterOn and (st.matched == 0)
+        row.icon:SetDesaturated(muted)
+        row.icon:SetAlpha(muted and 0.45 or 1.0)
+
+        if isSel then
+            row.edge:SetVertexColor(0.98, 0.82, 0.28, 1.0)
+            row.fill:SetVertexColor(0.20, 0.145, 0.06, 0.96)
+            row.iconBorder:SetVertexColor(1.00, 0.84, 0.28, 1.0)
+            row.title:SetTextColor(1.00, 0.88, 0.36)
+        elseif st.wishCount > 0 or st.bisCount > 0 then
+            row.edge:SetVertexColor(0.62, 0.48, 0.20, 0.90)
+            row.fill:SetVertexColor(0.115, 0.092, 0.056, 0.95)
+            row.iconBorder:SetVertexColor(0.84, 0.68, 0.24, 0.95)
+            row.title:SetTextColor(0.95, 0.90, 0.78)
+        elseif muted then
+            row.edge:SetVertexColor(0.22, 0.17, 0.11, 0.65)
+            row.fill:SetVertexColor(0.068, 0.056, 0.044, 0.85)
+            row.iconBorder:SetVertexColor(0.28, 0.22, 0.14, 0.70)
+            row.title:SetTextColor(0.54, 0.50, 0.44)
+        else
+            row.edge:SetVertexColor(0.34, 0.26, 0.14, 0.85)
+            row.fill:SetVertexColor(0.092, 0.074, 0.052, 0.94)
+            row.iconBorder:SetVertexColor(0.48, 0.37, 0.20, 0.90)
+            row.title:SetTextColor(0.92, 0.88, 0.78)
+        end
+
+        local hasWish = st.wishCount > 0
+        Compat.SetShown(row.wishPip, hasWish)
+        local txtW = bossRowW - 44 - (hasWish and 18 or 4)
+        row.title:ClearAllPoints()
+        row.title:SetPoint("TOPLEFT", row.iconBorder, "TOPRIGHT", 6, 0)
+        row.title:SetWidth(txtW)
+        row.title:SetText(Tr(entry.boss.name))
+
+        row.sub:ClearAllPoints()
+        row.sub:SetPoint("BOTTOMLEFT", row.iconBorder, "BOTTOMRIGHT", 6, 0)
+        row.sub:SetWidth(txtW)
+        local subParts = {}
+        if st.filterOn then
+            local c = st.matched > 0 and "|cff58f078" or "|cff78746c"
+            subParts[#subParts + 1] = c .. st.matched .. "|r|cff8c8474/" .. st.total .. "|r"
+        else
+            subParts[#subParts + 1] = "|cff9e9480" .. DJ:F("{1} drops", st.total) .. "|r"
+        end
+        if st.bisCount > 0 then
+            subParts[#subParts + 1] = "|cffffd100BiS " .. st.bisCount .. "|r"
+        end
+        row.sub:SetText(table.concat(subParts, "  •  "))
+
+        row._djIsAll = false
+        row._djBoss = entry.boss
+        row._djStats = st
+        local clickBi = entry.bi
+        row:SetScript("OnClick", function()
+            UI.selectedBoss = UI.selectedBoss or {}
+            UI.selectedBoss[key] = clickBi
+            if UI.collapsedBosses and UI.collapsedBosses[key] then
+                UI.collapsedBosses[key][clickBi] = nil
+            end
+            UI:Refresh()
+        end)
+        by = by + 41
+    end
+
+    for i = rowIdx + 1, #wf.bossRows do
+        wf.bossRows[i]:Hide()
+    end
+    local bossContentH = math.max(1, by + 6)
+    wf.bossContent:SetHeight(bossContentH)
+    if wf._lastBossKey ~= key then
+        wf.bossScroll:SetVerticalScroll(0)
+        wf._lastBossKey = key
+    end
+    local maxB = math.max(0, math.floor(bossContentH - (wf.bossScroll:GetHeight() or 0) + 0.5))
+    local clampedB = math.floor(math.min(wf.bossScroll:GetVerticalScroll() or 0, maxB) + 0.5)
+    local bBar = _G["DungeonJourneyWideBossScrollScrollBar"]
+    if bBar and bBar.SetMinMaxValues then
+        bBar:SetMinMaxValues(0, maxB)
+        bBar:SetValue(clampedB)
+    end
+    wf.bossScroll:SetVerticalScroll(clampedB)
+    self:UpdateScrollVisibility({ scroll = wf.bossScroll, content = wf.bossContent })
+
+    -- Populate right 2-column loot grid
+    local lootArea = wf.lootArea
+    local lootSig = tostring(key) .. ":" .. tostring(activeMode) .. ":" .. tostring(selBoss)
+    if wf._lastLootSig ~= lootSig then
+        local lBar = _G["DungeonJourneyWideLootScrollScrollBar"]
+        if lBar and lBar.SetValue then lBar:SetValue(0) end
+        lootArea.scroll:SetVerticalScroll(0)
+        wf._lastLootSig = lootSig
+    end
+
+    self:Begin(lootArea)
+    if #visible == 0 then
+        self:Text(lootArea, L["No boss/loot data available yet for this dungeon."], "GameFontHighlightSmall")
+    else
+        self.collapsedBosses = self.collapsedBosses or {}
+        local cmap = self.collapsedBosses[key] or {}
+        if selBoss == 0 and #visible >= 3 then
+            local barY = lootArea.y
+            local collapsedCount = 0
+            for _, v in ipairs(visible) do
+                if cmap[v.bi] then collapsedCount = collapsedCount + 1 end
+            end
+            local allCollapsed = (collapsedCount == #visible)
+            local sFs = self:Take(lootArea, "wideAllStatus", function(parent)
+                local f = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                f:SetJustifyH("LEFT")
+                return f
+            end)
+            sFs:SetPoint("TOPLEFT", 10, -(barY + 3))
+            sFs:SetWidth(lootArea.width - 138)
+            sFs:SetTextColor(0.78, 0.74, 0.64)
+            sFs:SetText(DJ:F("Showing all bosses ({1})", #visible))
+            local cBtn = self:Take(lootArea, "wideAllCollapseBtn", function(parent)
+                return UI:FilterPill(parent, 116, 20)
+            end)
+            cBtn:SetSize(116, 20)
+            cBtn:SetPoint("TOPLEFT", lootArea.width - 10 - 116, -barY)
+            cBtn:UnlockHighlight()
+            cBtn:SetText(allCollapsed and L["Expand All"] or L["Collapse All"])
+            cBtn:SetScript("OnClick", function()
+                UI.collapsedBosses = UI.collapsedBosses or {}
+                UI.collapsedBosses[key] = UI.collapsedBosses[key] or {}
+                local target = not allCollapsed
+                for _, v in ipairs(visible) do
+                    UI.collapsedBosses[key][v.bi] = target and true or nil
+                end
+                UI:Refresh()
+            end)
+            self:TrackCull(lootArea, sFs, barY, barY + 22)
+            self:TrackCull(lootArea, cBtn, barY, barY + 22)
+            lootArea.y = barY + 26
+        end
+
+        for _, entry in ipairs(visible) do
+            if selBoss == 0 or selBoss == entry.bi then
+                local canCollapse = (selBoss == 0) and (#visible >= 2)
+                local bi = entry.bi
+                self:BossEntry(lootArea, entry.boss, activeMode, key, {
+                    bi = bi,
+                    stats = entry.stats,
+                    collapsible = canCollapse,
+                    collapsed = canCollapse and (cmap[bi] == true) or false,
+                    onToggle = canCollapse and function()
+                        UI.collapsedBosses = UI.collapsedBosses or {}
+                        UI.collapsedBosses[key] = UI.collapsedBosses[key] or {}
+                        UI.collapsedBosses[key][bi] = not UI.collapsedBosses[key][bi]
+                        UI:Refresh()
+                    end or nil,
+                    columns = 2,
+                })
+            end
+        end
+    end
+    self:Finish(lootArea)
 end

@@ -86,6 +86,7 @@ Warmane disconnects clients that send rapid uncached `GameTooltip:SetHyperlink("
 4. **List rows & scroll pools**:
    - Repeated rows in `Widgets.lua`, `LootSearch.lua`, `Catalog.lua`, and `Wishlist.lua` use two flat `WHITE8X8` textures (`edge` + `fill`) instead of `SetBackdrop`.
    - Virtualized lists (`LootSearch`, `Catalog`, `Wishlist`) bind scripts once at row creation and swap data fields (`row._djResult`, etc.) on scroll.
+   - `UI:LootIcons` supports 1-column (split `detailPane`, with `bossRail` on the left edge for instances with 2+ bosses and `bossHeaderFrame` pinned above `detailPane.scroll` for title, difficulty tabs, filters and status) and 2-column (`DungeonJourneyWideLootFrame` via `lootCtx.columns = 2`, inline BiS tag in `subText`) layouts using the same pooled flat-texture cards and viewport culling (`UI:CullArea`).
 5. **Loot per difficulty, one rule**: `LF.ResolveBossLoot(boss, mode)` decides which list a boss shows on a difficulty tab (own list, fallback to Normal, nothing for heroic-only bosses on Normal). `UI:BossEntry` and `LF:DungeonMatchCounts()` (card badges, tab counts) both use it, so a badge always equals what the tab shows.
 6. **Loot Filter cache keys**: any new filter field must be added to `LF:Settings()`, `LF:Reset()`, `LF:FilterSignature()`, and `LF:ItemCoreSignature()`.
 7. **Interface Options panel (`UI/Settings.lua`)**:
@@ -102,7 +103,7 @@ Warmane disconnects clients that send rapid uncached `GameTooltip:SetHyperlink("
 | :--- | :--- | :--- |
 | 1. Localization | `Locales\Locale.lua`, `ruRU.lua`, `ruRU_World.lua`, `ruRU_Quests.lua`, `ruRU_Items.lua`, `ruRU_Catalog.lua` | String tables, `DJ.L`, `DJ:F`, `DJ:Tr`, `DJ:Lower`, quest/item/spell/catalog lookups, live language switch |
 | 2. Core & Compat | `API\Compat335.lua`, `Core.lua`, `Features.lua`, `API\Client.lua`, `ClientDebug.lua`, `Player.lua`, `Quest.lua`, `Encounter.lua` | Timers, offline tooltips, query throttle, SavedVariables init, slash commands, events |
-| 3. Data | `Data\DataCore335.lua`, `Instances335.lua`, `ArtOverrides335.lua`, `Quests*335.lua`, `Factions335.lua`, `Loot*335.lua`, `DungeonMaps335.lua`, `Locales\ruRU_Maps.lua`, `Catalog*335.lua`, `ItemMeta335.lua`, `ItemTooltips335.lua`, `Locales\*_ItemTips.lua`, `Data\Finalize335.lua`, `Attunements335.lua` | 81 instances, 572 bosses, 9,282 drops, 1,148 quests, 74 WMA tables + 104 map legends, catalog items/spells, item metadata & tooltips, 26 keys/attunements |
+| 3. Data | `Data\DataCore335.lua`, `Instances335.lua`, `ArtOverrides335.lua`, `Quests*335.lua`, `Factions335.lua`, `Loot*335.lua`, `DungeonMaps335.lua`, `Locales\ruRU_Maps.lua`, `Catalog*335.lua`, `ItemMeta335.lua`, `ItemTooltips335.lua`, `Locales\*_ItemTips.lua`, `Data\Finalize335.lua`, `Attunements335.lua` | 81 instances, 572 bosses, 9,282 drops, 1,315 quests, 74 WMA tables + 104 map legends, catalog items/spells, item metadata & tooltips, 26 keys/attunements |
 | 4. Logic & Map Pins | `API\Legacy.lua`, `BossArt.lua`, `ZoneMap.lua`, `QuestLocationRecorder.lua`, `MapPins.lua`, `DungeonMapPins.lua`, `Lib\RaemasFooter.lua`, `API\LootFilter.lua`, `API\Wishlist.lua`, `ClassFilter.lua`, `QuestTracker.lua`, `JourneyEngine.lua`, `Completion.lua`, `Attunement.lua`, `Demo.lua`, `Discovery.lua`, `MinimapButton.lua` | World & dungeon map pins, 32-spec filter & BiS variants, character wishlist & auto-favourites, quest chain evaluation, clear tracking, minimap button |
 | 5. UI | `UI\Widgets.lua`, `LootFilterWindow.lua`, `BossPortrait.lua`, `Settings.lua`, `Window.lua`, `UI\Views\Overview.lua`, `Preparation.lua`, `Dungeons.lua`, `Quests.lua`, `Attunements.lua`, `LootSearch.lua`, `Catalog.lua`, `Wishlist.lua` | Main window, map viewer, filter window, settings panel, and 7 views |
 
@@ -117,12 +118,12 @@ Order dependencies:
 - **`DungeonJourneyDB` (`DJ.global`, `schema = 3`, account-wide)**:
   - `language`: `"auto" | "enUS" | "ruRU"`
   - `minimap`: `{ angle = 225, hide = false }`
-  - `filters`: `showBossPortraits`, `showBossSlain`, `showQuestMarkers`, `showQuestMarkersUserSet`, `questMarkerStyle`, `showDungeonMapBosses`, `showDungeonMapQuests`, `autoSelectInstance`, `autoQueryServer`
+  - `filters`: `showBossPortraits`, `showBossSlain`, `showQuestMarkers`, `showQuestMarkersUserSet`, `showLockedQuestMarkers`, `questMarkerStyle`, `showDungeonMapBosses`, `showDungeonMapQuests`, `autoSelectInstance`, `autoQueryServer`
   - `locationOverrides`, `learnedStats`
   - `characters[characterKey][dataset]`: `dungeonCompletion`, `observedTurnIns`, `legacyCleared`, `legacyOverride`
 - **`DungeonJourneyCharacterDB` (`DJ.db`, `schema = 4`, per-character)**:
   - Window state: `position`, `scale`, `lootFilterPos`, `lootFilterScale`, `mapPos`, `mapScale`
-  - `filters`: `expansion`, `instanceKind`, `onlyFavourites`, `hideCompleted`, `hideOutOfLevelRange`, `classFilter`
+  - `filters`: `expansion`, `instanceKind`, `sortOrder`, `wideLoot`, `onlyFavourites`, `hideCompleted`, `hideOutOfLevelRange`, `classFilter`
   - `lootFilter`: `enabled`, `mode`, `classKey`, `specKey`, `strictArmor`, `bisOnly`, `noLegendaries`, `hideRecipes`, `matchAllStats`, `minIlvl`, `minReqLevel`, `maxReqLevel`, `onlyMatchingDungeons`, `includeCatalog`, `armorTypes`, `slots`, `weaponTypes`, `stats`
   - `favourites`: `{ [dungeonKey] = true }`
   - `autoFavourites`: `{ [dungeonKey] = true }` (dungeons starred automatically via Wishlist; cleared when the last wishlisted item for that dungeon is removed)

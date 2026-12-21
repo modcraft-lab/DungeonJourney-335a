@@ -20,6 +20,12 @@ UI.colors = {
     skipped = {0.55, 0.55, 0.55},
 }
 
+UI.icons = {
+    check = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12:0:-1|t ",
+    plus  = "|TInterface\\Buttons\\UI-PlusButton-Up:12:12:2:-1|t",
+    minus = "|TInterface\\Buttons\\UI-MinusButton-Up:12:12:2:-1|t",
+}
+
 UI.textures = {
     completed = "Interface\\Buttons\\UI-CheckBox-Check",
     objective_complete = "Interface\\GossipFrame\\ActiveQuestIcon",
@@ -78,23 +84,73 @@ local function paintJournalButton(b)
         b:SetBackdropBorderColor(0.28, 0.24, 0.18, 0.85)
         b._djLabel:SetTextColor(0.46, 0.44, 0.40)
         b._djTopGleam:SetAlpha(0.05)
+        if b.iconTex then b.iconTex:SetAlpha(0.32) end
     elseif b._djLocked then
         -- Selected / Active gold-amber state
         b:SetBackdropColor(0.38, 0.22, 0.065, 0.98)
         b:SetBackdropBorderColor(0.98, 0.78, 0.26, 1)
         b._djLabel:SetTextColor(1.00, 0.88, 0.32)
         b._djTopGleam:SetAlpha(0.35)
+        if b.iconTex then b.iconTex:SetAlpha(b._djIconAlpha or 1) end
     elseif b._djHovered then
         b:SetBackdropColor(0.22, 0.145, 0.055, 0.98)
         b:SetBackdropBorderColor(0.88, 0.68, 0.26, 1)
         b._djLabel:SetTextColor(1.00, 0.90, 0.48)
         b._djTopGleam:SetAlpha(0.26)
+        if b.iconTex then b.iconTex:SetAlpha(b._djIconAlpha or 1) end
     else
         b:SetBackdropColor(0.085, 0.072, 0.056, 0.96)
         b:SetBackdropBorderColor(0.46, 0.35, 0.18, 1)
         b._djLabel:SetTextColor(0.88, 0.80, 0.64)
         b._djTopGleam:SetAlpha(0.14)
+        if b.iconTex then b.iconTex:SetAlpha(b._djIconAlpha or 0.92) end
     end
+end
+
+-- Place a texture icon on a JournalButton or FilterPill and shift label margins.
+function UI:SetButtonIcon(btn, side, texPath, w, h, tc, r, g, b, a, inset)
+    if not btn then return end
+    if not btn.iconTex then
+        btn.iconTex = btn:CreateTexture(nil, "OVERLAY")
+    end
+    local t = btn.iconTex
+    w = w or 12
+    h = h or 12
+    local pad = inset or 6
+    t:SetTexture(texPath)
+    t:SetSize(w, h)
+    if tc then
+        t:SetTexCoord(tc[1], tc[2], tc[3], tc[4])
+    else
+        t:SetTexCoord(0, 1, 0, 1)
+    end
+    t:SetVertexColor(r or 1.00, g or 0.86, b or 0.36, a or 1.0)
+    btn._djIconAlpha = a or 1.0
+    t:ClearAllPoints()
+    if side == "LEFT" then
+        t:SetPoint("LEFT", btn, "LEFT", pad, 0)
+    elseif side == "RIGHT" then
+        t:SetPoint("RIGHT", btn, "RIGHT", -pad, 0)
+    else
+        t:SetPoint("CENTER", btn, "CENTER", 0, 0)
+    end
+    if btn._djEnabled == false then t:SetAlpha(0.32) else t:SetAlpha(btn._djIconAlpha) end
+    t:Show()
+    local fs = btn._djLabel or (btn.GetFontString and btn:GetFontString())
+    if fs then
+        fs:ClearAllPoints()
+        if side == "LEFT" then
+            fs:SetPoint("LEFT", btn, "LEFT", pad + w + 2, 0)
+            fs:SetPoint("RIGHT", btn, "RIGHT", -5, 0)
+        elseif side == "RIGHT" then
+            fs:SetPoint("LEFT", btn, "LEFT", 5, 0)
+            fs:SetPoint("RIGHT", btn, "RIGHT", -(pad + w + 2), 0)
+        else
+            fs:SetPoint("LEFT", btn, "LEFT", 4, 0)
+            fs:SetPoint("RIGHT", btn, "RIGHT", -4, 0)
+        end
+    end
+    return t
 end
 
 function UI:JournalButton(parent, width, height)
@@ -246,21 +302,25 @@ local function paintFilterPill(b)
         b._djBg:SetVertexColor(0.042, 0.040, 0.036, 0.85)
         b._djActiveBar:Hide()
         b._djLabel:SetTextColor(0.45, 0.43, 0.39)
+        if b.iconTex then b.iconTex:SetAlpha(0.32) end
     elseif b._djLocked then
         b._djEdge:SetVertexColor(0.84, 0.65, 0.25, 0.96)
         b._djBg:SetVertexColor(0.21, 0.145, 0.052, 0.96)
         b._djActiveBar:Show()
         b._djLabel:SetTextColor(1.00, 0.89, 0.42)
+        if b.iconTex then b.iconTex:SetAlpha(b._djIconAlpha or 1) end
     elseif b._djHovered then
         b._djEdge:SetVertexColor(0.66, 0.52, 0.24, 0.94)
         b._djBg:SetVertexColor(0.13, 0.105, 0.065, 0.96)
         b._djActiveBar:Hide()
         b._djLabel:SetTextColor(0.98, 0.92, 0.74)
+        if b.iconTex then b.iconTex:SetAlpha(b._djIconAlpha or 1) end
     else
         b._djEdge:SetVertexColor(0.30, 0.25, 0.17, 0.80)
         b._djBg:SetVertexColor(0.058, 0.054, 0.048, 0.92)
         b._djActiveBar:Hide()
         b._djLabel:SetTextColor(0.76, 0.73, 0.66)
+        if b.iconTex then b.iconTex:SetAlpha(b._djIconAlpha or 0.92) end
     end
 end
 
@@ -587,14 +647,19 @@ local function onBossLootWishClick(self)
 end
 
 -- Item plates in the Encounter Journal style: two flat textures instead of a 9-slice SetBackdrop
+-- Supports 1-column (standard split pane) and 2-column grid (wide loot mode via lootCtx.columns = 2).
 function UI:LootIcons(page, list, lootCtx)
     if not list or #list == 0 then return end
     local faction = DJ.Engine and DJ.Engine.Faction and DJ.Engine:Faction()
     local lf = DJ.LootFilter and DJ.LootFilter:Settings()
     local hideUnmatched = lf and lf.enabled and lf.mode == "hide"
     local factionCount, drawnCount = 0, 0
-    local rowW = page.width - 20
-    local rowH = 40
+    local cols = (lootCtx and lootCtx.columns == 2) and 2 or 1
+    local colGap = 8
+    local padX = 10
+    local rowW = (cols == 2) and math.floor((page.width - padX * 2 - colGap) / 2) or (page.width - 20)
+    local rowH = (cols == 2) and 44 or 40
+    local startY = page.y
 
     for _, item in ipairs(list) do
         if not (item.faction and faction and item.faction ~= faction) then
@@ -645,9 +710,12 @@ function UI:LootIcons(page, list, lootCtx)
                     return b
                 end)
 
-                local yTop = page.y
+                local colIdx = (cols == 2) and (drawnCount % 2) or 0
+                local rowIdx = (cols == 2) and math.floor(drawnCount / 2) or drawnCount
+                local xLeft = padX + colIdx * (rowW + colGap)
+                local yTop = startY + rowIdx * (rowH + 4)
                 btn:SetSize(rowW, rowH)
-                btn:SetPoint("TOPLEFT", 10, -yTop)
+                btn:SetPoint("TOPLEFT", xLeft, -yTop)
                 self:TrackCull(page, btn, yTop, yTop + rowH)
 
                 local id = item.itemID
@@ -664,8 +732,12 @@ function UI:LootIcons(page, list, lootCtx)
                     btn.fill:SetVertexColor(0.16, 0.12, 0.05, 0.96)
                     btn.edge:SetVertexColor(0.95, 0.76, 0.22, 0.95)
                     btn.iconBorder:SetVertexColor(1.0, 0.82, 0.15, 1)
-                    btn.bisTag:SetText(bisBadge)
-                    btn.bisTag:Show()
+                    if cols == 2 then
+                        btn.bisTag:Hide()
+                    else
+                        btn.bisTag:SetText(bisBadge)
+                        btn.bisTag:Show()
+                    end
                 elseif isWished then
                     btn.fill:SetVertexColor(0.13, 0.11, 0.055, 0.96)
                     btn.edge:SetVertexColor(0.84, 0.68, 0.24, 0.95)
@@ -693,10 +765,17 @@ function UI:LootIcons(page, list, lootCtx)
                 local dispName = DJ:ItemName(id, item.name)
                 local dimmed = (lf and lf.enabled and lf.mode == "dim" and not matched)
                 local qHex = dimmed and "|cff777777" or (QUALITY_HEX[q] or "|cffffffff")
-                btn.nameText:SetWidth(rowW - (hasBisVar and 166 or (isBiS and 106 or 76)))
+                if cols == 2 then
+                    btn.nameText:SetWidth(rowW - 76)
+                else
+                    btn.nameText:SetWidth(rowW - (hasBisVar and 166 or (isBiS and 106 or 76)))
+                end
                 btn.nameText:SetText(qHex .. dispName .. "|r")
 
                 local metaParts = {}
+                if cols == 2 and isBiS then
+                    metaParts[#metaParts + 1] = bisBadge
+                end
                 if item.slot and item.slot ~= "" then
                     metaParts[#metaParts + 1] = Tr(item.slot)
                 end
@@ -704,7 +783,7 @@ function UI:LootIcons(page, list, lootCtx)
                 local ilvl = tuple and tuple[4] or 0
                 local req = tuple and tuple[5] or 0
                 local effReq = DJ.LootFilter and DJ.LootFilter:EstimateReqLevel(req, ilvl) or req
-                if effReq and effReq > 0 then
+                if effReq and effReq > 0 and not (cols == 2 and isBiS) then
                     metaParts[#metaParts + 1] = DJ:F("Lv {1}", effReq)
                 end
                 if ilvl > 0 then
@@ -718,16 +797,16 @@ function UI:LootIcons(page, list, lootCtx)
                 end
                 btn.subText:SetWidth(rowW - 78)
                 btn.subText:SetTextColor(dimmed and 0.45 or 0.78, dimmed and 0.45 or 0.72, dimmed and 0.45 or 0.58)
-                btn.subText:SetText(table.concat(metaParts, "  •  "))
+                btn.subText:SetText(table.concat(metaParts, (cols == 2) and " • " or "  •  "))
 
                 Compat.BindItemButton(btn, item)
-                page.y = page.y + rowH + 4
                 drawnCount = drawnCount + 1
             end
         end
     end
     if drawnCount > 0 then
-        page.y = page.y + 4
+        local numRows = (cols == 2) and math.ceil(drawnCount / 2) or drawnCount
+        page.y = startY + numRows * (rowH + 4) + 4
     elseif factionCount > 0 and hideUnmatched then
         self:Text(page, L["No matching loot for current filter."], "GameFontDisableSmall", {0.58, 0.54, 0.48})
     end
@@ -751,26 +830,144 @@ function UI:SetLootMode(key, mode)
     self:Refresh()
 end
 
+function UI:IsWideLootMode()
+    return DJ.db and DJ.db.filters and DJ.db.filters.wideLoot == true
+end
+
+function UI:SetWideLootMode(enabled)
+    if DJ.db and DJ.db.filters then
+        DJ.db.filters.wideLoot = enabled == true
+    end
+    self:Refresh()
+end
+
+function UI:BossLevelText(boss)
+    if boss.trash then
+        return L["Loot dropped by various trash mobs"]
+    elseif boss.level == "??" then
+        return L["Boss (??)"]
+    elseif boss.level then
+        return DJ:F("Level {1}", boss.level)
+    end
+    return L["Level unknown"]
+end
+
+function UI:BossLootSummary(boss, activeMode)
+    local loot = DJ.LootFilter.ResolveBossLoot(boss, activeMode)
+    if not loot and boss.heroicOnly and (activeMode == "normal" or activeMode == "10N" or activeMode == "25N") then
+        return nil
+    end
+    local faction = DJ.Engine and DJ.Engine.Faction and DJ.Engine:Faction()
+    local lf = DJ.LootFilter and DJ.LootFilter:Settings()
+    local filterOn = lf and lf.enabled == true
+    local total, matched, bisCount, wishCount = 0, 0, 0, 0
+    for _, item in ipairs(loot or {}) do
+        if not (item.faction and faction and item.faction ~= faction) then
+            total = total + 1
+            local id = item.itemID
+            if not filterOn or DJ.LootFilter:Matches(id, item) then
+                matched = matched + 1
+            end
+            if id and id > 0 then
+                if DJ.LootFilter and DJ.LootFilter.BiSBadgeText and DJ.LootFilter:BiSBadgeText(id, false) then
+                    bisCount = bisCount + 1
+                end
+                if DJ.Wishlist and DJ.Wishlist:Has(id) then
+                    wishCount = wishCount + 1
+                end
+            end
+        end
+    end
+    return {
+        loot = loot,
+        total = total,
+        matched = matched,
+        filterOn = filterOn,
+        bisCount = bisCount,
+        wishCount = wishCount,
+    }
+end
+
+function UI:VisibleBossEntries(key, activeMode)
+    local companion = DJ.Data.companion and DJ.Data.companion[key]
+    local out = {}
+    if not companion or not companion.bosses then return out end
+    for bi, boss in ipairs(companion.bosses) do
+        local stats = self:BossLootSummary(boss, activeMode)
+        if stats then
+            out[#out + 1] = { bi = bi, boss = boss, stats = stats }
+        end
+    end
+    return out
+end
+
+-- Returns chosen bossIndex (> 0), 0 ("All Bosses" explicit in wide mode), or nil ("All" in standard mode).
+function UI:ResolveSelectedBoss(key, visible, preferFirst)
+    if not visible or #visible == 0 then return nil end
+    self.selectedBoss = self.selectedBoss or {}
+    local raw = self.selectedBoss[key]
+    if raw == 0 then
+        return preferFirst and 0 or nil
+    end
+    if type(raw) == "number" and raw > 0 then
+        for _, v in ipairs(visible) do
+            if v.bi == raw then return raw end
+        end
+    end
+    if preferFirst then
+        return visible[1].bi
+    end
+    return nil
+end
+
+function UI:ShowBossTooltip(owner, boss, stats, hintText)
+    if not boss then return end
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    local suffix = ""
+    if boss.rare then suffix = " (" .. L["Rare"] .. ")"
+    elseif boss.heroicOnly then suffix = " (" .. L["Heroic Only"] .. ")" end
+    GameTooltip:SetText(Tr(boss.name) .. suffix, 1, 0.84, 0.28)
+    GameTooltip:AddLine(self:BossLevelText(boss), 0.85, 0.82, 0.74, true)
+    if stats then
+        if stats.filterOn then
+            GameTooltip:AddLine(DJ:F("Matching: {1} / {2}", stats.matched, stats.total),
+                stats.matched > 0 and 0.36 or 0.58, stats.matched > 0 and 0.94 or 0.55, stats.matched > 0 and 0.48 or 0.50)
+        elseif stats.total > 0 then
+            GameTooltip:AddLine(DJ:F("{1} drops", stats.total), 0.92, 0.88, 0.78)
+        end
+        if stats.bisCount > 0 then
+            GameTooltip:AddLine(DJ:F("BiS: {1}", stats.bisCount), 1.0, 0.84, 0.22)
+        end
+        if stats.wishCount > 0 then
+            GameTooltip:AddLine("|TInterface\\AddOns\\DungeonJourney\\Media\\FavouriteStar:11:11:0:0|t " .. DJ:F("Wishlist: {1}", stats.wishCount), 1.0, 0.85, 0.25)
+        end
+    end
+    if hintText and hintText ~= "" then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(hintText, 0.35, 0.95, 0.48)
+    end
+    GameTooltip:Show()
+end
+
 local BOSS_PORTRAIT_SIZE = 42
 
 local function onBossRowEnter(self)
-    local boss = self._djBoss
-    if not boss then return end
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:SetText(Tr(boss.name), 1, 0.82, 0)
-    if self._djLevelText then GameTooltip:AddLine(self._djLevelText, 1, 1, 1, true) end
-    GameTooltip:Show()
+    if not self._djBoss then return end
+    local hint = self._djCollapsible and L["Click: Collapse or expand loot"] or nil
+    UI:ShowBossTooltip(self, self._djBoss, self._djStats, hint)
 end
 
 local function onBossRowLeave()
     GameTooltip:Hide()
 end
 
-function UI:BossEntry(page, boss, activeMode, dungeonKey)
-    local loot = DJ.LootFilter.ResolveBossLoot(boss, activeMode)
-    if not loot and boss.heroicOnly and (activeMode == "normal" or activeMode == "10N" or activeMode == "25N") then
-        return
-    end
+function UI:BossEntry(page, boss, activeMode, dungeonKey, opts)
+    opts = opts or {}
+    local stats = opts.stats or self:BossLootSummary(boss, activeMode)
+    if not stats then return end
+    local loot = stats.loot
+    local collapsible = opts.collapsible == true
+    local collapsed = collapsible and opts.collapsed == true
 
     page.snapRows[#page.snapRows + 1] = page.y
     local row = self:Take(page, "bossEntry", function(parent)
@@ -800,6 +997,23 @@ function UI:BossEntry(page, boss, activeMode, dungeonKey)
         b.title:SetJustifyH("LEFT")
         b.sub = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         b.sub:SetJustifyH("LEFT")
+
+        b.chevron = b:CreateTexture(nil, "OVERLAY")
+        b.chevron:SetPoint("RIGHT", -9, 0)
+        b.chevron:SetSize(12, 12)
+
+        b.metaText = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        b.metaText:SetJustifyH("RIGHT")
+
+        b.wishPip = b:CreateTexture(nil, "OVERLAY")
+        b.wishPip:SetSize(13, 13)
+        b.wishPip:SetTexture("Interface\\AddOns\\DungeonJourney\\Media\\FavouriteStar")
+        b.wishPip:SetVertexColor(1.0, 0.85, 0.20, 1.0)
+
+        b.hl = b:CreateTexture(nil, "HIGHLIGHT")
+        b.hl:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+        if b.hl.SetBlendMode then b.hl:SetBlendMode("ADD") end
+        b.hl:SetAllPoints()
         b:SetScript("OnEnter", onBossRowEnter)
         b:SetScript("OnLeave", onBossRowLeave)
         return b
@@ -811,13 +1025,53 @@ function UI:BossEntry(page, boss, activeMode, dungeonKey)
     row:SetSize(page.width - 18, 52)
     self:TrackCull(page, row, page.y, page.y + 52)
 
-    local textWidth = page.width - 18 - BOSS_PORTRAIT_SIZE - 26
+    if collapsed then
+        row.fill:SetVertexColor(0.105, 0.078, 0.044, 0.94)
+        row.edge:SetVertexColor(0.42, 0.32, 0.16, 0.90)
+    else
+        row.fill:SetVertexColor(0.14, 0.10, 0.055, 0.95)
+        row.edge:SetVertexColor(0.55, 0.42, 0.20, 0.95)
+    end
+
+    local rightReserve = collapsible and 96 or 76
+    if stats.wishCount > 0 then rightReserve = rightReserve + 16 end
+    local textWidth = math.max(120, page.width - 18 - BOSS_PORTRAIT_SIZE - 26 - rightReserve)
     row.title:ClearAllPoints()
     row.title:SetPoint("TOPLEFT", BOSS_PORTRAIT_SIZE + 18, -8)
     row.title:SetWidth(textWidth)
     row.sub:ClearAllPoints()
     row.sub:SetPoint("TOPLEFT", row.title, "BOTTOMLEFT", 0, -3)
     row.sub:SetWidth(textWidth)
+
+    Compat.SetShown(row.chevron, collapsible)
+    if collapsible then
+        if collapsed then
+            row.chevron:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+            row.chevron:SetTexCoord(0, 1, 0, 1)
+            row.chevron:SetSize(13, 13)
+            row.chevron:SetVertexColor(0.86, 0.78, 0.56, 0.92)
+        else
+            row.chevron:SetTexture("Interface\\Buttons\\UI-SortArrow")
+            row.chevron:SetTexCoord(0, 0.5625, 0, 1.0)
+            row.chevron:SetSize(10, 8)
+            row.chevron:SetVertexColor(1.00, 0.84, 0.30, 1.0)
+        end
+    end
+
+    row.metaText:ClearAllPoints()
+    row.metaText:SetPoint("RIGHT", row, "RIGHT", collapsible and -24 or -12, 0)
+    if stats.filterOn then
+        local c = stats.matched > 0 and "|cff58f078" or "|cff78746c"
+        row.metaText:SetText(c .. stats.matched .. "|r|cff9a907c/" .. stats.total .. "|r")
+    else
+        row.metaText:SetText("|cffb8ae98" .. DJ:F("{1} drops", stats.total) .. "|r")
+    end
+
+    Compat.SetShown(row.wishPip, stats.wishCount > 0)
+    if stats.wishCount > 0 then
+        row.wishPip:ClearAllPoints()
+        row.wishPip:SetPoint("RIGHT", row.metaText, "LEFT", -5, 0)
+    end
 
     local iconPath, isRound = DJ.BossArt:IconForBoss(boss)
     row.icon:SetTexture(iconPath)
@@ -834,29 +1088,350 @@ function UI:BossEntry(page, boss, activeMode, dungeonKey)
     row.title:SetText(Tr(boss.name) .. suffix)
     row.title:SetTextColor(1.00, 0.86, 0.36)
 
-    local levelText
-    if boss.trash then
-        levelText = L["Loot dropped by various trash mobs"]
-    elseif boss.level == "??" then
-        levelText = L["Boss (??)"]
-    elseif boss.level then
-        levelText = DJ:F("Level {1}", boss.level)
-    else
-        levelText = L["Level unknown"]
-    end
+    local levelText = self:BossLevelText(boss)
     row.sub:SetText(levelText)
     row.sub:SetTextColor(0.84, 0.78, 0.66)
     row._djBoss = boss
+    row._djStats = stats
     row._djLevelText = levelText
+    row._djCollapsible = collapsible
+    if row.hl then row.hl:SetAlpha(collapsible and 0.85 or 0) end
+    if collapsible and opts.onToggle then
+        row:SetScript("OnClick", opts.onToggle)
+    else
+        row:SetScript("OnClick", nil)
+    end
 
     page.y = page.y + 56
 
-    if loot and #loot > 0 then
-        self:LootIcons(page, loot, { dungeonKey = dungeonKey or self.selectedDungeon, mode = activeMode, bossName = boss.name })
-    else
-        self:Text(page, L["No loot for this difficulty."], "GameFontDisableSmall")
+    if not collapsed then
+        if loot and #loot > 0 then
+            self:LootIcons(page, loot, {
+                dungeonKey = dungeonKey or self.selectedDungeon,
+                mode = activeMode,
+                bossName = boss.name,
+                columns = opts.columns or 1,
+            })
+        else
+            self:Text(page, L["No loot for this difficulty."], "GameFontDisableSmall")
+        end
+        page.y = page.y + 6
     end
-    page.y = page.y + 6
+end
+
+local function updateBossRailScroll(rail, forceViewH)
+    if not rail or not rail.scroll or not rail.content then return end
+    local viewH = forceViewH or (rail.scroll:GetHeight() or 0)
+    if viewH < 1 then viewH = rail._expectedViewH or 434 end
+    local maxOffset = math.max(0, math.floor((rail.content:GetHeight() or 0) - viewH + 0.5))
+    local clamped = math.floor(math.max(0, math.min(maxOffset, rail.scroll:GetVerticalScroll() or 0)) + 0.5)
+    rail.scroll:SetVerticalScroll(clamped)
+    local canScroll = maxOffset > 0
+    Compat.SetShown(rail.up, canScroll)
+    Compat.SetShown(rail.down, canScroll)
+    Compat.SetEnabled(rail.up, canScroll and clamped > 0)
+    Compat.SetEnabled(rail.down, canScroll and clamped < maxOffset)
+end
+
+-- Vertical boss portrait rail along the left edge of the Bosses & Loot pane.
+function UI:EnsureBossRail(page)
+    if page.bossRail then return page.bossRail end
+    local rail = CreateFrame("Frame", "DungeonJourneyBossRail", page.frame)
+    rail:SetPoint("TOPLEFT", 4, -4)
+    rail:SetPoint("BOTTOMLEFT", 4, 4)
+    rail:SetWidth(40)
+    rail:SetFrameLevel(page.frame:GetFrameLevel() + 12)
+
+    rail.bg = rail:CreateTexture(nil, "BACKGROUND")
+    rail.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+    rail.bg:SetAllPoints()
+    rail.bg:SetVertexColor(0.048, 0.040, 0.030, 0.96)
+
+    rail.divider = rail:CreateTexture(nil, "OVERLAY")
+    rail.divider:SetTexture("Interface\\Buttons\\WHITE8X8")
+    rail.divider:SetWidth(1)
+    rail.divider:SetPoint("TOPRIGHT", 0, -2)
+    rail.divider:SetPoint("BOTTOMRIGHT", 0, 2)
+    rail.divider:SetVertexColor(0.52, 0.40, 0.20, 0.85)
+
+    rail.allBtn = self:FilterPill(rail, 32, 22)
+    rail.allBtn:SetPoint("TOP", rail, "TOP", -1, -6)
+
+    rail.sep = rail:CreateTexture(nil, "ARTWORK")
+    rail.sep:SetTexture("Interface\\Buttons\\WHITE8X8")
+    rail.sep:SetSize(28, 1)
+    rail.sep:SetPoint("TOP", rail, "TOP", -1, -32)
+    rail.sep:SetVertexColor(0.46, 0.35, 0.18, 0.70)
+
+    rail.up = CreateFrame("Button", nil, rail, "UIPanelScrollUpButtonTemplate")
+    rail.up:SetPoint("TOP", rail, "TOP", -1, -36)
+    rail.up:SetScript("OnClick", function()
+        UI:ScrollBy(rail.scroll, rail.content, -64)
+        updateBossRailScroll(rail)
+    end)
+
+    rail.down = CreateFrame("Button", nil, rail, "UIPanelScrollDownButtonTemplate")
+    rail.down:SetPoint("BOTTOM", rail, "BOTTOM", -1, 5)
+    rail.down:SetScript("OnClick", function()
+        UI:ScrollBy(rail.scroll, rail.content, 64)
+        updateBossRailScroll(rail)
+    end)
+
+    rail.scroll = CreateFrame("ScrollFrame", "DungeonJourneyBossRailScroll", rail)
+    rail.scroll:SetPoint("TOPLEFT", 1, -36)
+    rail.scroll:SetPoint("BOTTOMRIGHT", -2, 6)
+    rail.content = CreateFrame("Frame", nil, rail.scroll)
+    rail.content:SetSize(37, 1)
+    rail.scroll:SetScrollChild(rail.content)
+    rail.scroll:EnableMouseWheel(true)
+    rail.scroll:SetScript("OnMouseWheel", function(_, delta)
+        UI:ScrollBy(rail.scroll, rail.content, -delta * 64)
+        updateBossRailScroll(rail)
+    end)
+    rail.scroll:SetScript("OnSizeChanged", function() updateBossRailScroll(rail) end)
+    rail:EnableMouseWheel(true)
+    rail:SetScript("OnMouseWheel", function(_, delta)
+        UI:ScrollBy(rail.scroll, rail.content, -delta * 64)
+        updateBossRailScroll(rail)
+    end)
+    rail.tiles = {}
+    rail.tileOffsets = {}
+    page.bossRail = rail
+    return rail
+end
+
+function UI:RenderBossRail(page, key, visible, selBoss)
+    if not page or not page.frame or not visible or #visible < 2 then
+        if page and page.bossRail then page.bossRail:Hide() end
+        return nil, nil
+    end
+    local rail = self:EnsureBossRail(page)
+    rail:SetFrameLevel(page.frame:GetFrameLevel() + 12)
+    rail:Show()
+
+    rail.allBtn:SetText(L["All"])
+    if not selBoss then rail.allBtn:LockHighlight() else rail.allBtn:UnlockHighlight() end
+    rail.allBtn:SetScript("OnClick", function()
+        UI.selectedBoss = UI.selectedBoss or {}
+        UI.selectedBoss[key] = nil
+        if UI.detailPane and UI.detailPane.scroll then
+            local dBar = _G["DungeonJourneyDetailScrollScrollBar"]
+            if dBar and dBar.SetValue then dBar:SetValue(0) end
+            UI.detailPane.scroll:SetVerticalScroll(0)
+        end
+        UI:Refresh()
+    end)
+    self:Tooltip(rail.allBtn, DJ:F("All Bosses ({1})", #visible), L["Click: Show all bosses"])
+
+    local tileS = 28
+    local gap = 4
+    local step = tileS + gap
+    local topPad = 2
+    local contentH = math.max(1, topPad + #visible * step - gap + 4)
+    local railH = (rail.GetHeight and rail:GetHeight()) or 0
+    if railH < 100 or railH > 600 then railH = 510 end
+    local needScroll = contentH > (railH - 42)
+    rail._expectedViewH = needScroll and (railH - 78) or (railH - 42)
+    rail.scroll:ClearAllPoints()
+    if needScroll then
+        rail.scroll:SetPoint("TOPLEFT", 1, -54)
+        rail.scroll:SetPoint("BOTTOMRIGHT", -2, 24)
+    else
+        rail.scroll:SetPoint("TOPLEFT", 1, -36)
+        rail.scroll:SetPoint("BOTTOMRIGHT", -2, 6)
+    end
+    rail.content:SetHeight(contentH)
+    rail.tileOffsets = {}
+
+    local selVisIdx, selEntry
+    for idx, entry in ipairs(visible) do
+        local isSel = (selBoss == entry.bi)
+        if isSel then selVisIdx, selEntry = idx, entry end
+        local yOff = topPad + (idx - 1) * step
+        rail.tileOffsets[entry.bi] = yOff
+
+        local tile = rail.tiles[idx]
+        if not tile then
+            tile = CreateFrame("Button", nil, rail.content)
+            tile:SetSize(tileS, tileS)
+            tile.edge = tile:CreateTexture(nil, "BACKGROUND")
+            tile.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+            tile.edge:SetAllPoints()
+
+            tile.bg = tile:CreateTexture(nil, "BORDER")
+            tile.bg:SetTexture("Interface\\Buttons\\WHITE8X8")
+            tile.bg:SetPoint("TOPLEFT", 1, -1)
+            tile.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+            tile.bg:SetVertexColor(0.06, 0.05, 0.04, 0.96)
+
+            tile.icon = tile:CreateTexture(nil, "ARTWORK")
+            tile.icon:SetPoint("TOPLEFT", 2, -2)
+            tile.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+
+            tile.wishPip = tile:CreateTexture(nil, "OVERLAY")
+            tile.wishPip:SetSize(10, 10)
+            tile.wishPip:SetPoint("TOPRIGHT", 2, 2)
+            tile.wishPip:SetTexture("Interface\\AddOns\\DungeonJourney\\Media\\FavouriteStar")
+            tile.wishPip:SetVertexColor(1.0, 0.85, 0.20, 1.0)
+
+            tile.dotBg = tile:CreateTexture(nil, "OVERLAY")
+            tile.dotBg:SetSize(7, 7)
+            tile.dotBg:SetPoint("BOTTOMRIGHT", -1, 1)
+            tile.dotBg:SetTexture("Interface\\Buttons\\WHITE8X8")
+            tile.dotBg:SetVertexColor(0.05, 0.04, 0.03, 0.95)
+
+            tile.dot = tile:CreateTexture(nil, "OVERLAY")
+            tile.dot:SetSize(5, 5)
+            tile.dot:SetPoint("CENTER", tile.dotBg, "CENTER", 0, 0)
+            tile.dot:SetTexture("Interface\\Buttons\\WHITE8X8")
+
+            tile:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+            tile:EnableMouseWheel(true)
+            tile:SetScript("OnMouseWheel", function(_, delta)
+                UI:ScrollBy(rail.scroll, rail.content, -delta * 64)
+                updateBossRailScroll(rail)
+            end)
+            tile:SetScript("OnEnter", function(btn)
+                UI:ShowBossTooltip(btn, btn._djBoss, btn._djStats,
+                    btn._djSelected and L["Click: Show all bosses"] or L["Click: Show only this boss"])
+            end)
+            tile:SetScript("OnLeave", onBossRowLeave)
+            rail.tiles[idx] = tile
+        end
+
+        tile:ClearAllPoints()
+        tile:SetPoint("TOP", rail.content, "TOP", 0, -yOff)
+        tile:Show()
+
+        local iconPath, isRound = DJ.BossArt:IconForBoss(entry.boss)
+        tile.icon:SetTexture(iconPath)
+        if isRound then
+            tile.icon:SetTexCoord(0.06, 0.94, 0.06, 0.94)
+        else
+            tile.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
+
+        local st = entry.stats
+        local muted = (not isSel) and st.filterOn and (st.matched == 0)
+        tile.icon:SetDesaturated(muted)
+        tile.icon:SetAlpha(muted and 0.42 or 1.0)
+
+        if isSel then
+            tile.edge:SetVertexColor(1.00, 0.84, 0.28, 1.0)
+        elseif st.wishCount > 0 or st.bisCount > 0 then
+            tile.edge:SetVertexColor(0.78, 0.62, 0.24, 0.95)
+        elseif muted then
+            tile.edge:SetVertexColor(0.24, 0.19, 0.12, 0.70)
+        else
+            tile.edge:SetVertexColor(0.46, 0.35, 0.18, 0.90)
+        end
+
+        Compat.SetShown(tile.wishPip, st.wishCount > 0)
+        local showDot = (st.bisCount > 0) or (st.filterOn and st.matched > 0)
+        Compat.SetShown(tile.dotBg, showDot)
+        Compat.SetShown(tile.dot, showDot)
+        if showDot then
+            if st.bisCount > 0 then
+                tile.dot:SetVertexColor(1.00, 0.82, 0.18, 1.0)
+            else
+                tile.dot:SetVertexColor(0.32, 0.92, 0.46, 1.0)
+            end
+        end
+
+        tile._djBoss = entry.boss
+        tile._djStats = st
+        tile._djSelected = isSel
+        local clickBi = entry.bi
+        tile:SetScript("OnClick", function()
+            UI.selectedBoss = UI.selectedBoss or {}
+            if UI.selectedBoss[key] == clickBi then
+                UI.selectedBoss[key] = nil
+            else
+                UI.selectedBoss[key] = clickBi
+                if UI.collapsedBosses and UI.collapsedBosses[key] then
+                    UI.collapsedBosses[key][clickBi] = nil
+                end
+            end
+            if UI.detailPane and UI.detailPane.scroll then
+                local dBar = _G["DungeonJourneyDetailScrollScrollBar"]
+                if dBar and dBar.SetValue then dBar:SetValue(0) end
+                UI.detailPane.scroll:SetVerticalScroll(0)
+            end
+            UI:Refresh()
+        end)
+    end
+    for i = #visible + 1, #rail.tiles do
+        rail.tiles[i]:Hide()
+    end
+    rail.activeCount = #visible
+    if rail._lastKey ~= key then
+        rail.scroll:SetVerticalScroll(0)
+        rail._lastKey = key
+    end
+    updateBossRailScroll(rail, rail._expectedViewH)
+    return selVisIdx, selEntry
+end
+
+-- Status line and Show All / Collapse All button in the pinned boss header.
+function UI:RenderBossStatusLine(ctrl, key, visible, selVisIdx, selEntry)
+    if not selEntry and (not visible or #visible < 3) then return end
+    local trayX = 10
+    local trayW = ctrl.width - 20
+    local barY = ctrl.y
+    local statusFs = self:Take(ctrl, "bossStripStatus", function(parent)
+        local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        fs:SetJustifyH("LEFT")
+        return fs
+    end)
+    statusFs:SetPoint("TOPLEFT", 12, -(barY + 3))
+    statusFs:SetWidth(trayW - 128)
+    statusFs:SetHeight(14)
+
+    local actBtn = self:Take(ctrl, "bossStripActionBtn", function(parent)
+        return UI:FilterPill(parent, 116, 19)
+    end)
+    actBtn:SetSize(116, 19)
+    actBtn:SetPoint("TOPLEFT", trayX + trayW - 116, -barY)
+    actBtn:UnlockHighlight()
+
+    if selEntry then
+        statusFs:SetTextColor(1.00, 0.86, 0.36)
+        statusFs:SetText(DJ:F("Boss {1}/{2}: {3}", selVisIdx, #visible, Tr(selEntry.boss.name)))
+        actBtn:SetText(L["Show All"])
+        actBtn:SetScript("OnClick", function()
+            UI.selectedBoss = UI.selectedBoss or {}
+            UI.selectedBoss[key] = nil
+            if UI.detailPane and UI.detailPane.scroll then
+                local dBar = _G["DungeonJourneyDetailScrollScrollBar"]
+                if dBar and dBar.SetValue then dBar:SetValue(0) end
+                UI.detailPane.scroll:SetVerticalScroll(0)
+            end
+            UI:Refresh()
+        end)
+    else
+        self.collapsedBosses = self.collapsedBosses or {}
+        local cmap = self.collapsedBosses[key] or {}
+        local collapsedCount = 0
+        for _, v in ipairs(visible) do
+            if cmap[v.bi] then collapsedCount = collapsedCount + 1 end
+        end
+        local allCollapsed = (collapsedCount == #visible)
+        statusFs:SetTextColor(0.76, 0.72, 0.62)
+        statusFs:SetText(DJ:F("Showing all bosses ({1})", #visible))
+        actBtn:SetText(allCollapsed and L["Expand All"] or L["Collapse All"])
+        actBtn:SetScript("OnClick", function()
+            UI.collapsedBosses = UI.collapsedBosses or {}
+            UI.collapsedBosses[key] = UI.collapsedBosses[key] or {}
+            local target = not allCollapsed
+            for _, v in ipairs(visible) do
+                UI.collapsedBosses[key][v.bi] = target and true or nil
+            end
+            UI:Refresh()
+        end)
+    end
+    self:TrackCull(ctrl, statusFs, barY, barY + 20)
+    self:TrackCull(ctrl, actBtn, barY, barY + 20)
+    ctrl.y = barY + 23
 end
 
 local MODE_LABELS = {
@@ -868,31 +1443,32 @@ local MODE_LABELS = {
     ["25H"] = "25H",
 }
 
-function UI:RenderBossSection(page, key)
+function UI:RenderBossSection(page, key, headerPage)
     local companion = DJ.Data.companion and DJ.Data.companion[key]
     if not companion or not companion.bosses or #companion.bosses == 0 then
         self:Text(page, L["No boss/loot data available yet for this dungeon."], "GameFontHighlightSmall")
         return
     end
+    local ctrl = headerPage or page
     if DJ.LootFilter then
         local qsW = 138
-        local lfW = math.max(120, page.width - 20 - qsW - 6)
-        local lfBtn = self:Take(page, "paneLootFilterBtn", function(parent)
+        local lfW = math.max(120, ctrl.width - 20 - qsW - 6)
+        local lfBtn = self:Take(ctrl, "paneLootFilterBtn", function(parent)
             return UI:JournalButton(parent, lfW, 24)
         end)
         lfBtn:SetSize(lfW, 24)
-        lfBtn:SetPoint("TOPLEFT", 10, -page.y)
+        lfBtn:SetPoint("TOPLEFT", 10, -ctrl.y)
         lfBtn:SetText(DJ.LootFilter:ButtonSummary())
         if DJ.LootFilter:Settings().enabled then lfBtn:LockHighlight() else lfBtn:UnlockHighlight() end
         lfBtn:SetScript("OnClick", function() UI:ToggleLootFilter() end)
 
-        local qsBtn = self:Take(page, "paneQueryServerBtn", function(parent)
+        local qsBtn = self:Take(ctrl, "paneQueryServerBtn", function(parent)
             local b = UI:JournalButton(parent, qsW, 24)
             b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
             return b
         end)
         qsBtn:SetSize(qsW, 24)
-        qsBtn:SetPoint("TOPLEFT", 10 + lfW + 6, -page.y)
+        qsBtn:SetPoint("TOPLEFT", 10 + lfW + 6, -ctrl.y)
         local queryOn = Compat.IsAutoQueryEnabled()
         local warmerOn = DJ.LootFilter.warmer and DJ.LootFilter.warmer.running
         if warmerOn then
@@ -923,31 +1499,59 @@ function UI:RenderBossSection(page, key)
             end
         end)
         UI:Tooltip(qsBtn, L["Query Server"], L["Left-click: Toggle safe hover server query (like AtlasLoot). Right-click: Cache all items of this dungeon (~3 items/sec)."])
-        page.y = page.y + 30
+        ctrl.y = ctrl.y + 29
     end
     local activeMode, modes = self:ActiveLootMode(key)
     if #modes > 1 then
-        local btnW = math.floor((page.width - 20 - (#modes - 1) * 5) / #modes)
+        local btnW = math.floor((ctrl.width - 20 - (#modes - 1) * 5) / #modes)
         local x = 10
         for _, m in ipairs(modes) do
-            local b = self:Take(page, "modeBtn", function(parent)
+            local b = self:Take(ctrl, "modeBtn", function(parent)
                 return UI:JournalButton(parent, btnW, 22)
             end)
             b:SetSize(btnW, 22)
-            b:SetPoint("TOPLEFT", x, -page.y)
+            b:SetPoint("TOPLEFT", x, -ctrl.y)
             b:SetText(UI:ModeTabLabel(key, m))
             if m == activeMode then b:LockHighlight() else b:UnlockHighlight() end
             local modeVal = m
             b:SetScript("OnClick", function() UI:SetLootMode(key, modeVal) end)
             x = x + btnW + 5
         end
-        page.y = page.y + 28
+        ctrl.y = ctrl.y + 27
     end
-    page.y = page.y + 4
+
+    local visible = self:VisibleBossEntries(key, activeMode)
+    local selBoss = self:ResolveSelectedBoss(key, visible, false)
+    if #visible >= 2 then
+        local selVisIdx, selEntry = self:RenderBossRail(page, key, visible, selBoss)
+        self:RenderBossStatusLine(ctrl, key, visible, selVisIdx, selEntry)
+    else
+        if page.bossRail then page.bossRail:Hide() end
+        if not headerPage then ctrl.y = ctrl.y + 4 end
+    end
+
     page.bossOffsets = {}
-    for bi, boss in ipairs(companion.bosses) do
-        page.bossOffsets[bi] = page.y
-        self:BossEntry(page, boss, activeMode, key)
+    self.collapsedBosses = self.collapsedBosses or {}
+    local cmap = self.collapsedBosses[key] or {}
+    for _, entry in ipairs(visible) do
+        if not selBoss or selBoss == entry.bi then
+            page.bossOffsets[entry.bi] = page.y
+            local canCollapse = (not selBoss) and (#visible >= 2)
+            local bi = entry.bi
+            self:BossEntry(page, entry.boss, activeMode, key, {
+                bi = bi,
+                stats = entry.stats,
+                collapsible = canCollapse,
+                collapsed = canCollapse and (cmap[bi] == true) or false,
+                onToggle = canCollapse and function()
+                    UI.collapsedBosses = UI.collapsedBosses or {}
+                    UI.collapsedBosses[key] = UI.collapsedBosses[key] or {}
+                    UI.collapsedBosses[key][bi] = not UI.collapsedBosses[key][bi]
+                    UI:Refresh()
+                end or nil,
+                columns = 1,
+            })
+        end
     end
 end
 
@@ -1099,6 +1703,29 @@ function UI:UpdateScrollVisibility(area)
     end
 end
 
+function UI:UpdateScrollBounds(page)
+    if not page or not page.scroll or not page.content then return end
+    local viewH = page.scroll:GetHeight() or 0
+    if viewH < 1 then return end
+    local contentH = math.max((page.y or 0) + 24, viewH)
+    page.content:SetHeight(contentH)
+    local max = math.max(0, math.floor(contentH - viewH + 0.5))
+    local clamped = math.floor(math.min(page.scroll:GetVerticalScroll() or 0, max) + 0.5)
+    local sName = page.scroll.GetName and page.scroll:GetName()
+    local bar = sName and _G[sName .. "ScrollBar"]
+    if bar and bar.SetMinMaxValues then
+        bar:SetMinMaxValues(0, max)
+        bar:SetValue(clamped)
+    end
+    page.scroll:SetVerticalScroll(clamped)
+    self:UpdateScrollVisibility(page)
+    if page.onVirtualScroll then
+        page:onVirtualScroll()
+    else
+        self:CullArea(page)
+    end
+end
+
 function UI:Finish(page)
     page.content:SetHeight(math.max(page.y + 24, page.scroll:GetHeight()))
     local max = math.max(0, math.floor(page.content:GetHeight() - page.scroll:GetHeight() + 0.5))
@@ -1178,12 +1805,52 @@ function UI:Prepare(key, target)
 end
 
 function UI:PrepareBoss(key, bossIndex)
+    if key and bossIndex and bossIndex > 0 then
+        self.selectedBoss = self.selectedBoss or {}
+        self.selectedBoss[key] = bossIndex
+        if self.collapsedBosses and self.collapsedBosses[key] then
+            self.collapsedBosses[key][bossIndex] = nil
+        end
+    end
     self:Prepare(key)
+    if self:IsWideLootMode() and self.wideLootFrame and self.wideLootFrame.bossScroll and self.wideLootFrame.bossRowOffsets then
+        local y = self.wideLootFrame.bossRowOffsets[bossIndex]
+        local bs = self.wideLootFrame.bossScroll
+        local bc = self.wideLootFrame.bossContent
+        if y and bs and bc then
+            local maxS = math.max(0, (bc:GetHeight() or 0) - (bs:GetHeight() or 0))
+            local target = math.floor(math.max(0, math.min(maxS, y - 80)) + 0.5)
+            local bBar = _G["DungeonJourneyWideBossScrollScrollBar"]
+            if bBar and bBar.SetValue then bBar:SetValue(target) end
+            bs:SetVerticalScroll(target)
+        end
+        if self.wideLootFrame.lootArea and self.wideLootFrame.lootArea.scroll then
+            local lBar = _G["DungeonJourneyWideLootScrollScrollBar"]
+            if lBar and lBar.SetValue then lBar:SetValue(0) end
+            self.wideLootFrame.lootArea.scroll:SetVerticalScroll(0)
+            self:CullArea(self.wideLootFrame.lootArea)
+        end
+        return
+    end
     local pane = self.detailPane
-    local y = pane and pane.bossOffsets and pane.bossOffsets[bossIndex]
-    if y and pane.scroll and pane.content then
+    if pane and pane.bossRail and pane.bossRail:IsShown() and pane.bossRail.tileOffsets and bossIndex then
+        local ty = pane.bossRail.tileOffsets[bossIndex]
+        if ty and pane.bossRail.scroll and pane.bossRail.content then
+            local viewH = pane.bossRail._expectedViewH or pane.bossRail.scroll:GetHeight() or 432
+            local maxR = math.max(0, (pane.bossRail.content:GetHeight() or 0) - viewH)
+            local targetR = math.floor(math.max(0, math.min(maxR, ty - 120)) + 0.5)
+            pane.bossRail.scroll:SetVerticalScroll(targetR)
+            updateBossRailScroll(pane.bossRail, viewH)
+        end
+    end
+    if pane and pane.scroll and pane.content then
+        local isIsolated = (key and bossIndex and bossIndex > 0 and self.selectedBoss and self.selectedBoss[key] == bossIndex)
+        local y = (not isIsolated) and pane.bossOffsets and pane.bossOffsets[bossIndex] or nil
         local maxScroll = math.max(0, (pane.content:GetHeight() or 0) - (pane.scroll:GetHeight() or 0))
-        pane.scroll:SetVerticalScroll(math.floor(math.max(0, math.min(maxScroll, y - 8)) + 0.5))
+        local scrollTo = y and math.floor(math.max(0, math.min(maxScroll, y - 8)) + 0.5) or 0
+        local dBar = _G["DungeonJourneyDetailScrollScrollBar"]
+        if dBar and dBar.SetValue then dBar:SetValue(scrollTo) end
+        pane.scroll:SetVerticalScroll(scrollTo)
         self:CullArea(pane)
     end
 end

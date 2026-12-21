@@ -3,6 +3,7 @@ local UI = DJ.UI
 local Compat = DJ.Compat
 
 local PANE_WIDTH, PANE_GAP = 436, 12
+local BOSS_RAIL_WIDTH = 40
 local PANE_CONTENT_WIDTH = PANE_WIDTH - 36
 local PANE_EDGE_BUFFER = 14
 local RAIL_WIDTH, RAIL_GAP = 70, 10
@@ -214,9 +215,13 @@ function UI:Create()
     local clearSearch = CreateFrame("Button", nil, searchWrap)
     clearSearch:SetSize(16, 16)
     clearSearch:SetPoint("RIGHT", -4, 0)
-    clearSearch.txt = clearSearch:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    clearSearch.txt:SetPoint("CENTER")
-    clearSearch.txt:SetText("|cffaaaaaa×|r")
+    clearSearch.tex = clearSearch:CreateTexture(nil, "OVERLAY")
+    clearSearch.tex:SetSize(12, 12)
+    clearSearch.tex:SetPoint("CENTER")
+    clearSearch.tex:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
+    clearSearch.tex:SetVertexColor(0.82, 0.78, 0.70, 0.80)
+    clearSearch:SetScript("OnEnter", function(b) b.tex:SetVertexColor(1.0, 0.90, 0.50, 1.0) end)
+    clearSearch:SetScript("OnLeave", function(b) b.tex:SetVertexColor(0.82, 0.78, 0.70, 0.80) end)
     clearSearch:Hide()
     clearSearch:SetScript("OnClick", function()
         searchBox:SetText("")
@@ -302,6 +307,7 @@ function UI:Create()
     -- Top-right Language Selector Dropdown (instant live switch + auto-detects client locale)
     local langBtn = self:JournalButton(f, 110, 22)
     langBtn:SetPoint("TOPRIGHT", -38, -12)
+    self:SetButtonIcon(langBtn, "RIGHT", "Interface\\Buttons\\UI-SortArrow", 9, 8, {0, 0.5625, 0, 1.0}, 0.95, 0.82, 0.42, 0.95, 7)
     self.langBtn = langBtn
 
     local langMenu = CreateFrame("Frame", "DungeonJourneyHeaderLangMenu", langBtn)
@@ -333,8 +339,13 @@ function UI:Create()
                 row = CreateFrame("Button", nil, langMenu)
                 row:SetHeight(22)
                 row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+                row.check = row:CreateTexture(nil, "OVERLAY")
+                row.check:SetSize(12, 12)
+                row.check:SetPoint("LEFT", 6, 0)
+                row.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
                 row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-                row.text:SetPoint("LEFT", 8, 0)
+                row.text:SetPoint("LEFT", 22, 0)
+                row.text:SetPoint("RIGHT", -8, 0)
                 row.text:SetJustifyH("LEFT")
                 row:SetScript("OnClick", function(self)
                     langMenu:Hide()
@@ -351,7 +362,8 @@ function UI:Create()
             local lbl = (DJ.SettingsPanel and DJ.SettingsPanel.LanguageLabel)
                 and DJ.SettingsPanel:LanguageLabel(entry.setting)
                 or entry.setting
-            row.text:SetText((current and "|cff40ff40> |r|cffffd100" or "   ") .. lbl .. (current and "|r" or ""))
+            Compat.SetShown(row.check, current)
+            row.text:SetText(current and ("|cffffd100" .. lbl .. "|r") or lbl)
             row:Show()
         end
         for i = #entries + 1, #langMenu.rows do langMenu.rows[i]:Hide() end
@@ -379,7 +391,8 @@ function UI:Create()
 
     self.detailBack = self:JournalButton(f, 132, 26)
     self.detailBack:SetPoint("BOTTOMRIGHT", -24, 16)
-    self.detailBack:SetText("<- " .. DJ.L["Back"])
+    self.detailBack:SetText(DJ.L["Back"])
+    self:SetButtonIcon(self.detailBack, "LEFT", "Interface\\MoneyFrame\\Arrow-Left-Up", 13, 13, nil, 1.00, 0.86, 0.36, 1.0, 10)
     self.detailBack:SetScript("OnClick", function() UI:Back() end)
 
     self.resizeGrip = self:AttachCornerResizer(f, {
@@ -409,15 +422,168 @@ function UI:Create()
     self:Backdrop(pane, true)
     self.detailPane = self:BuildScrollArea(pane, PANE_CONTENT_WIDTH, "DungeonJourneyDetailScroll", 40 + PANE_EDGE_BUFFER, PANE_EDGE_BUFFER)
     self.detailPane.frame = pane
+    self.detailPane.scroll:HookScript("OnSizeChanged", function()
+        if UI.detailPane and UI.detailPane.frame and UI.detailPane.frame:IsShown() then
+            UI:UpdateScrollBounds(UI.detailPane)
+        end
+    end)
     self.paneClose = CreateFrame("Button", nil, pane, "UIPanelCloseButton")
     self.paneClose:SetPoint("TOPRIGHT", -6, -6)
     self.paneClose:SetScript("OnClick", function() UI:CloseQuest() end)
     pane:Hide()
 
+    self:CreateWideLootFrame(f)
     self:CreateRail(f)
     if self.CreateTabs then self:CreateTabs(f) end
     self:ResetPosition()
     f:Hide()
+end
+
+function UI:CreateWideLootFrame(f)
+    local wf = CreateFrame("Frame", "DungeonJourneyWideLootFrame", f)
+    self:Backdrop(wf, true)
+    wf:Hide()
+    self.wideLootFrame = wf
+
+    -- Fixed top dungeon banner with art + navigation controls
+    local banner = CreateFrame("Frame", nil, wf)
+    banner:SetPoint("TOPLEFT", 6, -6)
+    banner:SetPoint("TOPRIGHT", -6, -6)
+    banner:SetSize(912, 46)
+    banner:HookScript("OnSizeChanged", function(self) UI:CropDungeonBackground(self) end)
+    banner.edge = banner:CreateTexture(nil, "BACKGROUND")
+    banner.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    banner.edge:SetAllPoints()
+    banner.edge:SetVertexColor(0.55, 0.42, 0.20, 0.92)
+    banner.fill = banner:CreateTexture(nil, "BORDER")
+    banner.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+    banner.fill:SetPoint("TOPLEFT", 1, -1)
+    banner.fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    banner.fill:SetVertexColor(0.08, 0.065, 0.045, 0.96)
+    banner.background = banner:CreateTexture(nil, "BORDER")
+    banner.background:SetPoint("TOPLEFT", 1, -1)
+    banner.background:SetPoint("BOTTOMRIGHT", -1, 1)
+    banner.shade = banner:CreateTexture(nil, "ARTWORK")
+    banner.shade:SetTexture("Interface\\Buttons\\WHITE8X8")
+    banner.shade:SetPoint("TOPLEFT", 1, -1)
+    banner.shade:SetPoint("BOTTOMRIGHT", -1, 1)
+    if banner.shade.SetGradientAlpha then
+        pcall(banner.shade.SetGradientAlpha, banner.shade, "HORIZONTAL", 0, 0, 0, 0.84, 0, 0, 0, 0.28)
+    else
+        Compat.SetColorTexture(banner.shade, 0, 0, 0, 0.55)
+    end
+    banner.title = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    banner.title:SetPoint("TOPLEFT", 12, -5)
+    banner.title:SetJustifyH("LEFT")
+    banner.title:SetTextColor(1.00, 0.86, 0.32)
+    banner.title:SetShadowColor(0, 0, 0, 1)
+    banner.title:SetShadowOffset(1, -1)
+    banner.sub = banner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    banner.sub:SetPoint("TOPLEFT", 12, -27)
+    banner.sub:SetJustifyH("LEFT")
+    banner.sub:SetTextColor(0.92, 0.88, 0.78)
+    banner.sub:SetShadowColor(0, 0, 0, 1)
+    banner.sub:SetShadowOffset(1, -1)
+
+    wf.splitBtn = self:FilterPill(banner, 144, 22)
+    wf.splitBtn:SetPoint("RIGHT", -10, 0)
+    wf.splitBtn:SetFrameLevel(banner:GetFrameLevel() + 6)
+    wf.splitBtn:LockHighlight()
+    wf.splitBtn:SetScript("OnClick", function() UI:SetWideLootMode(false) end)
+
+    wf.favBtn = CreateFrame("Button", nil, banner)
+    wf.favBtn:SetSize(22, 22)
+    wf.favBtn:SetPoint("RIGHT", wf.splitBtn, "LEFT", -8, 0)
+    wf.favBtn:SetFrameLevel(banner:GetFrameLevel() + 6)
+    wf.favBtn.tex = wf.favBtn:CreateTexture(nil, "OVERLAY")
+    wf.favBtn.tex:SetAllPoints()
+    wf.favBtn.tex:SetTexture("Interface\\AddOns\\DungeonJourney\\Media\\FavouriteStar")
+    wf.favBtn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+
+    wf.mapBtn = self:JournalButton(banner, 84, 22)
+    wf.mapBtn:SetPoint("RIGHT", wf.favBtn, "LEFT", -6, 0)
+    wf.mapBtn:SetFrameLevel(banner:GetFrameLevel() + 6)
+    wf.banner = banner
+
+    -- Fixed control bar (difficulty tabs + Loot Filter + Query Server)
+    local tb = CreateFrame("Frame", nil, wf)
+    tb:SetPoint("TOPLEFT", 6, -56)
+    tb:SetPoint("TOPRIGHT", -6, -56)
+    tb:SetHeight(30)
+    self:StyleFilterToolbar(tb)
+    wf.toolbar = tb
+    wf.modeBtns = {}
+
+    wf.qsBtn = self:FilterPill(tb, 142, 22)
+    wf.qsBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    wf.qsBtn:SetPoint("RIGHT", -6, 0)
+
+    wf.lfBtn = self:FilterPill(tb, 220, 22)
+    wf.lfBtn:SetPoint("RIGHT", wf.qsBtn, "LEFT", -6, 0)
+    wf.lfBtn:SetScript("OnClick", function() UI:ToggleLootFilter() end)
+
+    -- Left scrollable boss sidebar
+    local bossBox = CreateFrame("Frame", nil, wf)
+    bossBox:SetPoint("TOPLEFT", 6, -90)
+    bossBox:SetPoint("BOTTOMLEFT", 6, 6)
+    bossBox:SetWidth(246)
+    bossBox.edge = bossBox:CreateTexture(nil, "BACKGROUND")
+    bossBox.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bossBox.edge:SetAllPoints()
+    bossBox.edge:SetVertexColor(0.42, 0.32, 0.16, 0.85)
+    bossBox.fill = bossBox:CreateTexture(nil, "BORDER")
+    bossBox.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+    bossBox.fill:SetPoint("TOPLEFT", 1, -1)
+    bossBox.fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    bossBox.fill:SetVertexColor(0.055, 0.046, 0.036, 0.94)
+    wf.bossBox = bossBox
+
+    local bScroll = CreateFrame("ScrollFrame", "DungeonJourneyWideBossScroll", bossBox, "UIPanelScrollFrameTemplate")
+    bScroll:SetPoint("TOPLEFT", 2, -4)
+    bScroll:SetPoint("BOTTOMRIGHT", -24, 4)
+    local bBar = _G["DungeonJourneyWideBossScrollScrollBar"]
+    if bBar then
+        bBar:ClearAllPoints()
+        bBar:SetPoint("TOPRIGHT", bScroll, "TOPRIGHT", 20, -16)
+        bBar:SetPoint("BOTTOMRIGHT", bScroll, "BOTTOMRIGHT", 20, 16)
+    end
+    local bContent = CreateFrame("Frame", nil, bScroll)
+    bContent:SetSize(216, 1)
+    bScroll:SetScrollChild(bContent)
+    self:EnableSmoothScroll(bScroll, bContent)
+    bScroll:EnableMouseWheel(true)
+    bScroll:SetScript("OnMouseWheel", function(s, delta) UI:ScrollBy(s, bContent, -delta * 44) end)
+    wf.bossScroll = bScroll
+    wf.bossContent = bContent
+    wf.bossRows = {}
+
+    -- Right 2-column loot scroll panel
+    local lootBox = CreateFrame("Frame", nil, wf)
+    lootBox:SetPoint("TOPLEFT", 258, -90)
+    lootBox:SetPoint("BOTTOMRIGHT", -6, 6)
+    lootBox.edge = lootBox:CreateTexture(nil, "BACKGROUND")
+    lootBox.edge:SetTexture("Interface\\Buttons\\WHITE8X8")
+    lootBox.edge:SetAllPoints()
+    lootBox.edge:SetVertexColor(0.42, 0.32, 0.16, 0.85)
+    lootBox.fill = lootBox:CreateTexture(nil, "BORDER")
+    lootBox.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
+    lootBox.fill:SetPoint("TOPLEFT", 1, -1)
+    lootBox.fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    lootBox.fill:SetVertexColor(0.055, 0.046, 0.036, 0.94)
+    wf.lootBox = lootBox
+
+    wf.lootArea = self:BuildScrollArea(lootBox, 622, "DungeonJourneyWideLootScroll", 8, 8)
+    wf.lootArea.scroll:ClearAllPoints()
+    wf.lootArea.scroll:SetPoint("TOPLEFT", 2, -4)
+    wf.lootArea.scroll:SetPoint("BOTTOMRIGHT", -28, 4)
+    if wf.lootArea.topFade then wf.lootArea.topFade:Hide() end
+    if wf.lootArea.bottomFade then wf.lootArea.bottomFade:Hide() end
+    local lBar = _G["DungeonJourneyWideLootScrollScrollBar"]
+    if lBar then
+        lBar:ClearAllPoints()
+        lBar:SetPoint("TOPRIGHT", wf.lootArea.scroll, "TOPRIGHT", 22, -16)
+        lBar:SetPoint("BOTTOMRIGHT", wf.lootArea.scroll, "BOTTOMRIGHT", 22, 16)
+    end
 end
 
 function UI:CreateRail(f)
@@ -812,7 +978,16 @@ function UI:Refresh()
 
     local showingQuest = (self.selectedQuest ~= nil) and PANEABLE[self.active] or false
     local attCategory = self.AttunementPages and self.AttunementPages[self.active]
-    local showPane = showingQuest or self.active == "Preparation" or attCategory ~= nil
+    local showWideLoot = (self.active == "Preparation") and (not showingQuest) and self:IsWideLootMode() and (self.wideLootFrame ~= nil)
+    local showPane = (not showWideLoot) and (showingQuest or self.active == "Preparation" or attCategory ~= nil)
+    local showBossHeader = showPane and (not showingQuest) and (not attCategory) and (self.active == "Preparation")
+    local showBossRail = false
+    if showBossHeader and self.selectedDungeon and self.VisibleBossEntries then
+        local activeMode = self:ActiveLootMode(self.selectedDungeon)
+        local vis = self:VisibleBossEntries(self.selectedDungeon, activeMode)
+        showBossRail = (#vis >= 2)
+    end
+    local paneW = showBossRail and (PANE_WIDTH + BOSS_RAIL_WIDTH) or PANE_WIDTH
     local bottom = child and 56 or 20
     local showRail = self.active == "Preparation" or attCategory ~= nil
 
@@ -826,18 +1001,28 @@ function UI:Refresh()
 
     local leftEdge = showRail and (18 + RAIL_WIDTH + RAIL_GAP) or 18
     page.frame:ClearAllPoints()
-    page.width = (showPane and (964 - PANE_WIDTH - PANE_GAP) or 964) - (showRail and (RAIL_WIDTH + RAIL_GAP) or 0)
+    page.frameWidth = 1040 - leftEdge - (showPane and (18 + paneW + PANE_GAP) or 18)
+    page.width = (showPane and (964 - paneW - PANE_GAP) or 964) - (showRail and (RAIL_WIDTH + RAIL_GAP) or 0)
     page.frame:SetPoint("TOPLEFT", leftEdge, -82)
-    page.frame:SetPoint("BOTTOMRIGHT", showPane and -(18 + PANE_WIDTH + PANE_GAP) or -18, bottom)
+    page.frame:SetPoint("BOTTOMRIGHT", showPane and -(18 + paneW + PANE_GAP) or -18, bottom)
     page.content:SetWidth(page.width)
+
+    if self.wideLootFrame then
+        self.wideLootFrame:ClearAllPoints()
+        self.wideLootFrame:SetPoint("TOPLEFT", leftEdge, -82)
+        self.wideLootFrame:SetPoint("BOTTOMRIGHT", -18, bottom)
+        Compat.SetShown(self.wideLootFrame, showWideLoot)
+    end
 
     self.detailPane.frame:ClearAllPoints()
     self.detailPane.frame:SetPoint("TOPRIGHT", -18, -82)
     self.detailPane.frame:SetPoint("BOTTOMRIGHT", -18, bottom)
-    self.detailPane.frame:SetWidth(PANE_WIDTH)
+    self.detailPane.frame:SetWidth(paneW)
+    self.detailPane.paneWidth = paneW
+    self.detailPane.hasBossRail = showBossRail
     Compat.SetShown(self.detailPane.frame, showPane)
 
-    Compat.SetShown(self.paneClose, showingQuest)
+    Compat.SetShown(self.paneClose, showingQuest and showPane)
     self.paneClose:SetFrameLevel(self.detailPane.scroll:GetFrameLevel() + 30)
     local detailBar = _G["DungeonJourneyDetailScrollScrollBar"]
     if detailBar then
@@ -850,6 +1035,12 @@ function UI:Refresh()
     self.detailPane.scroll:SetPoint("BOTTOMRIGHT", -28, PANE_EDGE_BUFFER)
     if self.detailPane.topFade then self.detailPane.topFade:Hide() end
     if self.detailPane.bottomFade then self.detailPane.bottomFade:Hide() end
+    if self.detailPane.bossHeaderFrame and not showBossHeader then
+        self.detailPane.bossHeaderFrame:Hide()
+    end
+    if self.detailPane.bossRail and not showBossRail then
+        self.detailPane.bossRail:Hide()
+    end
 
     local paneContent = showPane and (
         showingQuest and ("quest:" .. tostring(self.selectedQuest))
@@ -857,33 +1048,40 @@ function UI:Refresh()
         or ("boss:" .. tostring(self.selectedDungeon) .. ":" .. tostring(self:ActiveLootMode(self.selectedDungeon)))
     ) or nil
     if paneContent ~= self.paneContent then
+        if detailBar and detailBar.SetValue then detailBar:SetValue(0) end
         self.detailPane.scroll:SetVerticalScroll(0)
     end
     self.paneContent = paneContent
 
     for key, view in pairs(self.views) do
-        Compat.SetShown(view.frame, key == self.active)
+        Compat.SetShown(view.frame, (not showWideLoot) and (key == self.active))
     end
     self.mode:SetText(DJ.db.demo.enabled and ("|cffffa800" .. DJ.L["DEMO"] .. "|r") or "")
     if self.langBtn then
         local activeEntry = DJ.locales[DJ.activeLanguage]
         local shortLabel = (activeEntry and activeEntry.name) or DJ.activeLanguage
-        self.langBtn:SetText(shortLabel .. "  v")
+        self.langBtn:SetText(shortLabel)
         self:Tooltip(self.langBtn, DJ.L["Language"], DJ.L["Automatic follows your game client's language and falls back to English when DungeonJourney is not available in it."])
     end
 
-    self:Begin(page)
-    local renderer = self["Render" .. self.active]
-    if renderer then renderer(self, page) end
-    self:Finish(page)
-
-    if showPane then
-        self:Begin(self.detailPane)
-        if showingQuest then self:RenderQuestDetails(self.detailPane)
-        elseif attCategory then self:RenderAttunementPane(self.detailPane)
-        elseif self.active == "Preparation" then self:RenderBossPane(self.detailPane, self.selectedDungeon)
+    if showWideLoot then
+        if self.RenderWideLoot then
+            self:RenderWideLoot(self.wideLootFrame, self.selectedDungeon)
         end
-        self:Finish(self.detailPane)
+    else
+        self:Begin(page)
+        local renderer = self["Render" .. self.active]
+        if renderer then renderer(self, page) end
+        self:Finish(page)
+
+        if showPane then
+            self:Begin(self.detailPane)
+            if showingQuest then self:RenderQuestDetails(self.detailPane)
+            elseif attCategory then self:RenderAttunementPane(self.detailPane)
+            elseif self.active == "Preparation" then self:RenderBossPane(self.detailPane, self.selectedDungeon)
+            end
+            self:Finish(self.detailPane)
+        end
     end
 end
 
@@ -901,7 +1099,7 @@ function UI:RefreshLanguageUI()
         self.headerSearchPlaceholder:SetText(DJ.L["Search dungeons or items..."])
     end
     if self.detailBack then
-        self.detailBack:SetText("<- " .. DJ.L["Back"])
+        self.detailBack:SetText(DJ.L["Back"])
     end
     if self.lootFilterWin then
         if self.lootFilterWin.title then
@@ -1031,10 +1229,12 @@ function UI:ShowMap(key, pageIdx)
         mf.legendContent = lContent
         mf.legendRows = {}
 
-        mf.prevBtn = self:JournalButton(mf, 118, 22)
+        mf.prevBtn = self:JournalButton(mf, 122, 22)
         mf.prevBtn:SetPoint("BOTTOMLEFT", 16, 10)
-        mf.nextBtn = self:JournalButton(mf, 118, 22)
-        mf.nextBtn:SetPoint("BOTTOMLEFT", 410, 10)
+        self:SetButtonIcon(mf.prevBtn, "LEFT", "Interface\\MoneyFrame\\Arrow-Left-Up", 12, 12, nil, 1.00, 0.86, 0.36, 1.0, 7)
+        mf.nextBtn = self:JournalButton(mf, 122, 22)
+        mf.nextBtn:SetPoint("BOTTOMLEFT", 406, 10)
+        self:SetButtonIcon(mf.nextBtn, "RIGHT", "Interface\\MoneyFrame\\Arrow-Right-Up", 12, 12, nil, 1.00, 0.86, 0.36, 1.0, 7)
         mf.pageText = mf:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         mf.pageText:SetPoint("BOTTOMLEFT", 232, 15)
 
@@ -1232,8 +1432,8 @@ function UI:ShowMap(key, pageIdx)
     end
 
     mf.title:SetText(DJ:Tr(d.name))
-    mf.prevBtn:SetText("< " .. DJ.L["Prev Map"])
-    mf.nextBtn:SetText(DJ.L["Next Map"] .. " >")
+    mf.prevBtn:SetText(DJ.L["Prev Map"])
+    mf.nextBtn:SetText(DJ.L["Next Map"])
     Compat.SetShown(mf.prevBtn, #maps > 1)
     Compat.SetShown(mf.nextBtn, #maps > 1)
     Compat.SetShown(mf.pageText, #maps > 1)

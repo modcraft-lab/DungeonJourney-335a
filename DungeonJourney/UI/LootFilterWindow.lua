@@ -143,9 +143,11 @@ function UI:CreateLootFilterWindow()
     -- Row 1: Class Selector & Spec Selector
     w.classBtn = UI:JournalButton(w, 236, 24)
     w.classBtn:SetPoint("TOPLEFT", 14, -48)
+    UI:SetButtonIcon(w.classBtn, "RIGHT", "Interface\\Buttons\\UI-SortArrow", 9, 8, {0, 0.5625, 0, 1.0}, 0.95, 0.82, 0.42, 0.92, 8)
 
     w.specBtn = UI:JournalButton(w, 236, 24)
     w.specBtn:SetPoint("TOPRIGHT", -14, -48)
+    UI:SetButtonIcon(w.specBtn, "RIGHT", "Interface\\Buttons\\UI-SortArrow", 9, 8, {0, 0.5625, 0, 1.0}, 0.95, 0.82, 0.42, 0.92, 8)
 
     -- Class Menu
     local classMenu = makeDropdownMenu(w.classBtn, 236, 12 * 22 + 12)
@@ -168,8 +170,14 @@ function UI:CreateLootFilterWindow()
         r.icon = r:CreateTexture(nil, "ARTWORK")
         r.icon:SetSize(16, 16)
         r.icon:SetPoint("LEFT", 4, 0)
+        r.check = r:CreateTexture(nil, "OVERLAY")
+        r.check:SetSize(12, 12)
+        r.check:SetPoint("RIGHT", -6, 0)
+        r.check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+        r.check:Hide()
         r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         r.text:SetPoint("LEFT", 24, 0)
+        r.text:SetPoint("RIGHT", -22, 0)
         r.text:SetJustifyH("LEFT")
         r.entry = entry
         r:SetScript("OnClick", function()
@@ -215,12 +223,15 @@ function UI:CreateLootFilterWindow()
     -- Row 2: Armor, Slot, Weapon Dropdowns
     w.armorBtn = UI:JournalButton(w, 154, 24)
     w.armorBtn:SetPoint("TOPLEFT", 14, -78)
+    UI:SetButtonIcon(w.armorBtn, "RIGHT", "Interface\\Buttons\\UI-SortArrow", 9, 8, {0, 0.5625, 0, 1.0}, 0.95, 0.82, 0.42, 0.92, 7)
 
     w.slotBtn = UI:JournalButton(w, 154, 24)
     w.slotBtn:SetPoint("LEFT", w.armorBtn, "RIGHT", 10, 0)
+    UI:SetButtonIcon(w.slotBtn, "RIGHT", "Interface\\Buttons\\UI-SortArrow", 9, 8, {0, 0.5625, 0, 1.0}, 0.95, 0.82, 0.42, 0.92, 7)
 
     w.weaponBtn = UI:JournalButton(w, 154, 24)
     w.weaponBtn:SetPoint("TOPRIGHT", -14, -78)
+    UI:SetButtonIcon(w.weaponBtn, "RIGHT", "Interface\\Buttons\\UI-SortArrow", 9, 8, {0, 0.5625, 0, 1.0}, 0.95, 0.82, 0.42, 0.92, 7)
 
     -- Armor multi-select menu
     local armorMenu = makeDropdownMenu(w.armorBtn, 180, (#LF.ARMOR_CHOICES + 1) * 22 + 12)
@@ -400,7 +411,7 @@ function UI:CreateLootFilterWindow()
 
     w.reqMinMinus = UI:JournalButton(w, 20, 20)
     w.reqMinMinus:SetPoint("TOPLEFT", 148, -210)
-    w.reqMinMinus:SetText("-")
+    UI:SetButtonIcon(w.reqMinMinus, "CENTER", "Interface\\Buttons\\UI-MinusButton-Up", 13, 13, nil, 1.00, 0.86, 0.36, 1.0)
     w.reqMinMinus:SetScript("OnClick", function()
         local db = LF:Settings()
         local step = (IsShiftKeyDown and IsShiftKeyDown()) and 5 or 1
@@ -417,7 +428,7 @@ function UI:CreateLootFilterWindow()
 
     w.reqMinPlus = UI:JournalButton(w, 20, 20)
     w.reqMinPlus:SetPoint("LEFT", w.reqMinBox.wrap, "RIGHT", 2, 0)
-    w.reqMinPlus:SetText("+")
+    UI:SetButtonIcon(w.reqMinPlus, "CENTER", "Interface\\Buttons\\UI-PlusButton-Up", 13, 13, nil, 1.00, 0.86, 0.36, 1.0)
     w.reqMinPlus:SetScript("OnClick", function()
         local db = LF:Settings()
         local step = (IsShiftKeyDown and IsShiftKeyDown()) and 5 or 1
@@ -434,7 +445,7 @@ function UI:CreateLootFilterWindow()
 
     w.reqMaxMinus = UI:JournalButton(w, 20, 20)
     w.reqMaxMinus:SetPoint("LEFT", dash, "RIGHT", 5, 0)
-    w.reqMaxMinus:SetText("-")
+    UI:SetButtonIcon(w.reqMaxMinus, "CENTER", "Interface\\Buttons\\UI-MinusButton-Up", 13, 13, nil, 1.00, 0.86, 0.36, 1.0)
     w.reqMaxMinus:SetScript("OnClick", function()
         local db = LF:Settings()
         local step = (IsShiftKeyDown and IsShiftKeyDown()) and 5 or 1
@@ -454,7 +465,7 @@ function UI:CreateLootFilterWindow()
 
     w.reqMaxPlus = UI:JournalButton(w, 20, 20)
     w.reqMaxPlus:SetPoint("LEFT", w.reqMaxBox.wrap, "RIGHT", 2, 0)
-    w.reqMaxPlus:SetText("+")
+    UI:SetButtonIcon(w.reqMaxPlus, "CENTER", "Interface\\Buttons\\UI-PlusButton-Up", 13, 13, nil, 1.00, 0.86, 0.36, 1.0)
     w.reqMaxPlus:SetScript("OnClick", function()
         local db = LF:Settings()
         local step = (IsShiftKeyDown and IsShiftKeyDown()) and 5 or 1
@@ -516,7 +527,7 @@ function UI:CreateLootFilterWindow()
 
     w.ilvlMinus = UI:JournalButton(w, 24, 20)
     w.ilvlMinus:SetPoint("TOPLEFT", 156, -262)
-    w.ilvlMinus:SetText("-")
+    UI:SetButtonIcon(w.ilvlMinus, "CENTER", "Interface\\Buttons\\UI-MinusButton-Up", 13, 13, nil, 1.00, 0.86, 0.36, 1.0)
     w.ilvlMinus:SetScript("OnClick", function()
         local db = LF:Settings()
         db.minIlvl = math.max(0, (db.minIlvl or 0) - 10)
@@ -530,7 +541,7 @@ function UI:CreateLootFilterWindow()
 
     w.ilvlPlus = UI:JournalButton(w, 24, 20)
     w.ilvlPlus:SetPoint("LEFT", w.ilvlVal, "RIGHT", 2, 0)
-    w.ilvlPlus:SetText("+")
+    UI:SetButtonIcon(w.ilvlPlus, "CENTER", "Interface\\Buttons\\UI-PlusButton-Up", 13, 13, nil, 1.00, 0.86, 0.36, 1.0)
     w.ilvlPlus:SetScript("OnClick", function()
         local db = LF:Settings()
         db.minIlvl = math.min(284, (db.minIlvl or 0) + 10)
@@ -732,7 +743,7 @@ function UI:PopulateSpecMenu()
         rAll:ClearAllPoints()
         rAll:SetPoint("TOPLEFT", 6, -6)
         applyIcon(rAll.icon, cDef and cDef.icon, cDef and cDef.texCoord)
-        rAll.text:SetText((db.specKey == nil and "|cffffd100> |r" or "") .. L["All Class Specs"])
+        rAll.text:SetText((db.specKey == nil and UI.icons.check or "") .. L["All Class Specs"])
         rAll:SetScript("OnClick", function()
             db.specKey = nil
             db.enabled = true
@@ -747,7 +758,7 @@ function UI:PopulateSpecMenu()
             r:SetPoint("TOPLEFT", 6, -6 - i * 22)
             applyIcon(r.icon, sp.icon, nil)
             local active = (db.specKey == sp.key)
-            r.text:SetText((active and "|cff40ff40> |r" or "") .. (cDef and cDef.color or "") .. L[sp.label] .. "|r")
+            r.text:SetText((active and UI.icons.check or "") .. (cDef and cDef.color or "") .. L[sp.label] .. "|r")
             local spKey = sp.key
             r:SetScript("OnClick", function()
                 db.specKey = spKey
@@ -765,7 +776,7 @@ function UI:PopulateSpecMenu()
         rAll:ClearAllPoints()
         rAll:SetPoint("TOPLEFT", 6, -6)
         applyIcon(rAll.icon, "Interface\\Icons\\INV_Misc_Book_09", nil)
-        rAll.text:SetText((db.specKey == nil and "|cffffd100> |r" or "") .. L["Any Specialization"])
+        rAll.text:SetText((db.specKey == nil and UI.icons.check or "") .. L["Any Specialization"])
         rAll:SetScript("OnClick", function()
             db.specKey = nil
             specMenu:Hide()
@@ -782,7 +793,7 @@ function UI:PopulateSpecMenu()
             r:SetPoint("TOPLEFT", 6 + col * 204, -6 - row * 21)
             applyIcon(r.icon, sp.icon, nil)
             local cDef = LF.CLASS_BY_KEY[sp.class]
-            r.text:SetText((db.specKey == sp.key and "|cff40ff40> |r" or "") .. (cDef and cDef.color or "") .. L[cDef and cDef.label or sp.class] .. ": " .. L[sp.label] .. "|r")
+            r.text:SetText((db.specKey == sp.key and UI.icons.check or "") .. (cDef and cDef.color or "") .. L[cDef and cDef.label or sp.class] .. ": " .. L[sp.label] .. "|r")
             local spKey = sp.key
             local spClass = sp.class
             r:SetScript("OnClick", function()
@@ -825,18 +836,18 @@ function UI:RefreshLootFilterWindow()
     for _, r in ipairs(w.classMenu.rows) do
         local e = r.entry
         local selected = (db.classKey == e.key)
-        local prefix = selected and "|cff40ff40> |r" or ""
+        Compat.SetShown(r.check, selected)
         if e.isAuto then
             local _, pCls = UnitClass("player")
             local pDef = LF.CLASS_BY_KEY[pCls]
             applyIcon(r.icon, pDef and pDef.icon, pDef and pDef.texCoord)
-            r.text:SetText(prefix .. L["My Class (Auto)"] .. (pDef and (" - " .. pDef.color .. L[pDef.label] .. "|r") or ""))
+            r.text:SetText(L["My Class (Auto)"] .. (pDef and (" - " .. pDef.color .. L[pDef.label] .. "|r") or ""))
         elseif e.isAll then
             applyIcon(r.icon, "Interface\\Icons\\INV_Misc_GroupLooking", nil)
-            r.text:SetText(prefix .. L["All Classes"])
+            r.text:SetText(L["All Classes"])
         else
             applyIcon(r.icon, e.icon, e.texCoord)
-            r.text:SetText(prefix .. e.color .. L[e.label] .. "|r")
+            r.text:SetText(e.color .. L[e.label] .. "|r")
         end
     end
 
